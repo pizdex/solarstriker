@@ -16,7 +16,6 @@ TrySpawnEnemyProjectile:
 	ld de, .setDirection
 	jp SetCallbackAndDispatch
 
-
 .setDirection:
 	push bc
 	ld de, wEnemyShotSpawnY
@@ -31,7 +30,6 @@ TrySpawnEnemyProjectile:
 	ld [hli], a
 	ld de, .configureMovement
 	jp SetCallbackAndDispatch
-
 
 .configureMovement:
 	ld a, [bc]
@@ -57,6 +55,7 @@ TrySpawnEnemyProjectile:
 	ld e, a
 
 ApplyEnemyMovementPair:
+
 SetProjectileVelocityAndStartUpdateCycle:
 	ld hl, $000e
 	add hl, bc
@@ -80,11 +79,9 @@ SetProjectileVelocityAndStartUpdateCycle:
 	ld de, UpdateProjectilePosition
 	jp SetCallbackAndDispatch
 
-
 .setStatusCallback
 	ld de, UpdateProjectileStatus
 	jp SetCallbackAndDispatch
-
 
 UpdateProjectilePosition:
 	ld a, [bc]
@@ -104,7 +101,6 @@ UpdateProjectilePosition:
 	ld de, UpdateProjectileStatus
 	jp SetCallbackAndDispatch
 
-
 UpdateProjectileStatus:
 	call CheckEntityOutOfBounds
 	or a
@@ -120,7 +116,6 @@ FailedProjectileSpawn:
 	ld [hli], a
 	ld [hl], a
 	jp RemoveCurrentCallback
-
 
 TrySpawnAlternateEnemyProjectile:
 	ld bc, AlternateEnemyProjectileObjectTemplate
@@ -144,7 +139,6 @@ TrySpawnAlternateEnemyProjectile:
 	ld de, .configureAlternate
 	jp SetCallbackAndDispatch
 
-
 .configureAlternate
 	ld a, [bc]
 	call GetEntityStructPointer
@@ -152,7 +146,6 @@ TrySpawnAlternateEnemyProjectile:
 	call SetEntityGraphicsPointer
 	ld de, UpdateAlternateProjectilePosition
 	jp SetCallbackAndDispatch
-
 
 UpdateAlternateProjectilePosition:
 	ld a, [bc]
@@ -162,7 +155,6 @@ UpdateAlternateProjectilePosition:
 	call AddVelocityToEntityCoords
 	ld de, .updateStatus
 	jp SetCallbackAndDispatch
-
 
 .updateStatus:
 	ld a, [bc]
@@ -175,12 +167,10 @@ UpdateAlternateProjectilePosition:
 	ld de, .checkCollision
 	jp SetCallbackAndDispatch
 
-
 .checkCollision
 	call CheckEnemyCollisionWithPlayer
 	ld de, UpdateAlternateProjectilePosition
 	jp SetCallbackAndDispatch
-
 
 UpdateEnemyFiringSequence:
 	ld hl, wFiringCadenceCounter
@@ -208,7 +198,6 @@ UpdateEnemyFiringSequence:
 	ld [wFiringSpawnAttemptsCounter], a
 	jp RemoveCurrentCallback
 
-
 .trySpawnProjectile:
 	ld bc, EnemyProjectileEntityTemplate
 	ld hl, wEnemyFiringSequenceSpawnY
@@ -226,7 +215,6 @@ UpdateEnemyFiringSequence:
 	ld [hl], a
 	ld de, .getDirection
 	jp SetCallbackAndDispatch
-
 
 .getDirection:
 	ld a, [bc]
@@ -276,7 +264,6 @@ UpdateEnemyFiringSequence:
 	ld d, [hl]
 	ld e, a
 	jp ApplyEnemyMovementPair
-
 
 .checkAltAndSet:
 	ld de, EnemyShotAdditionalAlternateMovementTable

@@ -1,5 +1,4 @@
 ; rst vectors (called through the rst instruction)
-
 SECTION "rst0", ROM0[$0000]
 	jp _Start
 
@@ -12,9 +11,7 @@ SECTION "rst0", ROM0[$0000]
 	db $EA, $7F, $AA, $FF, $FF, $FF, $AB, $FF
 	db $FB, $FF, $BE, $FF, $AA, $FF, $FB, $FF
 
-
 ; Game Boy hardware interrupts
-
 SECTION "vblank", ROM0[$0040]
 	jp VBlank
 

@@ -1,4 +1,3 @@
-
 StageEventCallbackTable:
 	dw RemoveCurrentCallback
 	dw NextStage
@@ -109,7 +108,6 @@ InitializeSmokeEntity::
 	ld de, AssignSmokeGraphics
 	jp SetCallbackAndDispatch
 
-
 AssignSmokeGraphics:
 	ld a, [bc]
 	call GetEntityStructPointer
@@ -117,6 +115,7 @@ AssignSmokeGraphics:
 	ld [hl], a
 	ld de, SmokePuffGraphicsFrame0
 	call SetEntityGraphicsPointer
+
 UpdateSmokeMovement:
 	ld a, [bc]
 	call GetEntityStructPointer
@@ -127,7 +126,6 @@ UpdateSmokeMovement:
 	call AddVelocityToEntityCoords
 	ld de, .updateSmokeAnimation
 	jp SetCallbackAndDispatch
-
 
 .updateSmokeAnimation:
 	ld a, [bc]

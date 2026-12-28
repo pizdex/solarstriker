@@ -1,4 +1,5 @@
 MainLoop:
+
 .gameLoop:
 	ld a, [wVBlankOccurred]
 	or a
@@ -38,6 +39,7 @@ MainLoop:
 	jr .gameLoop
 
 WaitForGameOverDelay:
+
 .gameOverScreenLoop:
 	ld a, [wVBlankOccurred]
 	or a
@@ -65,6 +67,7 @@ WaitForGameOverDelay:
 	call StopAudioPlayback
 
 SoftReset:
+
 .returnToTitleScreen:
 	ldh a, [rLY]
 	cp 144

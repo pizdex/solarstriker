@@ -16,7 +16,6 @@ SetupStageSixTransition::
 	ld de, WaitForStageSixTransition
 	jp SetCallbackAndDispatch
 
-
 WaitForStageSixTransition:
 	ld a, [wPlayerExitPositionReached]
 	or a
@@ -25,7 +24,6 @@ WaitForStageSixTransition:
 	ld [wPlayerExitAllowed], a
 	ld de, .setNextStageCallback
 	jp SetCallbackAndDispatch
-
 
 .setNextStageCallback:
 	ld a, [wPlayerTransitionComplete]
@@ -42,7 +40,6 @@ WaitForStageSixTransition:
 	call FindFreeCallbackSlot
 	jp RemoveCurrentCallback
 
-
 InitializeStageSevenCutscene:
 	ld bc, FinalBossCutsceneInitTemplate
 	call TryInitializeEntityInFreeSlot
@@ -51,7 +48,6 @@ InitializeStageSevenCutscene:
 
 	ld de, .configureFinalBossEntity
 	jp SetCallbackAndDispatch
-
 
 .configureFinalBossEntity:
 	ld a, [bc]
@@ -64,7 +60,6 @@ InitializeStageSevenCutscene:
 	ld de, .waitForBossDelay
 	jp SetCallbackAndDispatch
 
-
 .waitForBossDelay:
 	ld hl, $0010
 	add hl, bc
@@ -75,7 +70,6 @@ InitializeStageSevenCutscene:
 
 	ld de, .updateDestruction
 	jp SetCallbackAndDispatch
-
 
 .updateDestruction:
 	ld a, [bc]
@@ -105,7 +99,6 @@ InitializeStageSevenCutscene:
 	call FindFreeCallbackSlot
 	jp AdvanceToNextCallback
 
-
 .initializePlayer
 	ld bc, PlayerShipCutsceneInitTemplate
 	call TryInitializeEntityInFreeSlot
@@ -114,7 +107,6 @@ InitializeStageSevenCutscene:
 
 	ld de, .configurePlayerEntity
 	jp SetCallbackAndDispatch
-
 
 .configurePlayerEntity:
 	ld a, [bc]
@@ -134,7 +126,6 @@ InitializeStageSevenCutscene:
 	ld de, UpdateCutscenePlayerShipMovement
 	jp SetCallbackAndDispatch
 
-
 UpdateCutscenePlayerShipMovement:
 	ld a, [bc]
 	call GetEntityStructPointer
@@ -152,7 +143,6 @@ UpdateCutscenePlayerShipMovement:
 	ld de, .accelerate
 	jp SetCallbackAndDispatch
 
-
 .startTextDisplay
 	call ClearCurrentEntityStruct
 	ld a, [wSecondStageEventParamMask]
@@ -162,11 +152,9 @@ UpdateCutscenePlayerShipMovement:
 	ld de, .queueMissionText
 	jp SetCallbackAndDispatch
 
-
 .alternatePath
 	ld de, .queueMissionAlternate
 	jp SetCallbackAndDispatch
-
 
 .accelerate:
 	ld a, [bc]
@@ -186,7 +174,6 @@ UpdateCutscenePlayerShipMovement:
 .setMovementCallback
 	ld de, UpdateCutscenePlayerShipMovement
 	jp SetCallbackAndDispatch
-
 
 .queueMissionText:
 	ld hl, $0018
@@ -211,7 +198,6 @@ UpdateCutscenePlayerShipMovement:
 	ld de, .queueIsOver
 	jp SetCallbackAndDispatch
 
-
 .queueIsOver:
 	ld a, [wTextCopyPending]
 	or a
@@ -235,7 +221,6 @@ UpdateCutscenePlayerShipMovement:
 	ld de, .endStageSeven
 	jp SetCallbackAndDispatch
 
-
 .endStageSeven:
 	ld a, [wTextCopyPending]
 	or a
@@ -250,7 +235,6 @@ UpdateCutscenePlayerShipMovement:
 
 	ld de, NextStage
 	jp SetCallbackAndDispatch
-
 
 .queueMissionAlternate:
 	ld hl, $0018
@@ -275,7 +259,6 @@ UpdateCutscenePlayerShipMovement:
 	ld de, .queueIsOverAlternate
 	jp SetCallbackAndDispatch
 
-
 .queueIsOverAlternate:
 	ld a, [wTextCopyPending]
 	or a
@@ -299,7 +282,6 @@ UpdateCutscenePlayerShipMovement:
 	ld de, .endStageSevenAlternate
 	jp SetCallbackAndDispatch
 
-
 .endStageSevenAlternate:
 	ld a, [wTextCopyPending]
 	or a
@@ -315,13 +297,11 @@ UpdateCutscenePlayerShipMovement:
 	ld de, NextStage
 	jp SetCallbackAndDispatch
 
-
 InitializeStageEightCredits:
 	ld de, SetupMotherAtenaInitCallbacks
 	call FindFreeCallbackSlot
 	ld de, .scrollLeft
 	jp SetCallbackAndDispatch
-
 
 .scrollLeft:
 	ld a, [wStageReady]
@@ -341,7 +321,6 @@ InitializeStageEightCredits:
 
 	jp RemoveCurrentCallback
 
-
 InitializeCreditsEndEntity:
 	ld bc, CreditsEndEntityInitTemplate
 	call TryInitializeEntityInFreeSlot
@@ -350,7 +329,6 @@ InitializeCreditsEndEntity:
 
 	ld de, .configureEntity
 	jp SetCallbackAndDispatch
-
 
 .configureEntity:
 	ld a, [bc]
@@ -362,7 +340,6 @@ InitializeCreditsEndEntity:
 	call SetEntityGraphicsPointer
 	ld de, .updateMovement
 	jp SetCallbackAndDispatch
-
 
 .updateMovement:
 	ld a, [bc]
@@ -390,6 +367,7 @@ InitializeCreditsEndEntity:
 	ld hl, wFinalScoreTextBuffer
 	ld de, FinalScoreTextPrefix
 	ld b, 6
+
 .copyBytes:
 	ld a, [de]
 	ld [hli], a
@@ -400,6 +378,7 @@ InitializeCreditsEndEntity:
 	ld hl, wcaf6
 	ld de, wPlayerScore
 	ld b, 7
+
 .copyPlayerScore:
 	ld a, [de]
 	or $f0

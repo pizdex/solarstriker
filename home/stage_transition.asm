@@ -19,7 +19,6 @@ MovePlayerUp:
 	ld de, .movePlayerDownLeft
 	jp SetCallbackAndDispatch
 
-
 .movePlayerDownLeft:
 	ld a, [bc]
 	call GetEntityStructPointer
@@ -41,7 +40,6 @@ MovePlayerUp:
 	ld [hli], a
 	ld de, UpdatePlayerStageExitMovement
 	jp SetCallbackAndDispatch
-
 
 UpdatePlayerStageExitMovement:
 	ld a, [bc]
@@ -99,7 +97,6 @@ WaitForStageReady:
 	ld de, .configurePlayerNext
 	jp SetCallbackAndDispatch
 
-
 .configurePlayerNext:
 	ld a, [bc]
 	call GetEntityStructPointer
@@ -114,7 +111,6 @@ WaitForStageReady:
 	call SetEntityGraphicsPointer
 	ld de, .movePlayerToStart
 	jp SetCallbackAndDispatch
-
 
 .movePlayerToStart:
 	ld a, [bc]
@@ -133,7 +129,6 @@ WaitForStageReady:
 	ld de, PlayerMovementCallback
 	jp SetCallbackAndDispatch
 
-
 WaitForMotherAtenaSetup:
 	ld a, [wMotherAtenaSetup]
 	or a
@@ -141,7 +136,6 @@ WaitForMotherAtenaSetup:
 
 	ld de, .configurePlayerStage8
 	jp SetCallbackAndDispatch
-
 
 .configurePlayerStage8:
 	ld a, [bc]
@@ -158,7 +152,6 @@ WaitForMotherAtenaSetup:
 	ld de, .waitForStage8Ready
 	jp SetCallbackAndDispatch
 
-
 .waitForStage8Ready
 	ld a, [wStageReady]
 	or a
@@ -167,7 +160,6 @@ WaitForMotherAtenaSetup:
 	ld de, .waitForStage8LeftScroll
 	jp SetCallbackAndDispatch
 
-
 .waitForStage8LeftScroll
 	ldh a, [rSCX]
 	cp $11
@@ -175,7 +167,6 @@ WaitForMotherAtenaSetup:
 
 	ld de, .moveShipsLeft
 	jp SetCallbackAndDispatch
-
 
 .moveShipsLeft:
 	ld a, [bc]
@@ -208,7 +199,6 @@ InitializeStageAnnouncement:
 
 	ld de, .configureAnnouncement
 	jp SetCallbackAndDispatch
-
 
 .configureAnnouncement:
 	ld a, [bc]

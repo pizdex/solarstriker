@@ -120,6 +120,7 @@ SetupPauseScreen:
 	ld de, PauseText
 	ld hl, wHUDLabelTileBuffer
 	ld b, 4
+
 TileBufferLoop:
 	ld a, [de]
 	ld [hli], a

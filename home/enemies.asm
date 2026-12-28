@@ -7,7 +7,6 @@ InitializeProtodroid:
 	ld de, .configureProtodroid
 	jp SetCallbackAndDispatch
 
-
 .configureProtodroid
 	ld a, [bc]
 	call GetEntityStructPointer
@@ -15,7 +14,6 @@ InitializeProtodroid:
 	call InitializeMovementScriptFromTable
 	ld de, ProtodroidGraphics
 	jp SetEnemyGraphicsAndStartUpdateCycle
-
 
 SetEnemyGraphicsAndStartUpdateCycle:
 	call SetEntityGraphicsPointer
@@ -26,7 +24,6 @@ SetEnemyGraphicsAndStartUpdateCycle:
 
 	ld de, CheckScriptedEnemyCollision
 	jp SetCallbackAndDispatch
-
 
 UpdateScriptedEnemyMovementCallback:
 	call CheckEntityOutOfBounds
@@ -41,23 +38,22 @@ UpdateScriptedEnemyMovementCallback:
 	ld de, .tryFireShot
 	jp SetCallbackAndDispatch
 
-
 .tryFireShot
 	call TryScheduleEnemyShot
 	ld de, CheckScriptedEnemyCollision
 	jp SetCallbackAndDispatch
-
 
 CheckScriptedEnemyCollision:
 	call CheckEnemyCollisionWithPlayer
 	ld de, UpdateScriptedEnemyMovementCallback
 	jp SetCallbackAndDispatch
 
-
 ProtodroidMovementScriptTable:
 	db $31, $35, $29, $35
+
 ProtodroidInitTemplate:
 	db $12, $08, $08, $00, $fe, $10, $12, $00
+
 ProtodroidGraphics:
 	db $2e, $00, $2e, $20
 
@@ -70,7 +66,6 @@ InitializeCruiser:
 	ld de, .configureCruiser
 	jp SetCallbackAndDispatch
 
-
 .configureCruiser
 	ld a, [bc]
 	call GetEntityStructPointer
@@ -79,11 +74,12 @@ InitializeCruiser:
 	ld de, .cruiserGraphics
 	jp SetEnemyGraphicsAndStartUpdateCycle
 
-
 .cruiserMovementScriptTable
 	db $4f, $35, $61, $35
+
 .cruiserInitTemplate
 	db $12, $08, $08, $00, $fe, $10, $12, $00
+
 .cruiserGraphics
 	db $30, $00, $30, $20
 
@@ -95,7 +91,6 @@ InitializeRotomech:
 
 	ld de, .configureRotomech
 	jp SetCallbackAndDispatch
-
 
 .configureRotomech:
 	ld a, [bc]
@@ -111,11 +106,9 @@ InitializeRotomech:
 	ld de, UpdateRotomechState
 	jp SetCallbackAndDispatch
 
-
 .setMovementCallback
 	ld de, UpdateRotomechMovement
 	jp SetCallbackAndDispatch
-
 
 UpdateRotomechMovement:
 	call UpdateScriptedEnemyMovement
@@ -135,12 +128,10 @@ UpdateRotomechMovement:
 	ld de, .tryFireRotomechShot
 	jp SetCallbackAndDispatch
 
-
 .tryFireRotomechShot
 	call TryScheduleEnemyShot
 	ld de, UpdateRotomechState
 	jp SetCallbackAndDispatch
-
 
 UpdateRotomechState:
 	call CheckEnemyCollisionWithPlayer
@@ -165,14 +156,16 @@ UpdateRotomechState:
 	ld de, UpdateRotomechMovement
 	jp SetCallbackAndDispatch
 
-
 RotomechMovementScriptTable:
 	db $73, $35, $7f, $35
+
 RotomechAnimationTable:
 	db $08, $1b, $10, $1b, $0c, $1b, $14, $1b
+
 RotomechInitTemplate:
 	db $12, $08, $08, $00
 	db $fe, $10, $12, $00
+
 RotomechGraphicsFrame0:
 	db $32, $00, $32, $20, $34, $00, $34, $20, $36, $60, $36, $00
 	db $36, $20, $36, $40
@@ -185,7 +178,6 @@ RotomechGraphicsFrame0:
 	ld de, ConfigureBatwing
 	jp SetCallbackAndDispatch
 
-
 ConfigureBatwing:
 	ld a, [bc]
 	call GetEntityStructPointer
@@ -193,7 +185,6 @@ ConfigureBatwing:
 	call InitializeMovementScriptFromTable
 	ld de, BatwingGraphics
 	jp SetEnemyGraphicsAndStartUpdateCycle
-
 
 .batwingMovementScriptTable
 	db $8b, $35
@@ -203,6 +194,7 @@ ConfigureBatwing:
 
 BatwingInitTemplate:
 	db $12, $08, $08, $00, $fe, $10, $12, $01
+
 BatwingGraphics:
 	db $42, $00, $42, $20
 
@@ -215,7 +207,6 @@ InitializePincher:
 	ld de, .configurePincher
 	jp SetCallbackAndDispatch
 
-
 .configurePincher
 	ld a, [bc]
 	call GetEntityStructPointer
@@ -224,11 +215,12 @@ InitializePincher:
 	ld de, .pincherGraphics
 	jp SetEnemyGraphicsAndStartUpdateCycle
 
-
 .pincherMovementScriptTable
 	db $9f, $35, $c3, $35
+
 .pincherInitTemplate
 	db $12, $08, $08, $00, $fe, $10, $12, $01
+
 .pincherGraphics:
 	db $38, $00, $38, $20
 
@@ -240,7 +232,6 @@ InitializePincher:
 	ld de, .configureZigzag
 	jp SetCallbackAndDispatch
 
-
 .configureZigzag
 	ld a, [bc]
 	call GetEntityStructPointer
@@ -249,11 +240,12 @@ InitializePincher:
 	ld de, .zigzagGraphics
 	jp SetEnemyGraphicsAndStartUpdateCycle
 
-
 .zigzagMovementTable
 	db $e7, $35, $e9, $35
+
 .zigzagInitTemplate
 	db $12, $08, $08, $00, $fe, $10, $12, $01
+
 .zigzagGraphics:
 	db $4a, $00, $4a, $20
 
@@ -264,7 +256,6 @@ InitializePincher:
 
 	ld de, .configureBlazer
 	jp SetCallbackAndDispatch
-
 
 .configureBlazer:
 	ld a, [bc]
@@ -283,11 +274,9 @@ InitializePincher:
 	ld de, TryFireBlazerShot
 	jp SetCallbackAndDispatch
 
-
 .setStatusCallback
 	ld de, UpdateBlazerStatus
 	jp SetCallbackAndDispatch
-
 
 UpdateBlazerStatus:
 	ld a, [bc]
@@ -310,7 +299,6 @@ UpdateBlazerStatus:
 	ld de, TryFireBlazerShot
 	jp SetCallbackAndDispatch
 
-
 TryFireBlazerShot:
 	push bc
 	call TryScheduleEnemyShot
@@ -319,12 +307,12 @@ TryFireBlazerShot:
 	ld de, UpdateBlazerStatus
 	jp SetCallbackAndDispatch
 
-
 BlazerInitTemplate:
 	dw $0812
 	dw $0008
 	dw $10fe
 	dw $1212
+
 BlazerGraphics:
 	dw $0044
 	dw $2044
@@ -338,7 +326,6 @@ InitializeArrowhead:
 
 	ld de, .configureArrowhead
 	jp SetCallbackAndDispatch
-
 
 .configureArrowhead:
 	ld a, [bc]
@@ -356,11 +343,9 @@ InitializeArrowhead:
 	ld de, CheckArrowheadCollision
 	jp SetCallbackAndDispatch
 
-
 .movementCallback
 	ld de, UpdateArrowheadMovement
 	jp SetCallbackAndDispatch
-
 
 UpdateArrowheadMovement:
 	ld a, [bc]
@@ -399,24 +384,22 @@ UpdateArrowheadMovement:
 	ld de, .tryFireArrowheadShot
 	jp SetCallbackAndDispatch
 
-
 .tryFireArrowheadShot
 	call TryScheduleEnemyShot
 	ld de, CheckArrowheadCollision
 	jp SetCallbackAndDispatch
-
 
 CheckArrowheadCollision:
 	call CheckEnemyCollisionWithPlayer
 	ld de, UpdateArrowheadMovement
 	jp SetCallbackAndDispatch
 
-
 ArrowheadInitTemplate:
 	dw $0812
 	dw $0008
 	dw $14fe
 	dw $0012
+
 ArrowheadGraphics:
 	dw $003a
 	dw $203a
@@ -428,7 +411,6 @@ ArrowheadGraphics:
 
 	ld de, ConfigureMiditron
 	jp SetCallbackAndDispatch
-
 
 ConfigureMiditron:
 	ld a, [bc]
@@ -444,12 +426,11 @@ ConfigureMiditron:
 	ld de, CheckAlternateFireEnemyCollision
 	jp SetCallbackAndDispatch
 
-
 Func_1cd6:
+
 SetAlternateFireEnemyMovementCallback:
 	ld de, UpdateAlternateFireEnemyMovement
 	jp SetCallbackAndDispatch
-
 
 UpdateAlternateFireEnemyMovement:
 	call UpdateScriptedEnemyMovement
@@ -468,7 +449,6 @@ UpdateAlternateFireEnemyMovement:
 
 	ld de, .tryFireAlternateShot
 	jp SetCallbackAndDispatch
-
 
 .tryFireAlternateShot:
 	ld a, [bc]
@@ -491,7 +471,6 @@ UpdateAlternateFireEnemyMovement:
 	ld de, CheckAlternateFireEnemyCollision
 	jp SetCallbackAndDispatch
 
-
 CheckAlternateFireEnemyCollision:
 	call CheckEnemyCollisionWithPlayer
 	ld de, UpdateAlternateFireEnemyMovement
@@ -500,11 +479,13 @@ CheckAlternateFireEnemyCollision:
 MiditronMovementScriptTable:
 	dw MiditronMovementScriptA
 	dw MiditronMovementScriptB
+
 MiditronInitTemplate:
 	dw $0812
 	dw $0008
 	dw $10fe
 	dw $0212
+
 MiditronGraphics:
 	dw $0048
 	dw $2048
@@ -518,7 +499,6 @@ InitializeHarrier:
 	ld de, .configureHarrier
 	jp SetCallbackAndDispatch
 
-
 .configureHarrier:
 	ld a, [bc]
 	call GetEntityStructPointer
@@ -531,11 +511,9 @@ InitializeHarrier:
 	ld de, CheckHarrierCollision
 	jp SetCallbackAndDispatch
 
-
 .setMovementCallback
 	ld de, UpdateHarrierVerticalMovement
 	jp SetCallbackAndDispatch
-
 
 UpdateHarrierVerticalMovement:
 	ld a, [bc]
@@ -584,7 +562,6 @@ UpdateHarrierVerticalMovement:
 	ld de, UpdateHarrierStatus
 	jp SetCallbackAndDispatch
 
-
 UpdateHarrierHorizontalMovement:
 	ld a, [bc]
 	call GetEntityStructPointer
@@ -614,7 +591,6 @@ UpdateHarrierHorizontalMovement:
 	ld de, UpdateHarrierStatus
 	jp SetCallbackAndDispatch
 
-
 UpdateHarrierStatus:
 	call TryScheduleEnemyShot
 	ld hl, wEntityStructPtr
@@ -634,7 +610,6 @@ UpdateHarrierStatus:
 	ld de, CheckHarrierCollision
 	jp SetCallbackAndDispatch
 
-
 CheckHarrierCollision:
 	call CheckEnemyCollisionWithPlayer
 	ld hl, wCurrentCallbackStatePtr
@@ -650,13 +625,12 @@ CheckHarrierCollision:
 	ld de, UpdateHarrierHorizontalMovement
 	jp SetCallbackAndDispatch
 
-
 .skipHorizontalMovement
 	ld de, UpdateHarrierVerticalMovement
 	jp SetCallbackAndDispatch
 
-
 HarrierInitTemplate:
 	db $12, $08, $08, $00, $fe, $10, $12, $00
+
 HarrierGraphics:
 	db $3c, $00, $3c, $20

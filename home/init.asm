@@ -75,6 +75,7 @@ InitTitleScreen:
 	ld hl, $9a4c
 	ld de, wHighScore
 	ld b, 7
+
 .drawHighScore:
 	ld a, [de]
 	or CHARVAL("０")

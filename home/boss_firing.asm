@@ -15,7 +15,6 @@ UpdateUltraCrusherShotTimer::
 	ld de, TryFireUltraCrusherLaser
 	jp SetCallbackAndDispatch
 
-
 TryFireUltraCrusherLaser:
 	ld a, [wBossFiringSequenceIndex]
 	call GetEntityStructPointer
@@ -58,7 +57,6 @@ TryFireUltraCrusherLaser:
 	ld de, UpdateUltraCrusherShotTimer
 	jp SetCallbackAndDispatch
 
-
 .tryFireDestructorOrb:
 	ld a, [wBossEncounterEnding]
 	or a
@@ -75,7 +73,6 @@ TryFireUltraCrusherLaser:
 	ld de, .initializeDestructorOrb
 	call FindFreeCallbackSlot
 	jp AdvanceToNextCallback
-
 
 .initializeDestructorOrb:
 	ld bc, DestructorOrbInitTemplate
@@ -94,7 +91,6 @@ TryFireUltraCrusherLaser:
 	ld [hl], a
 	ld de, .configureDestructorOrb
 	jp SetCallbackAndDispatch
-
 
 .configureDestructorOrb:
 	ld a, [bc]
@@ -138,7 +134,6 @@ TryFireUltraCrusherLaser:
 	ld de, UpdateDestructorOrbMovement
 	jp SetCallbackAndDispatch
 
-
 UpdateDestructorOrbMovement:
 	ld a, [bc]
 	call GetEntityStructPointer
@@ -150,7 +145,6 @@ UpdateDestructorOrbMovement:
 	call AddVelocityToEntityCoords
 	ld de, .updateStatus
 	jp SetCallbackAndDispatch
-
 
 .updateStatus:
 	call CheckEntityOutOfBounds
@@ -171,7 +165,6 @@ UpdateDestructorOrbMovement:
 	ld de, .checkCollision
 	jp SetCallbackAndDispatch
 
-
 .checkCollision
 	call CheckEnemyCollisionWithPlayer
 	ld de, UpdateDestructorOrbMovement
@@ -179,8 +172,10 @@ UpdateDestructorOrbMovement:
 
 DestructorOrbMovementTable:
 	db $fc, $fc, $04, $fc, $04, $04, $fc, $04
+
 DestructorOrbInitTemplate:
 	db $12, $08, $08, $00, $00, $10, $10, $01
+
 DestructorOrbGraphics:
 	db $7a, $00, $7a, $20
 
@@ -196,7 +191,6 @@ WaitForBossFiringStart:
 	ld de, UpdateBossFiringTimer
 	jp SetCallbackAndDispatch
 
-
 UpdateBossFiringTimer:
 	ld hl, $0016
 	add hl, bc
@@ -207,7 +201,6 @@ UpdateBossFiringTimer:
 
 	ld de, .checkBossFiringActive
 	jp SetCallbackAndDispatch
-
 
 .firingTimerComplete
 	xor a
@@ -223,7 +216,6 @@ UpdateBossFiringTimer:
 	ld [hl], a
 	ld de, .tryFireBossShot
 	jp SetCallbackAndDispatch
-
 
 .tryFireBossShot:
 	ld de, wEnemyShotSpawnY
@@ -248,7 +240,6 @@ UpdateBossFiringTimer:
 	ld de, .checkBossFiringActive
 	jp SetCallbackAndDispatch
 
-
 .checkBossFiringActive
 	ld a, [wBossEncounterEnding]
 	or a
@@ -256,7 +247,6 @@ UpdateBossFiringTimer:
 
 	ld de, UpdateBossFiringTimer
 	jp SetCallbackAndDispatch
-
 
 PrepareBossProjectileSpawn:
 	ld hl, wBossFiringSequenceIndex
@@ -281,7 +271,6 @@ PrepareBossProjectileSpawn:
 	xor $01
 	ld [wcacc], a
 	ret
-
 
 BossFiringPositionSequence:
 	dec b
@@ -308,6 +297,7 @@ BossFiringPositionSequence:
 	ld bc, $0009
 	dec bc
 	ld b, $0f
+
 WaitForBossAlternateFiringStart:
 	ld a, [wBossActive]
 	or a
@@ -321,7 +311,6 @@ WaitForBossAlternateFiringStart:
 	ld de, UpdateBossAlternateFiringTimer
 	jp SetCallbackAndDispatch
 
-
 UpdateBossAlternateFiringTimer:
 	ld hl, $0016
 	add hl, bc
@@ -333,13 +322,11 @@ UpdateBossAlternateFiringTimer:
 	ld de, .checkActive
 	jp SetCallbackAndDispatch
 
-
 .firingTimerComplete
 	xor a
 	ld [hl], a
 	ld de, .tryFireAlternate
 	jp SetCallbackAndDispatch
-
 
 .tryFireAlternate:
 	ld de, wEnemyShotSpawnY
@@ -370,7 +357,6 @@ UpdateBossAlternateFiringTimer:
 	ld de, .checkActive
 	jp SetCallbackAndDispatch
 
-
 .checkActive
 	ld a, [wBossEncounterEnding]
 	or a
@@ -379,10 +365,10 @@ UpdateBossAlternateFiringTimer:
 	ld de, UpdateBossAlternateFiringTimer
 	jp SetCallbackAndDispatch
 
-
 .bossShotCoordinateIndices
 	ld bc, $0102
 	nop
+
 WaitForFinalBossFiringStart:
 	ld a, [wBossActive]
 	or a
@@ -396,7 +382,6 @@ WaitForFinalBossFiringStart:
 	ld de, UpdateFinalBossFiringTimer
 	jp SetCallbackAndDispatch
 
-
 UpdateFinalBossFiringTimer:
 	ld hl, $0016
 	add hl, bc
@@ -409,11 +394,9 @@ UpdateFinalBossFiringTimer:
 	ld de, .checkActive
 	jp SetCallbackAndDispatch
 
-
 .tryShot
 	ld de, .tryFireAimedShot
 	jp SetCallbackAndDispatch
-
 
 .tryFireAimedShot:
 	ld de, wEnemyShotSpawnY
@@ -431,7 +414,6 @@ UpdateFinalBossFiringTimer:
 	ld de, .checkActive
 	jp SetCallbackAndDispatch
 
-
 .checkActive
 	ld a, [wBossEncounterEnding]
 	or a
@@ -439,7 +421,6 @@ UpdateFinalBossFiringTimer:
 
 	ld de, UpdateFinalBossFiringTimer
 	jp SetCallbackAndDispatch
-
 
 .finalPositionSequence:
 	inc bc

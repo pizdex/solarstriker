@@ -118,7 +118,6 @@ InitializeMotherAtenaThruster:
 	ld de, .configureThruster
 	jp SetCallbackAndDispatch
 
-
 .configureThruster:
 	ld a, [bc]
 	call GetEntityStructPointer
@@ -127,7 +126,6 @@ InitializeMotherAtenaThruster:
 	call ResetEntityAttributes
 	ld de, .animateThrusterStartup
 	jp SetCallbackAndDispatch
-
 
 .animateThrusterStartup:
 	ld a, [bc]
@@ -165,7 +163,6 @@ InitializeMotherAtenaThruster:
 	ld de, .animateSecondPhase
 	jp SetCallbackAndDispatch
 
-
 .animateSecondPhase:
 	ld a, [bc]
 	call GetEntityStructPointer
@@ -195,7 +192,6 @@ InitializeMotherAtenaThruster:
 	call SetEntityGraphicsPointer
 	jp AdvanceToNextCallback
 
-
 .movetoDeparture
 	xor a
 	ld [bc], a
@@ -203,7 +199,6 @@ InitializeMotherAtenaThruster:
 	ld [wMotherAtenaDeparture], a
 	ld de, .updateDeparture
 	jp SetCallbackAndDispatch
-
 
 .updateDeparture:
 	ld a, [bc]
@@ -264,19 +259,24 @@ InitializeMotherAtenaThruster:
 
 MotherAtenaBodyInitTemplate:
 	db $34
+
 MotherAtenaBowInitTemplate:
 	db $14
 
 MotherAtenaBodyGraphics:
 	db $06, $00, $08, $00, $0a, $00, $0c, $00, $0e, $00, $10, $00, $12, $00
 	db $14, $00, $16, $00, $18, $00, $1a, $00, $1c, $00
+
 MotherAtenaBowGraphics:
 	db $1e, $00, $20, $00, $22, $00
 	db $24, $00
+
 MotherAtenaThrusterInitTemplate:
 	db $12
+
 MotherAtenaThrusterStartupFrameTable:
 	db $eb, $31, $ef, $31
+
 MotherAtenaThrusterSecondPhaseFrameTable:
 	db $f3, $31, $f7, $31, $fb, $31
 
@@ -366,7 +366,6 @@ StartNextCreditsGroup:
 	ld de, .checkCreditsEnd
 	jp SetCallbackAndDispatch
 
-
 .checkCreditsEnd:
 	ld hl, wNextCreditsEntryIndex
 	ld a, [hli]
@@ -376,7 +375,6 @@ StartNextCreditsGroup:
 	ld a, $01
 	ld [wCreditsEnded], a
 	jp RemoveCurrentCallback
-
 
 .waitAndMoveNext:
 	inc [hl]

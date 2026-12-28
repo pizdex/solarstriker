@@ -9,6 +9,7 @@ UpdateHUDTilemap:
 	ld de, wPlayerScore
 
 PrintNum:
+
 .copyDigitsAndLabels:
 	ld a, [de]
 	or CHARVAL("０") ; Convert digit into tile
@@ -21,6 +22,7 @@ PrintNum:
 	ld c, 6
 	ld hl, vBGMap1
 	ld de, wHUDLabelTileBuffer
+
 .copyBuffer
 	ld a, [de]
 	ld [hli], a

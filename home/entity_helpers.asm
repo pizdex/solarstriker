@@ -284,6 +284,7 @@ StoreOffsetEntityPosition::
 FindFreeCallbackSlot::
 	ld b, 0
 	ld hl, wCallbackTable
+
 FindFreeTwoByteSlotInWram:
 	inc b
 	ld a, $20 - 1
@@ -339,6 +340,7 @@ ClearCurrentCallbackData:
 	jp ZeroFill
 
 ZeroFill:
+
 ; fill bc bytes with 0, starting at hl
 .zeroMemory:
 	xor a
@@ -396,6 +398,7 @@ TryInitializeEnemyProjectile:
 	push de
 	push bc
 	ld c, $10
+
 .findOpenProjectileSlot:
 	ld a, [hli]
 	or [hl]
@@ -472,6 +475,7 @@ ClearCurrentEntityStruct:
 	ld l, a
 	ld b, $10
 	xor a
+
 .clearBytes
 	ld [hli], a
 	dec b

@@ -12,11 +12,9 @@ ConfigureAnthrop:
 	ld de, CheckAnthropCollision
 	jp SetCallbackAndDispatch
 
-
 .setMovementCallback
 	ld de, UpdateAnthropMovement
 	jp SetCallbackAndDispatch
-
 
 UpdateAnthropMovement:
 	call UpdateScriptedEnemyMovement
@@ -35,7 +33,6 @@ UpdateAnthropMovement:
 
 	ld de, .tryFireAnthropMissile
 	jp SetCallbackAndDispatch
-
 
 .tryFireAnthropMissile:
 	ld a, [bc]
@@ -57,21 +54,21 @@ UpdateAnthropMovement:
 	ld de, CheckAnthropCollision
 	jp SetCallbackAndDispatch
 
-
 CheckAnthropCollision:
 	call CheckEnemyCollisionWithPlayer
 	ld de, UpdateAnthropMovement
 	jp SetCallbackAndDispatch
 
-
 AnthropMovementScriptTable:
 	dw AnthropMovementScriptA
 	dw AnthropMovementScriptB
+
 AnthropInitTemplate:
 	dw $0812
 	dw $0008
 	dw $10fe
 	dw $0112
+
 AnthropGraphics:
 	dw $0046
 	dw $2046
@@ -86,7 +83,6 @@ InitializeTerraCannon:
 	ld de, .configureTerraCannon
 	jp SetCallbackAndDispatch
 
-
 .configureTerraCannon:
 	ld a, [bc]
 	call GetEntityStructPointer
@@ -99,11 +95,9 @@ InitializeTerraCannon:
 	ld de, UpdateTerraCannonStatus
 	jp SetCallbackAndDispatch
 
-
 .setPositionCallback
 	ld de, UpdateTerraCannonPosition
 	jp SetCallbackAndDispatch
-
 
 UpdateTerraCannonPosition:
 	ld a, [bc]
@@ -148,7 +142,6 @@ UpdateTerraCannonPosition:
 	ld de, UpdateTerraCannonStatus
 	jp SetCallbackAndDispatch
 
-
 UpdateTerraCannonStatus:
 	ld a, [bc]
 	call GetEntityStructPointer
@@ -167,9 +160,9 @@ UpdateTerraCannonStatus:
 	ld de, UpdateTerraCannonPosition
 	jp SetCallbackAndDispatch
 
-
 TerraCannonInitTemplate:
 	db $12, $08, $08, $00, $fe, $10, $12, $18
+
 TerraCannonGraphics:
 	db $50, $00, $50, $20
 
@@ -181,7 +174,6 @@ TerraCannonGraphics:
 	ld de, ConfigureOctopod
 	jp SetCallbackAndDispatch
 
-
 ConfigureOctopod:
 	ld a, [bc]
 	call GetEntityStructPointer
@@ -190,15 +182,16 @@ ConfigureOctopod:
 	ld de, OctopodGraphics
 	jp SetEnemyGraphicsAndStartUpdateCycle
 
-
 .octopodMovementScriptTable
 	dw OctopodMovementScriptA
 	dw OctopodMovementScriptB
+
 OctopodInitTemplate:
 	dw $0812
 	dw $0008
 	dw $10fe
 	dw $0112
+
 OctopodGraphics:
 	dw $0052
 	dw $2052
@@ -213,7 +206,6 @@ InitializeSkimbot:
 	ld de, .configureSkimbot
 	jp SetCallbackAndDispatch
 
-
 .configureSkimbot
 	ld a, [bc]
 	call GetEntityStructPointer
@@ -222,12 +214,12 @@ InitializeSkimbot:
 	ld de, .skimbotGraphics
 	jp SetEnemyGraphicsAndStartUpdateCycle
 
-
 .skimbotInitTemplate
 	dw $0812
 	dw $0008
 	dw $10fe
 	dw $0112
+
 .skimbotGraphics:
 	dw $0054
 	dw $2054
@@ -240,7 +232,6 @@ InitializeSkimbot:
 	ld de, .configureTwerk
 	jp SetCallbackAndDispatch
 
-
 .configureTwerk
 	ld a, [bc]
 	call GetEntityStructPointer
@@ -249,12 +240,12 @@ InitializeSkimbot:
 	ld de, .twerkGraphics
 	jp SetEnemyGraphicsAndStartUpdateCycle
 
-
 .twerkInitTemplate
 	dw $0812
 	dw $0008
 	dw $10fe
 	dw $0112
+
 .twerkGraphics
 	dw $0040
 	dw $2040
@@ -268,7 +259,6 @@ InitializeSkimbot:
 	ld de, .configureScarab
 	jp SetCallbackAndDispatch
 
-
 .configureScarab
 	ld a, [bc]
 	call GetEntityStructPointer
@@ -277,15 +267,16 @@ InitializeSkimbot:
 	ld de, .scarabGraphics
 	jp SetEnemyGraphicsAndStartUpdateCycle
 
-
 .scarabMovementScriptTable
 	dw ScarabMovementScriptA
 	dw ScarabMovementScriptB
+
 .scarabInitTemplate
 	dw $0812
 	dw $0008
 	dw $10fe
 	dw $0112
+
 .scarabGraphics
 	dw $004c
 	dw $204c
@@ -300,7 +291,6 @@ InitializeSkimbot:
 	ld de, .configureMack
 	jp SetCallbackAndDispatch
 
-
 .configureMack:
 	ld a, [bc]
 	call GetEntityStructPointer
@@ -310,12 +300,12 @@ InitializeSkimbot:
 	call SetEntityGraphicsPointer
 	jp Func_1cd6
 
-
 .mackInitTemplate
 	dw $1022
 	dw $0008
 	dw $20fe
 	dw $0412
+
 .mackGraphics:
 	dw $004e
 	dw $204e
@@ -329,7 +319,6 @@ InitializeSkimbot:
 
 	ld de, .configureVexor
 	jp SetCallbackAndDispatch
-
 
 .configureVexor:
 	ld a, [bc]
@@ -345,11 +334,9 @@ InitializeSkimbot:
 	ld de, CheckVexorCollision
 	jp SetCallbackAndDispatch
 
-
 .setMovementCallback
 	ld de, UpdateVexorMovement
 	jp SetCallbackAndDispatch
-
 
 UpdateVexorMovement:
 	call UpdateScriptedEnemyMovement
@@ -368,7 +355,6 @@ UpdateVexorMovement:
 
 	ld de, .tryFireVexorShot
 	jp SetCallbackAndDispatch
-
 
 .tryFireVexorShot:
 	ld a, [bc]
@@ -396,17 +382,17 @@ UpdateVexorMovement:
 	ld de, CheckVexorCollision
 	jp SetCallbackAndDispatch
 
-
 CheckVexorCollision:
 	call CheckEnemyCollisionWithPlayer
 	ld de, UpdateVexorMovement
 	jp SetCallbackAndDispatch
 
-
 VexorMovementScriptTable:
 	db $ed, $36, $fd, $36
+
 VexorInitTemplate:
 	db $12, $08, $08, $00, $fe, $10, $12, $02
+
 VexorGraphics:
 	db $56, $00, $56, $20
 
@@ -417,7 +403,6 @@ VexorGraphics:
 
 	ld de, ConfigureWarhawk
 	jp SetCallbackAndDispatch
-
 
 ConfigureWarhawk:
 	ld a, [bc]
@@ -433,20 +418,20 @@ ConfigureWarhawk:
 	ld de, CheckAlternateFireEnemyCollision
 	jp SetCallbackAndDispatch
 
-
 .setMovementCallback
 	ld de, UpdateAlternateFireEnemyMovement
 	jp SetCallbackAndDispatch
 
-
 .warhawkMovementScriptTable
 	dw WarhawkMovementScriptA
 	dw WarhawkMovementScriptB
+
 WarhawkInitTemplate:
 	dw $0812
 	dw $0008
 	dw $10fe
 	dw $0212
+
 WarhawkGraphics:
 	dw $0058
 	dw $2058
@@ -455,7 +440,6 @@ RegisterAnthropMissileCallback:
 	ld de, .initializeMissile
 	call FindFreeCallbackSlot
 	ret
-
 
 .initializeMissile:
 	ld bc, AnthropMissileInitTemplate
@@ -481,7 +465,6 @@ RegisterAnthropMissileCallback:
 	ld de, .configureAnthropMissile
 	jp SetCallbackAndDispatch
 
-
 .configureAnthropMissile:
 	ld a, [bc]
 	call GetEntityStructPointer
@@ -494,13 +477,11 @@ RegisterAnthropMissileCallback:
 	ld de, CheckAnthropMissileCollision
 	jp SetCallbackAndDispatch
 
-
 .setMovementCallback
 	ld de, UpdateAnthropMissileMovement
 
 .jr_22d2
 	jp SetCallbackAndDispatch
-
 
 UpdateAnthropMissileMovement:
 	ld a, [bc]
@@ -520,7 +501,6 @@ UpdateAnthropMissileMovement:
 	ld de, .checkOutOfBounds
 	jp SetCallbackAndDispatch
 
-
 .checkOutOfBounds
 	call CheckEntityOutOfBounds
 	or a
@@ -528,7 +508,6 @@ UpdateAnthropMissileMovement:
 
 	ld de, .tryFireShot
 	jp SetCallbackAndDispatch
-
 
 .tryFireShot
 	call TryScheduleEnemyShot
@@ -538,18 +517,17 @@ UpdateAnthropMissileMovement:
 	ld de, CheckAnthropMissileCollision
 	jp SetCallbackAndDispatch
 
-
 CheckAnthropMissileCollision:
 	call CheckEnemyCollisionWithPlayer
 	ld de, UpdateAnthropMissileMovement
 	jp SetCallbackAndDispatch
-
 
 AnthropMissileInitTemplate:
 	dw $0812
 	dw $0008
 	dw $1000
 	dw $0210
+
 AnthropMissileGraphics:
 	dw $0012
 	dw $2012

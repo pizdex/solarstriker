@@ -46,6 +46,7 @@ InitializeStageEventReader:
 	ld hl, wScriptParamHighNibble
 	inc bc
 	ld e, $02
+
 .unpackParameters:
 	ld a, [bc]
 	ld d, a

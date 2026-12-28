@@ -178,6 +178,7 @@ PlayerShotWideInitTemplate:
 
 PlayerShotDamageByPowerLevel:
 	db $01, $02, $02, $03, $03, $04
+
 PlayerShotGraphicsByPowerLevel:
 	db $eb, $18, $ed, $18, $ed, $18, $f1, $18, $f1, $18
 	db $f5, $18, $0c, $00, $0c, $00, $0c, $20, $0e, $00, $0e, $20, $1c, $00, $1e, $00
@@ -218,6 +219,7 @@ FindEmptyShotSlot:
 	jr nz, .playPlayerFiringSound
 
 	ld hl, MaxPowerFiringSound
+
 .playPlayerFiringSound
 	ld a, $01
 	jp SetupAudioPlayback
@@ -234,7 +236,6 @@ WaitForShotRequest:
 
 	ld de, .configurePlayerShot
 	jp SetCallbackAndDispatch
-
 
 .configurePlayerShot:
 	ld a, [bc]
@@ -255,7 +256,6 @@ WaitForShotRequest:
 	call SetEntityGraphicsPointer
 	ld de, UpdateShotPosition
 	jp SetCallbackAndDispatch
-
 
 UpdateShotPosition:
 	ld a, [bc]
@@ -279,7 +279,6 @@ UpdateShotPosition:
 .deactivateShot
 	ld de, .deactivatePlayerShot
 	jp SetCallbackAndDispatch
-
 
 .checkCollision:
 	ld a, [bc]
@@ -313,11 +312,9 @@ UpdateShotPosition:
 	ld de, .deactivatePlayerShot
 	jp SetCallbackAndDispatch
 
-
 .setCallback
 	ld de, UpdateShotPosition
 	jp SetCallbackAndDispatch
-
 
 .deactivatePlayerShot:
 	ld a, [bc]

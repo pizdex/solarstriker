@@ -2,6 +2,7 @@ InitializeStageFourBoss:
 	xor a
 	ld hl, wNextBossPartIndex
 	ld b, $10
+
 .clearStateBytes
 	ld [hli], a
 	dec b
@@ -32,7 +33,6 @@ InitializeStageFourBoss:
 	ld de, WaitForBossFiringStart
 	jp SetCallbackAndDispatch
 
-
 .center
 	ld bc, StageFourBossCenterInitTemplate
 	call TryInitializeEntityInFreeSlot
@@ -60,7 +60,6 @@ InitializeStageFourBoss:
 	ld de, .configureStageFourBoss
 	jp SetCallbackAndDispatch
 
-
 .configureStageFourBoss:
 	ld a, [bc]
 	call GetEntityStructPointer
@@ -86,7 +85,6 @@ InitializeStageFourBoss:
 	ld de, .checkPartAndSetup
 	jp SetCallbackAndDispatch
 
-
 .checkPartAndSetup:
 	ld a, [wBossActive]
 	or a
@@ -110,7 +108,6 @@ InitializeStageFourBoss:
 .setPartCallback
 	ld de, UpdateStageFourBossPartStatus
 	jp SetCallbackAndDispatch
-
 
 UpdateStageFourBossStatus:
 	ld a, [bc]
@@ -137,12 +134,10 @@ HandleStationaryBossDefeat:
 	ld de, StartStationaryBossDestructionSequence
 	jp SetCallbackAndDispatch
 
-
 CheckStageFourBossCollision:
 	call CheckPlayerCenterInEnemyHitbox
 	ld de, .checkForHit
 	jp SetCallbackAndDispatch
-
 
 .checkForHit
 	call CheckForNewEnemyDamage
@@ -171,22 +166,24 @@ StartStationaryBossDestructionSequence:
 	call TriggerSmokeEffect
 	jp AdvanceToNextCallback
 
-
 StageFourBossCenterInitTemplate:
 	dw $0812
 	dw $fe08
 	dw EnemyShotMovementTable2
 	dw $6014
+
 StageFourBossVerticalInitTemplate:
 	dw $1832
 	dw $0008
 	dw $3000
 	dw $f010
+
 StageFourBossHorizontalInitTemplate:
 	dw $0814
 	dw $0010
 	dw $1000
 	dw $f020
+
 SmokeSpawnOffsetTable:
 	dw $0000
 	dw $1010
@@ -213,7 +210,6 @@ InitializeStageFiveBoss:
 	ld de, WaitForBossAlternateFiringStart
 	jp SetCallbackAndDispatch
 
-
 .initializeCenter:
 	ld bc, StageFiveBossCenterInitTemplate
 	call TryInitializeEntityInFreeSlot
@@ -223,7 +219,6 @@ InitializeStageFiveBoss:
 	call AssignBossPartIndex
 	ld de, .configureCenter
 	jp SetCallbackAndDispatch
-
 
 .configureCenter:
 	ld a, [bc]
@@ -235,7 +230,6 @@ InitializeStageFiveBoss:
 	call ResetEntityAttributes
 	ld de, .handleActivation
 	jp SetCallbackAndDispatch
-
 
 .handleActivation:
 	ld a, [wBossActive]
@@ -250,7 +244,6 @@ InitializeStageFiveBoss:
 	ld [hl], a
 	ld de, UpdateStageFiveBossStatus
 	jp SetCallbackAndDispatch
-
 
 UpdateStageFiveBossStatus:
 	ld a, [bc]
@@ -268,12 +261,10 @@ UpdateStageFiveBossStatus:
 	ld de, .checkCollision
 	jp SetCallbackAndDispatch
 
-
 .checkCollision
 	call CheckPlayerCenterInEnemyHitbox
 	ld de, .checkForHit
 	jp SetCallbackAndDispatch
-
 
 .checkForHit
 	call CheckForNewEnemyDamage
@@ -305,6 +296,7 @@ InitializeFinalBoss:
 	xor a
 	ld hl, wNextBossPartIndex
 	ld b, $10
+
 .clearStateBytes:
 	ld [hli], a
 	dec b
@@ -338,7 +330,6 @@ InitializeFinalBoss:
 	ld de, .handleActivation
 	jp SetCallbackAndDispatch
 
-
 .handleActivation:
 	ld a, [wBossActive]
 	or a
@@ -352,7 +343,6 @@ InitializeFinalBoss:
 	ld [hl], a
 	ld de, UpdateFinalBossStatus
 	jp SetCallbackAndDispatch
-
 
 UpdateFinalBossStatus:
 	ld a, [bc]
@@ -380,7 +370,6 @@ UpdateFinalBossStatus:
 	ld de, StartStationaryBossDestructionSequence
 	jp SetCallbackAndDispatch
 
-
 .checkFinalBossCollision:
 	push bc
 	call CheckPlayerCenterInEnemyHitbox
@@ -394,7 +383,6 @@ UpdateFinalBossStatus:
 .tryShot
 	ld de, .tryFireFinalBossSpread
 	jp SetCallbackAndDispatch
-
 
 .tryFireFinalBossSpread:
 	ld a, [bc]

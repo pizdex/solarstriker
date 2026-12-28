@@ -7,7 +7,6 @@ InitializePowerUpContainer:
 	ld de, .configureContainer
 	jp SetCallbackAndDispatch
 
-
 .configureContainer
 	ld a, [bc]
 	call GetEntityStructPointer
@@ -15,7 +14,6 @@ InitializePowerUpContainer:
 	call SetEntityGraphicsPointer
 	ld de, UpdatePowerUpContainerMovement
 	jp SetCallbackAndDispatch
-
 
 UpdatePowerUpContainerMovement:
 	ld a, [bc]
@@ -25,7 +23,6 @@ UpdatePowerUpContainerMovement:
 	call AddVelocityToEntityCoords
 	ld de, .updateStatus
 	jp SetCallbackAndDispatch
-
 
 .updateStatus:
 	ld a, [bc]
@@ -48,12 +45,10 @@ UpdatePowerUpContainerMovement:
 	ld de, .handleContainerHit
 	jp SetCallbackAndDispatch
 
-
 .checkCollision
 	call CheckEnemyCollisionWithPlayer
 	ld de, UpdatePowerUpContainerMovement
 	jp SetCallbackAndDispatch
-
 
 .handleContainerHit:
 	ld a, [bc]
@@ -125,7 +120,6 @@ CheckPowerUpCollection:
 	ld de, .awardPowerUp
 	jp SetCallbackAndDispatch
 
-
 .updatePowerUpStatus:
 	ld a, [bc]
 	call GetEntityStructPointer
@@ -153,7 +147,6 @@ CheckPowerUpCollection:
 .scheduleMovement
 	ld de, .updateMovement
 	jp SetCallbackAndDispatch
-
 
 .updateMovement:
 	ld a, [bc]
@@ -212,12 +205,10 @@ CheckPowerUpCollection:
 	ld [wEnemyShotSpeedLevel], a
 	jp FreeEntityAndRemoveCallback
 
-
 .awardMaxPowerBonus
 	ld a, $82
 	call AddPlayerScore
 	jp FreeEntityAndRemoveCallback
-
 
 .func_1f79:
 	ld a, [bc]
@@ -230,15 +221,18 @@ CheckPowerUpCollection:
 	call AddVelocityToEntityCoords
 	jp AdvanceToNextCallback
 
-
 PowerUpContainerInitTemplate:
 	db $12, $08, $08, $00, $fe, $10, $12, $00
+
 PowerUpContainerGraphics:
 	db $3e, $00, $3e, $20
+
 PowerUpContainerHiddenGraphics:
 	db $00, $00, $00, $00
+
 PowerUpGraphicsFrame0:
 	db $04, $00, $06, $00
+
 PowerUpGraphicsFrame1:
 	db $16, $00, $18, $00
 

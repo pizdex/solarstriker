@@ -219,6 +219,7 @@ ApplyScrollOffsetToNonPlayerEntities:
 	ld c, a
 	ld hl, wc790
 	ld b, $27
+
 ApplyScrollOffsetLoop:
 	ld a, [hli]
 	or a
@@ -364,7 +365,6 @@ BuildShadowOAM:
 
 	ld hl, wEntityTable
 	jp .nextEntity
-
 
 .finishEntities
 	pop hl

@@ -3,6 +3,7 @@ AddPlayerScore::
 	and $0f
 	ld hl, wcf8f
 	dec hl
+
 .selectScoreDigit
 	dec hl
 	dec a

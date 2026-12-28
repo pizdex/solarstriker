@@ -1,4 +1,5 @@
 CopyBytes:
+
 ; copy bc bytes from hl to de
 .loop:
 	ld a, [hli]
@@ -52,6 +53,7 @@ WriteTilePacket:
 .copyOneByteAcrossSetup
 	ld a, [de]
 	inc de
+
 .copyOneByteAcross
 	ld [hli], a
 	dec b

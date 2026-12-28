@@ -1,4 +1,3 @@
-
 SetupStageTransition::
 	ld hl, wCurrentCallbackStatePtr
 	ld a, [hli]
@@ -23,7 +22,6 @@ SetupStageTransition::
 	ld de, ConfigureNextStageObj
 	jp SetCallbackAndDispatch
 
-
 ConfigureNextStageObj:
 	ld a, [bc]
 	call GetEntityStructPointer
@@ -34,7 +32,6 @@ ConfigureNextStageObj:
 	call SetEntityGraphicsPointer
 	ld de, .waitForStageTransition
 	jp SetCallbackAndDispatch
-
 
 .waitForStageTransition:
 	ld a, [wPlayerExitPositionReached]
@@ -49,7 +46,6 @@ ConfigureNextStageObj:
 	ld [wPlayerExitAllowed], a
 	ld de, .setRequestCallback
 	jp SetCallbackAndDispatch
-
 
 .setRequestCallback:
 	ld a, [wPlayerTransitionComplete]
@@ -68,6 +64,7 @@ ConfigureNextStageObj:
 
 NextStageObjInitTemplate:
 	db $25, $08, $08, $00, $00, $10, $10, $01
+
 NextStageObjGraphics:
 	db $ce, $00, $bc, $00, $e2, $00, $da, $00
 	db $00, $00, $d8, $00, $da, $00, $b4, $00, $c0, $00, $bc, $00
@@ -117,6 +114,7 @@ UpdateHighScore:
 	ld c, 8
 	ld de, wPlayerScore
 	ld hl, wHighScore
+
 .checkNextDigit:
 	ld a, [de]
 	cp [hl]
@@ -133,6 +131,7 @@ UpdateHighScore:
 	ld c, 8
 	ld hl, wPlayerScore
 	ld de, wHighScore
+
 .copyBytes
 	ld a, [hli]
 	ld [de], a
@@ -143,9 +142,11 @@ UpdateHighScore:
 
 GameOverTilePackets:
 	db $99, $cf, $09, $c0, $b4, $cc, $bc, $00, $d0, $de, $bc, $d6, $00
+
 TopScoreTilePackets:
 	db $9a, $0f, $09
 	db $da, $d0, $d2, $00, $d8, $b8, $d0, $d6, $bc, $00
+
 ScoreTilePackets:
 	db $9a, $71, $05, $d8, $b8, $d0
 	db $d6, $bc, $00

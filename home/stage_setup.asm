@@ -26,6 +26,7 @@ InitializeNewGame:
 	ld de, wHUDLabelTileBuffer
 	ld hl, ScoreText
 	ld b, 5
+
 .copyScoreLabelLoop:
 	ld a, [hli]
 	ld [de], a
@@ -54,6 +55,7 @@ InitializeNewGame:
 	call FindFreeCallbackSlot
 
 	ld b, 3
+
 .registerShotCallbacks:
 	push bc
 	ld de, InitializePlayerShot
@@ -196,6 +198,7 @@ RunStageTransition:
 	xor a
 	ld hl, vBGMap1
 	ld b, BG_MAP_WIDTH - 1
+
 .clearWindowMapBytes
 	ld [hli], a
 	dec b
@@ -339,6 +342,7 @@ SetupGameOverScreen:
 	ld hl, vBGMap1
 	xor a
 	ld c, 20
+
 .clearBytes:
 	ld [hli], a
 	dec c

@@ -1,4 +1,3 @@
-
 PauseText:
 	db "PAUSE", $bf
 
