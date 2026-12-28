@@ -7,7 +7,7 @@ SECTION "WRAM", WRAM0
 
 SECTION "OAM Buffer", WRAM0[$c000]
 
-wc000:: ds $100 ; c000
+wShadowOAM:: ds $100 ; c000
 
 wCallbackState:: ds $600 ; c100
 
@@ -17,7 +17,7 @@ wCallbackTable:: ds $20 * 2 ; c700
 wc740:: ds $40 ; c740
 
 ; Sprite related
-wc780:: ds $10 ; c780
+wEntityTable:: ds $10 ; c780
 wc790:: ds $10 ; c790
 wc7a0:: ds $10 ; c7a0
 wc7b0:: ds $10 ; c7b0
@@ -64,42 +64,42 @@ wAllocatedEntityIndex:: ds 1 ; ca11
 wCurrentCallbackStatePtr:: ds 2 ; ca12
 wEntityStructPtr:: ds 2 ; ca14
 
-wXCarry:: ds 1 ; ca16
-wYCarry:: ds 1 ; ca17
-wVBlankEnabled:: ds 1 ; ca18
+wCalculatedYMovement:: ds 1 ; ca16
+wCalculatedXMovement:: ds 1 ; ca17
+wOAMReady:: ds 1 ; ca18
 
 wCurrentStage:: db ; ca19
 
-wStartGameFlag:: ds 1 ; ca1a
-wca1b:: ds 1 ; ca1b
-wca1c:: ds 1 ; ca1c
-wShakeCounter:: ds 1 ; ca1d
-wShakeAmount:: ds 1 ; ca1e
+wGameStartRequested:: ds 1 ; ca1a
+wCreditsEnded:: ds 1 ; ca1b
+wMotherAtenaDeparture:: ds 1 ; ca1c
+wScreenShakeRequested:: ds 1 ; ca1d
+wScreenShakeOffset:: ds 1 ; ca1e
 wca1f:: ds 1 ; ca1f
 
-wPlayerHP:: db ; ca20 (HP, either 0 (Alive) or 1 (Dead))
-wPowerLevel:: db ; ca21
+wPlayerDeathRequested:: db ; ca20 (HP, either 0 (Alive) or 1 (Dead))
+wWeaponPowerLevel:: db ; ca21
 
-wca22:: ds 1 ; ca22
-wPlayerJoypad:: ds 1 ; ca23 (Joypad)
-wca24:: ds 1 ; ca24
-wPlayerDirection:: ds 1 ; ca25 (Direction?)
+wSecondStageEventParamMask:: ds 1 ; ca22
+wPlayerInput:: ds 1 ; ca23 (Joypad)
+wPlayerShotCooldown:: ds 1 ; ca24
+wPlayerDirectionIndex:: ds 1 ; ca25 (Direction?)
 wca26:: ds 1 ; ca26
 wca27:: ds 1 ; ca27
-wca28:: ds 1 ; ca28
-wScrollOffset:: ds 1 ; ca29
+wPendingHorizontalScrollOffset:: ds 1 ; ca28
+wHorizontalScrollOffset:: ds 1 ; ca29
 wca2a:: ds 1 ; ca2a
 wca2b:: ds 1 ; ca2b
-wca2c:: ds 1 ; ca2c
-wca2d:: ds 1 ; ca2d
-wca2e:: ds 1 ; ca2e
-wca2f:: ds 1 ; ca2f
-wCollisionX:: ds 1 ; ca30
-wCollisionY:: ds 1 ; ca31
+wEnemyShotSpeedLevel:: ds 1 ; ca2c
+wMotherAtenaSetup:: ds 1 ; ca2d
+wGameMode:: ds 1 ; ca2e
+wEnableAltProjectileMovement:: ds 1 ; ca2f
+wCollisionPointY:: ds 1 ; ca30
+wCollisionPointX:: ds 1 ; ca31
 wca32:: ds 1 ; ca32
-wca33:: ds 1 ; ca33
-wSavedEntityPos:: ds 1 ; ca34
-wca35:: ds 1 ; ca35
+wPlayerShotDamage:: ds 1 ; ca33
+wSmokeSpawnY:: ds 1 ; ca34
+wSmokeSpawnX:: ds 1 ; ca35
 wca36:: ds 1 ; ca36
 wca37:: ds 1 ; ca37
 wca38:: ds 1 ; ca38
@@ -128,9 +128,9 @@ wca4e:: ds 1 ; ca4e
 wca4f:: ds 1 ; ca4f
 wca50:: ds 1 ; ca50
 
-wca51:: ds 3 ; ca51
+wWeaponShotSlots:: ds 3 ; ca51
 
-wca54:: ds 1 ; ca54
+wPlayerShotAllocationIndex:: ds 1 ; ca54
 
 wca55:: ds 1 ; ca55
 wca56:: ds 1 ; ca56
@@ -143,56 +143,56 @@ wca5c:: ds 1 ; ca5c
 wca5d:: ds 1 ; ca5d
 wca5e:: ds 1 ; ca5e
 wca5f:: ds 1 ; ca5f
-wSpawnPos:: ds 1 ; ca60
-wca61:: ds 1 ; ca61
+wEnemyShotSpawnY:: ds 1 ; ca60
+wEnemyShotSpawnX:: ds 1 ; ca61
 wca62:: ds 1 ; ca62
-wChildSpawnPos:: ds 1 ; ca63
-wca64:: ds 1 ; ca64
-wEnemyFormationIndex:: ds 1 ; ca65
-wca66:: ds 1 ; ca66
+wEnemyFiringSequenceSpawnY:: ds 1 ; ca63
+wEnemyFiringSequenceSpawnX:: ds 1 ; ca64
+wFiringPatternIndex:: ds 1 ; ca65
+wFiringDirectionSequenceIndex:: ds 1 ; ca66
 wca67:: ds 1 ; ca67
-wca68:: ds 1 ; ca68
-wca69:: ds 1 ; ca69
-wChildSpawnTimer:: ds 1 ; ca6a
-wChildSpawnCount:: ds 1 ; ca6b
+wPlayerInvincibilityTimer:: ds 1 ; ca68
+wPlayerInvincible:: ds 1 ; ca69
+wFiringCadenceCounter:: ds 1 ; ca6a
+wFiringSpawnAttemptsCounter:: ds 1 ; ca6b
 wca6c:: ds 1 ; ca6c
 wca6d:: ds 1 ; ca6d
 wca6e:: ds 1 ; ca6e
 wca6f:: ds 1 ; ca6f
-wca70:: ds 1 ; ca70
-wca71:: ds 1 ; ca71
-wca72:: ds 1 ; ca72
-wca73:: ds 1 ; ca73
-wca74:: ds 1 ; ca74
-wca75:: ds 1 ; ca75
+wOAMWriteOffset:: ds 1 ; ca70
+wEntitiesProcessed:: ds 1 ; ca71
+wSpriteGridDimensions:: ds 1 ; ca72
+wSpriteBaseY:: ds 1 ; ca73
+wSpriteBaseX:: ds 1 ; ca74
+wSpriteDataPointer:: ds 1 ; ca75
 wca76:: ds 1 ; ca76
-wca77:: ds 1 ; ca77
-wca78:: ds 1 ; ca78
-wca79:: ds 1 ; ca79
+wSpriteDrawY:: ds 1 ; ca77
+wSpriteDrawX:: ds 1 ; ca78
+wSpriteReadPointer:: ds 1 ; ca79
 wca7a:: ds 1 ; ca7a
-wca7b:: ds 1 ; ca7b
+wFirstEntityIndex:: ds 1 ; ca7b
 wca7c:: ds 1 ; ca7c
 wca7d:: ds 1 ; ca7d
 wca7e:: ds 1 ; ca7e
 wca7f:: ds 1 ; ca7f
-wca80:: ds 1 ; ca80
-wca81:: ds 1 ; ca81
+wBackgroundScrollTimer:: ds 1 ; ca80
+wDisableBackgroundScroll:: ds 1 ; ca81
 
-wca82:: ds 2 ; ca82
+wStageTickCounter:: ds 2 ; ca82
 
-wca84:: ds 1 ; ca84
-wca85:: ds 1 ; ca85
-wca86:: ds 1 ; ca86
-wca87:: ds 1 ; ca87
-wMapSourcePtr:: ds 1 ; ca88
+wCurrentBlockId:: ds 1 ; ca84
+wCurrentRowBlockCounter:: ds 1 ; ca85
+wBackgroundRowComplete:: ds 1 ; ca86
+wBlockDrawIdle:: ds 1 ; ca87
+wBackgroundRowPosition:: ds 1 ; ca88
 wca89:: ds 1 ; ca89
-wca8a:: ds 1 ; ca8a
+wBackgroundDrawRowPosition:: ds 1 ; ca8a
 wca8b:: ds 1 ; ca8b
-wca8c:: ds 1 ; ca8c
+wMapBlockPointer:: ds 1 ; ca8c
 wca8d:: ds 1 ; ca8d
-wca8e:: ds 1 ; ca8e
+wMapReadPointer:: ds 1 ; ca8e
 wca8f:: ds 1 ; ca8f
-wca90:: ds 1 ; ca90
+wBlockDrawDestination:: ds 1 ; ca90
 wca91:: ds 1 ; ca91
 wca92:: ds 1 ; ca92
 wca93:: ds 1 ; ca93
@@ -212,7 +212,7 @@ wcaa0:: ds 1 ; caa0
 wcaa1:: ds 1 ; caa1
 wcaa2:: ds 1 ; caa2
 wcaa3:: ds 1 ; caa3
-wEntitySpawnFlag:: ds 1 ; caa4
+wInitialObjCollisionFlag:: ds 1 ; caa4
 wcaa5:: ds 1 ; caa5
 wcaa6:: ds 1 ; caa6
 wcaa7:: ds 1 ; caa7
@@ -227,7 +227,7 @@ wcaaf:: ds 1 ; caaf
 wcab0:: ds 1 ; cab0
 wcab1:: ds 1 ; cab1
 
-wcab2:: ds 2 ; cab2
+wStageEventPointer:: ds 2 ; cab2
 
 wcab4:: ds 1 ; cab4
 wScriptParamHighNibble:: ds 1 ; cab5
@@ -235,7 +235,7 @@ wScriptParamLowNibble:: ds 1 ; cab6
 wcab7:: ds 1 ; cab7
 wcab8:: ds 1 ; cab8
 
-wEndScreen:: db ; cab9
+wEnableQuickSoftReset:: db ; cab9
 
 wcaba:: ds 1 ; caba
 wcabb:: ds 1 ; cabb
@@ -243,32 +243,32 @@ wcabc:: ds 1 ; cabc
 wcabd:: ds 1 ; cabd
 wcabe:: ds 1 ; cabe
 wcabf:: ds 1 ; cabf
-wcac0:: ds 1 ; cac0
-wcac1:: ds 1 ; cac1
+wNextBossPartIndex:: ds 1 ; cac0
+wBossEncounterEnding:: ds 1 ; cac1
 wcac2:: ds 1 ; cac2
-wcac3:: ds 1 ; cac3
+wBossBackgroundHideTimer:: ds 1 ; cac3
 wcac4:: ds 1 ; cac4
-wcac5:: ds 1 ; cac5
-wcac6:: ds 1 ; cac6
-wcac7:: ds 1 ; cac7
+wStageTransitionActive:: ds 1 ; cac5
+wPlayerTransitionComplete:: ds 1 ; cac6
+wPlayerExitPositionReached:: ds 1 ; cac7
 wcac8:: ds 1 ; cac8
-wcac9:: ds 1 ; cac9
-wcaca:: ds 1 ; caca
-wcacb:: ds 1 ; cacb
+wStageReady:: ds 1 ; cac9
+wBossActive:: ds 1 ; caca
+wPlayerExitAllowed:: ds 1 ; cacb
 wcacc:: ds 1 ; cacc
 wcacd:: ds 1 ; cacd
-wcace:: ds 1 ; cace
+wNextDestructorOrbDirection:: ds 1 ; cace
 wcacf:: ds 1 ; cacf
-wCutsceneCopyFlag:: ds 1 ; cad0
-wcad1:: ds 1 ; cad1
-wCutsceneCopySrc:: ds 1 ; cad2
+wTextCopyPending:: ds 1 ; cad0
+wCreditsWindowSlideCounter:: ds 1 ; cad1
+wTextCopySourcePointer:: ds 1 ; cad2
 wcad3:: ds 1 ; cad3
-wCutsceneCopyDst:: ds 1 ; cad4
+wTextCopyDestinationPointer:: ds 1 ; cad4
 wcad5:: ds 1 ; cad5
-wCutsceneCopyLen:: ds 1 ; cad6
+wTextCopyLength:: ds 1 ; cad6
 wcad7:: ds 1 ; cad7
-wcad8:: ds 1 ; cad8
-wcad9:: ds 1 ; cad9
+wNextCreditsEntryIndex:: ds 1 ; cad8
+wCreditsGroupHoldTimer:: ds 1 ; cad9
 wcada:: ds 1 ; cada
 wcadb:: ds 1 ; cadb
 wcadc:: ds 1 ; cadc
@@ -277,7 +277,7 @@ wcade:: ds 1 ; cade
 wcadf:: ds 1 ; cadf
 
 ; "SCORE " or "PAUSE "
-wHudLabel:: ds 6 ; cae0
+wHUDLabelTileBuffer:: ds 6 ; cae0
 
 wcae6:: ds 1 ; cae6
 wcae7:: ds 1 ; cae7
@@ -291,7 +291,7 @@ wcaee:: ds 1 ; caee
 wcaef:: ds 1 ; caef
 
 ; "SCORE 0000000"
-wcaf0:: ds 1 ; caf0
+wFinalScoreTextBuffer:: ds 1 ; caf0
 wcaf1:: ds 1 ; caf1
 wcaf2:: ds 1 ; caf2
 wcaf3:: ds 1 ; caf3
@@ -316,64 +316,64 @@ SECTION "Audio RAM", WRAM0[$cc00]
 ; Sound engine variables
 
 wAudio::
-wcc00:: ds 1 ; cc00
-wcc01:: ds 1 ; cc01
-wcc02:: ds 1 ; cc02
+wAudioUpdateRunning:: ds 1 ; cc00
+wCurrentPlaybackSlot:: ds 1 ; cc01
+wCurrentAudioSlotRecordPointer:: ds 1 ; cc02
 wcc03:: ds 1 ; cc03
-wcc04:: ds 1 ; cc04
+wPlaybackSlotActiveTable:: ds 1 ; cc04
 wcc05:: ds 1 ; cc05
 wcc06:: ds 1 ; cc06
 wcc07:: ds 1 ; cc07
-wcc08:: ds 1 ; cc08
+wPlaybackSlotPriorityTable:: ds 1 ; cc08
 wcc09:: ds 1 ; cc09
 wcc0a:: ds 1 ; cc0a
 wcc0b:: ds 1 ; cc0b
-wcc0c:: ds 1 ; cc0c
-wcc0d:: ds 1 ; cc0d
+wCurrentSoftwareChannelId:: ds 1 ; cc0c
+wCurrentAudioChannelRecordPointer:: ds 1 ; cc0d
 wcc0e:: ds 1 ; cc0e
-wcc0f:: ds 1 ; cc0f
+wChannelPlaybackSlotOwnerTable:: ds 1 ; cc0f
 wcc10:: ds 1 ; cc10
 wcc11:: ds 1 ; cc11
 wcc12:: ds 1 ; cc12
 wcc13:: ds 1 ; cc13
 wcc14:: ds 1 ; cc14
-wcc15:: ds 1 ; cc15
+wSoftwareChannelActivity:: ds 1 ; cc15
 wcc16:: ds 1 ; cc16
 wcc17:: ds 1 ; cc17
 wcc18:: ds 1 ; cc18
 wcc19:: ds 1 ; cc19
 wcc1a:: ds 1 ; cc1a
-wcc1b:: ds 1 ; cc1b (Stereo channels?)
+wAudioPanningTable:: ds 1 ; cc1b (Stereo channels?)
 wcc1c:: ds 1 ; cc1c
 wcc1d:: ds 1 ; cc1d
 wcc1e:: ds 1 ; cc1e
 wcc1f:: ds 1 ; cc1f
 wcc20:: ds 1 ; cc20
-wcc21:: ds 1 ; cc21
+wSoftwareChannelRegisterUpdatePending:: ds 1 ; cc21
 wcc22:: ds 1 ; cc22
 wcc23:: ds 1 ; cc23
 wcc24:: ds 1 ; cc24
 wcc25:: ds 1 ; cc25
 wcc26:: ds 1 ; cc26
-wcc27:: ds 1 ; cc27
+wHardwareChannel1List:: ds 1 ; cc27
 wcc28:: ds 1 ; cc28
 wcc29:: ds 1 ; cc29
 wcc2a:: ds 1 ; cc2a
-wcc2b:: ds 1 ; cc2b
+wHardwareChannel2List:: ds 1 ; cc2b
 wcc2c:: ds 1 ; cc2c
 wcc2d:: ds 1 ; cc2d
 wcc2e:: ds 1 ; cc2e
-wcc2f:: ds 1 ; cc2f
+wHardwareChannel3List:: ds 1 ; cc2f
 wcc30:: ds 1 ; cc30
 wcc31:: ds 1 ; cc31
 wcc32:: ds 1 ; cc32
-wcc33:: ds 1 ; cc33
+wHardwareChannel4List:: ds 1 ; cc33
 wcc34:: ds 1 ; cc34
 wcc35:: ds 1 ; cc35
 wcc36:: ds 1 ; cc36
-wcc37:: ds 1 ; cc37
+wAudioPanningAccumulator:: ds 1 ; cc37
 
-wcc38:: ds 1 ; cc38
+wCurrentPlaybackRecord:: ds 1 ; cc38
 wcc39:: ds 1 ; cc39 (Tempo?)
 wcc3a:: ds 1 ; cc3a
 
@@ -390,11 +390,11 @@ wcc43:: ds 1 ; cc43
 wcc44:: ds 1 ; cc44
 wcc45:: ds 1 ; cc45
 wcc46:: ds 1 ; cc46
-wcc47:: ds 1 ; cc47
+wCurrentAudioStreamStartPointer:: ds 1 ; cc47
 wcc48:: ds 1 ; cc48
 wcc49:: ds 1 ; cc49
 wcc4a:: ds 1 ; cc4a
-wcc4b:: ds 1 ; cc4b
+wCurrentPlaybackHardwareChannel:: ds 1 ; cc4b
 wcc4c:: ds 1 ; cc4c
 wcc4d:: ds 1 ; cc4d
 wcc4e:: ds 1 ; cc4e
@@ -701,10 +701,10 @@ wcd71:: ds 1 ; cd71
 wcd72:: ds 1 ; cd72
 wcd73:: ds 1 ; cd73
 
-wcd74:: ds 1 ; cd74
-wcd75:: ds 1 ; cd75
-wcd76:: ds 1 ; cd76
-wcd77:: ds 1 ; cd77
+wSoftwareChannelBeingProcessed:: ds 1 ; cd74
+wHardwareChannelBeingSearched:: ds 1 ; cd75
+wAudioLoopRepeatCountTemp:: ds 1 ; cd76
+wAudioVolumeTemp:: ds 1 ; cd77
 
 wcd78:: ds 1 ; cd78
 wcd79:: ds 1 ; cd79
@@ -712,18 +712,18 @@ wcd7a:: ds 1 ; cd7a
 wcd7b:: ds 1 ; cd7b
 wcd7c:: ds 1 ; cd7c
 wcd7d:: ds 1 ; cd7d
-wcd7e:: ds 1 ; cd7e
+wRequestedPlaybackHardwareChannel:: ds 1 ; cd7e
 
-wcd7f:: ds 1 ; cd7f
-wcd80:: ds 1 ; cd80
+wRequestedPlaybackRepeatCount:: ds 1 ; cd7f
+wRequestedAudioPriority:: ds 1 ; cd80
 
 ; Music header
-wcd81:: ds 1 ; cd81
+wRequestedAudioPlaybackPointer:: ds 1 ; cd81
 wcd82:: ds 1 ; cd82
 
-wcd83:: ds 1 ; cd83
-wcd84:: ds 1 ; cd84
-wcd85:: ds 1 ; cd85
+wAllocatedPlaybackSlot:: ds 1 ; cd83
+wCurrentPlaybackSoftwareChannel:: ds 1 ; cd84
+wAudioStreamArgument:: ds 1 ; cd85
 wcd86:: ds 1 ; cd86
 wAudioEnd::
 
@@ -777,17 +777,17 @@ wcdb0:: ds $150 ; cdb0
 
 wcf00:: ds $80 ; cf00
 
-wJoypadDown:: db ; cf80
-wcf81:: ds 1 ; cf81
+wJoypadHeld:: db ; cf80
+wJoypadPressed:: ds 1 ; cf81
 
 wcf82:: ds 1 ; cf82
 wcf83:: ds 1 ; cf83
 wcf84:: ds 1 ; cf84
 wcf85:: ds 1 ; cf85
-wFrameReady:: ds 1 ; cf86
+wVBlankOccurred:: ds 1 ; cf86
 wcf87:: ds 1 ; cf87
 
-wScore:: ds 7 ; cf88
+wPlayerScore:: ds 7 ; cf88
 
 wcf8f:: ds 1 ; cf8f
 wcf90:: ds 1 ; cf90
@@ -796,39 +796,39 @@ wcf92:: ds 1 ; cf92
 wcf93:: ds 1 ; cf93
 wcf94:: ds 1 ; cf94
 
-wLives:: db ; cf95
-wcf96:: ds 1 ; cf96 (Gain lives?)
+wPlayerLives:: db ; cf95
+wScoreExtraLifeReady:: ds 1 ; cf96 (Gain lives?)
 
-wFadeoutCounter:: ds 1 ; cf97
-wGameOverDelayCounter:: ds 1 ; cf98
-wcf99:: ds 1 ; cf99
-wCurrentMusic:: ds 1 ; cf9a
-wNextStageFlag:: ds 1 ; cf9b
-wGameOverFlag:: ds 1 ; cf9c
+wGameOverFadeTimer:: ds 1 ; cf97
+wGameOverExitTimer:: ds 1 ; cf98
+wBossFiringSequenceIndex:: ds 1 ; cf99
+wCurrentMusicPlaybackSlot:: ds 1 ; cf9a
+wNextStageRequested:: ds 1 ; cf9b
+wGameOverRequested:: ds 1 ; cf9c
 
-wPaused:: db ; cf9d
+wPauseRequested:: db ; cf9d
 
 wcf9e:: ds 1 ; cf9e
 wcf9f:: ds 1 ; cf9f
-wSFXBusyFlag:: ds 1 ; cfa0
+wSoundSuppressionTimer:: ds 1 ; cfa0
 
-wBossMusicPlaying:: db ; cfa1
+wBossMusicMode:: db ; cfa1
 
 wcfa2:: ds 1 ; cfa2
 wcfa3:: ds 1 ; cfa3
-wcfa4:: ds 1 ; cfa4
+wBossAlternateFiringPositionCounter:: ds 1 ; cfa4
 
 wcfa5:: ds $4b ; cfa5
 
 wcff0:: ds 1 ; cff0
 
-wTopScore:: ds 7 ; cff1
+wHighScore:: ds 7 ; cff1
 
 wcff8:: ds 1 ; cff8
 wcff9:: ds 1 ; cff9
-wcffa:: ds 1 ; cffa
-wcffb:: ds 1 ; cffb
-wcffc:: ds 1 ; cffc
+wStartAlreadyHeld:: ds 1 ; cffa
+wSelectAlreadyHeld:: ds 1 ; cffb
+wHardModeUnlocked:: ds 1 ; cffc
 wcffd:: ds 1 ; cffd
 wcffe:: ds 1 ; cffe
 wcfff:: ds 1 ; cfff

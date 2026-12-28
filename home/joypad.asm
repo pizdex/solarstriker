@@ -1,5 +1,5 @@
-UpdateJoypad:
-; This is called automatically every frame in VBlank.
+ReadJoypad:
+; This is called automatically every frame in HandleVBlank.
 ; Read the joypad register and translate it to something more
 ; workable for use in-game. There are 8 buttons, so we can use
 ; one byte to contain all player input.
@@ -20,7 +20,7 @@ UpdateJoypad:
 ; We'll keep this in b for now.
 	ld b, a
 
-; Buttons make 8 total inputs (A, B, Select, Start).
+; Buttons make 8 total inputs (A, B, Select, Boot).
 ; We can fit this into one byte.
 	ld a, R_BUTTONS
 	ldh [rP1], a
@@ -36,13 +36,13 @@ endr
 ; Keep in c for now.
 	ld c, a
 
-	ld a, [wJoypadDown]
+	ld a, [wJoypadHeld]
 	xor c
 	and c
-	ld [wcf81], a
+	ld [wJoypadPressed], a
 
 	ld a, c
-	ld [wJoypadDown], a
+	ld [wJoypadHeld], a
 
 ; Reset the joypad register since we're done with it.
 	ld a, $30

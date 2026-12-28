@@ -1,40 +1,44 @@
 ; Created with mgbdis v1.4 - Game Boy ROM disassembler by Matt Currie and contributors.
 ; https://github.com/mattcurrie/mgbdis
 
-unkData_003_4000::
+BackgroundBlockDefinitions_0::
 	dr $c000, $c1b0
 
-unkData_003_41b0::
+BackgroundMap_0::
 	dr $c1b0, $c200
 
 unkData_003_4200::
 	dr $c200, $c2a0
 
-unkData_003_42a0::
+BackgroundMap_1::
 	dr $c2a0, $c390
 
-unkData_003_4390::
+BackgroundMap_2::
 	dr $c390, $c480
 
-unkData_003_4480::
+BackgroundBlockDefinitions_1::
 	dr $c480, $c530
 
-unkData_003_4530::
+BackgroundMap_3::
 	dr $c530, $c620
 
-unkData_003_4620::
+BackgroundMap_4::
 	dr $c620, $cb70
 
-unkData_003_4b70::
+BackgroundBlockDefinitions_2::
 	dr $cb70, $cd50
 
-unkData_003_4d50::
+BackgroundMap_5::
 	dr $cd50, $d2a0
 
-unkData_003_52a0::
-	dr $d2a0, $d8b0
+BackgroundMap_6::
+	dr $d2a0, $d7f0
+BackgroundBlockDefinitions_4::
+	dr $d7f0, $d820
+BackgroundMap_8::
+	dr $d820, $d8b0
 
-unkData_003_58b0::
+TitleScreenBlockDefinitions::
 	db $00, $00, $00, $00, $01, $02, $02, $01, $03, $03, $00, $00, $00, $04, $13, $14
 	db $05, $06, $15, $16, $07, $08, $17, $18, $09, $0a, $19, $1a, $0b, $0c, $1b, $1c
 	db $0d, $0e, $1d, $1e, $0f, $10, $1f, $20, $11, $12, $21, $22, $23, $24, $32, $33
@@ -44,7 +48,7 @@ unkData_003_58b0::
 	db $4c, $4d, $00, $00, $4e, $4f, $5a, $5b, $50, $51, $00, $00, $5c, $5d, $62, $62
 	db $5e, $5f, $62, $62, $60, $61, $62, $62, $48, $09, $00, $04, $00, $00, $00, $00
 
-unkData_003_5930::
+TitleScreenBackgroundMap::
 	db $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
 	db $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
 	db $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
@@ -55,40 +59,44 @@ unkData_003_5930::
 	db $00, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $00, $00, $00, $00, $01
 	db $01, $01, $01, $01, $01, $01, $01, $01, $01, $00, $00, $00, $ff, $50, $0a, $12
 
-unkData_003_59c0::
+GameOverBlockDefinitions::
 	dr $d9c0, $da20
 
-unkData_003_5a20::
+GameOverBackgroundMap::
 	dr $da20, $dab0
 
 unkData_003_5ab0::
-	dr $dab0, $dbc0
+	dr $dab0, $dad0
+BackgroundBlockDefinitions_3::
+	dr $dad0, $db50
+BackgroundMap_7::
+	dr $db50, $dbc0
 
 unkData_003_5bc0::
 	dr $dbc0, $e000
 
-unkData_003_6000::
+Stage0EventStream::
 	dr $e000, $e020
 
 INCLUDE "data/data_003_6020.asm"
 
-unkData_003_6420::
+Stage2EventStream::
 	dr $e420, $e820
 
-unkData_003_6820::
+Stage3EventStream::
 	dr $e820, $ec20
 
-unkData_003_6c20::
+Stage4EventStream::
 	dr $ec20, $f020
 
-unkData_003_7020::
+Stage5EventStream::
 	dr $f020, $f420
 
-unkData_003_7420::
+Stage6EventStream::
 	dr $f420, $f820
 
-unkData_003_7820::
+Stage7EventStream::
 	dr $f820, $f840
 
-unkData_003_7840::
+Stage8EventStream::
 	dr $f840, $10000

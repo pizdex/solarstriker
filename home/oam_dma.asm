@@ -1,16 +1,16 @@
-WriteOAMDMACodeToHRAM:
+CopyDMARoutineToHRAMLoopSetup:
 	ld c, LOW($FF80) ; $ff80
-	ld b, OAMDMACodeEnd - OAMDMACode
-	ld hl, OAMDMACode
-.copy
+	ld b, OAMDMACodeEnd - OAMDMARoutine
+	ld hl, OAMDMARoutine
+CopyDMARoutineToHRAM:
 	ld a, [hli]
 	ldh [c], a
 	inc c
 	dec b
-	jr nz, .copy
+	jr nz, CopyDMARoutineToHRAM
 	ret
 
-OAMDMACode:
+OAMDMARoutine:
 	ld a, $c0
 	ldh [rDMA], a
 	ld a, 40

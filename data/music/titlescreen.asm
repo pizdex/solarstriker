@@ -1,11 +1,11 @@
-unkHeader_001_5ddb::
+TitleScreenMusic::
 	db $03, $00
-	dwb unkData_001_5de8, $00
-	dwb unkData_001_5e23, $01
-	dwb unkData_001_5e3c, $02
+	dwb TitleScreenMusicStream1, $00
+	dwb TitleScreenMusicStream2, $01
+	dwb TitleScreenMusicStream3, $02
 	db $00, $00
 
-unkData_001_5de8:
+TitleScreenMusicStream1:
 ; switches left to right after each note
 ; loops forever
 	db $fe, $06
@@ -39,7 +39,7 @@ unkData_001_5de8:
 	db $a0, $ed
 	db $ff
 
-unkData_001_5e23:
+TitleScreenMusicStream2:
 ; loops forever
 	db $fe, $08
 	db $f4, $00
@@ -55,7 +55,7 @@ unkData_001_5e23:
 	db $a0, $fc
 	db $ff
 
-unkData_001_5e3c:
+TitleScreenMusicStream3:
 ; also loops forever
 	db $fe, $0f
 	db $f2, $01

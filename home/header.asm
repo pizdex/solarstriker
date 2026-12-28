@@ -1,7 +1,7 @@
 ; rst vectors (called through the rst instruction)
 
 SECTION "rst0", ROM0[$0000]
-	jp _Start
+	jp Start
 
 	db $FB, $FB, $EE, $AB, $EF
 	db $BE, $FF, $BD, $FF, $BA, $FF, $AA, $FF
@@ -16,17 +16,17 @@ SECTION "rst0", ROM0[$0000]
 ; Game Boy hardware interrupts
 
 SECTION "vblank", ROM0[$0040]
-	jp VBlank
+	jp HandleVBlank
 
 	db $BF, $EE, $FF, $BA, $FF
 
 SECTION "lcd", ROM0[$0048]
-	jp LCD
+	jp HandleLCDInterrupt
 
 	db $FE, $FF, $FB, $EF, $FF
 
 SECTION "timer", ROM0[$0050]
-	jp Timer
+	jp HandleTimerOverflow
 
 	db $BF, $EE, $FF, $EA, $7F
 
@@ -51,9 +51,9 @@ SECTION "joypad", ROM0[$0060]
 
 SECTION "Header", ROM0[$0100]
 
-Start::
+Boot::
 	nop
-	jp _Start
+	jp Start
 
 ; The Game Boy cartridge header data is patched over by rgbfix.
 ; This makes sure it doesn't get used for anything else.

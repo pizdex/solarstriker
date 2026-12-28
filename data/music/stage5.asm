@@ -1,11 +1,11 @@
-unkData_001_6fcf::
+Stage5Music::
 	db $03, $00
 	dwb NULL, $03
-	dwb unkData_001_6fdd, 0
-	dwb unkData_001_70b4, 1
-	dwb unkData_001_70e1, 2
+	dwb Stage5MusicStream2, 0
+	dwb Stage5MusicStream3, 1
+	dwb Stage5MusicStream4, 2
 
-unkData_001_6fdd:
+Stage5MusicStream2:
 	db $f0, $03
 	db $fe, $08
 	db $f4, $80
@@ -115,7 +115,7 @@ unkData_001_6fdd:
 	db $a0, $9e
 	db $ff
 
-unkData_001_70b4:
+Stage5MusicStream3:
 	db $f0, $03
 	db $f2, $01
 	db $fc, $0d
@@ -142,5 +142,5 @@ unkData_001_70b4:
 	db $a0, $f2
 	db $ff
 
-unkData_001_70e1:
+Stage5MusicStream4:
 	dr $70e1, $70f8

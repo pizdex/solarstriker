@@ -1,6 +1,6 @@
-UpdateVerticalScroll:
+ScrollBackground:
 ; Map scroll?
-	ld hl, wca80
+	ld hl, wBackgroundScrollTimer
 	inc [hl]
 	ld a, [hl]
 	cp 6
@@ -8,23 +8,23 @@ UpdateVerticalScroll:
 
 	xor a
 	ld [hl], a
-	ld hl, wca82
+	ld hl, wStageTickCounter
 	inc [hl]
 	ld a, [hli]
 	or a
-	jr nz, .asm_138d
+	jr nz, .updateScroll
 	inc [hl]
 
-.asm_138d:
+.updateScroll:
 	ld a, $01
-	ld [wca87], a
-	ld a, [wca81]
+	ld [wBlockDrawIdle], a
+	ld a, [wDisableBackgroundScroll]
 	or a
 	ret nz
 
 	ld hl, rSCY
 	dec [hl]
-	ld de, wca84
+	ld de, wCurrentBlockId
 	ld a, [de]
 	cp $ff
 	ret z
@@ -33,11 +33,11 @@ UpdateVerticalScroll:
 	inc de
 	ld a, [hl]
 	and $0f
-	jr nz, .asm_13ba
+	jr nz, .nextMapBlock
 
 	ld [de], a
-	ld hl, wca8a
-	ld bc, wca90
+	ld hl, wBackgroundDrawRowPosition
+	ld bc, wBlockDrawDestination
 	ld a, [hli]
 	and $f0
 	or $02
@@ -47,17 +47,17 @@ UpdateVerticalScroll:
 	ld [bc], a
 	ret
 
-.asm_13ba:
+.nextMapBlock:
 	ld a, [de]
 	or a
 	ret nz
 
-	ld a, [wca87]
+	ld a, [wBlockDrawIdle]
 	or a
 	ret z
 
-	call FetchNextTileRow
-	ld hl, wca85
+	call ReadNextMapBlock
+	ld hl, wCurrentRowBlockCounter
 	inc [hl]
 	ld a, [hli]
 	cp $0e
@@ -67,27 +67,27 @@ UpdateVerticalScroll:
 	ld [hld], a
 	xor a
 	ld [hl], a
-	jp UpdateScrollMapPointer
+	jp MoveMapPositionUpOneBlockRow
 
-BuildTilemap:
-	ld de, wMapSourcePtr
-	ld hl, wca8a
+DrawInitialBackground:
+	ld de, wBackgroundRowPosition
+	ld hl, wBackgroundDrawRowPosition
 	ld a, [de]
 	ld [hli], a
 	inc de
 	ld a, [de]
 	ld [hl], a
 
-	ld hl, wca8e
+	ld hl, wMapReadPointer
 	xor a
 	ld [hli], a
 	ld a, $d2
 	ld [hl], a
 	ld b, $0b
 
-.asm_13e9:
-	ld hl, wca8a
-	ld de, wca90
+CopyBlockRow:
+	ld hl, wBackgroundDrawRowPosition
+	ld de, wBlockDrawDestination
 	ld a, [hli]
 	ld [de], a
 	inc de
@@ -95,40 +95,40 @@ BuildTilemap:
 	ld [de], a
 	ld c, $0e
 
-.asm_13f6:
+ProcessBackgroundBlock:
 	push bc
-	call FetchNextTileRow
-	call CopyTileRow
+	call ReadNextMapBlock
+	call DrawMapBlock
 	pop bc
 	dec c
-	jr nz, .asm_13f6
+	jr nz, ProcessBackgroundBlock
 
 	push bc
-	call UpdateScrollMapPointer
+	call MoveMapPositionUpOneBlockRow
 	pop bc
 	dec b
-	jr nz, .asm_13e9
+	jr nz, CopyBlockRow
 
-	ld hl, wca8a
-	ld de, wca90
+	ld hl, wBackgroundDrawRowPosition
+	ld de, wBlockDrawDestination
 	ld a, [hli]
 	ld [de], a
 	inc de
 	ld a, [hli]
 	ld [de], a
 	ld a, $01
-	ld [wca87], a
+	ld [wBlockDrawIdle], a
 	xor a
-	ld [wca85], a
+	ld [wCurrentRowBlockCounter], a
 	ret
 
-FetchNextTileRow:
-	ld hl, wca8e
+ReadNextMapBlock:
+	ld hl, wMapReadPointer
 	ld a, [hli]
 	ld e, a
 	ld a, [hld]
 	ld d, a
-	ld bc, wca84
+	ld bc, wCurrentBlockId
 	ld a, [de]
 	ld [bc], a
 	cp $ff
@@ -147,23 +147,23 @@ FetchNextTileRow:
 	add hl, de
 	ld d, h
 	ld a, l
-	ld hl, wca8c
+	ld hl, wMapBlockPointer
 	ld [hli], a
 	ld [hl], d
 	xor a
-	ld [wca87], a
+	ld [wBlockDrawIdle], a
 	ret
 
-CopyTileRow:
-	ld a, [wca87]
+DrawMapBlock:
+	ld a, [wBlockDrawIdle]
 	or a
 	ret nz
 
-	ld hl, wca8c
+	ld hl, wMapBlockPointer
 	ld a, [hli]
 	ld d, [hl]
 	ld e, a
-	ld hl, wca90
+	ld hl, wBlockDrawDestination
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
@@ -180,15 +180,15 @@ CopyTileRow:
 	inc de
 	ld a, [de]
 	ld [hli], a
-	ld hl, wca90
+	ld hl, wBlockDrawDestination
 	inc [hl]
 	inc [hl]
 	ld a, $01
-	ld [wca87], a
+	ld [wBlockDrawIdle], a
 	ret
 
-UpdateScrollMapPointer:
-	ld hl, wMapSourcePtr
+MoveMapPositionUpOneBlockRow:
+	ld hl, wBackgroundRowPosition
 	ld d, h
 	ld e, l
 	ld a, [hli]
@@ -201,10 +201,10 @@ UpdateScrollMapPointer:
 	ld [de], a
 	ld a, h
 	cp $97
-	jr nz, .asm_1488
+	jr nz, StoreMapRowPosition
 	ld a, $9b
 
-.asm_1488:
+StoreMapRowPosition:
 	ld hl, wca8b
 	inc de
 	ld [de], a
@@ -212,18 +212,18 @@ UpdateScrollMapPointer:
 	ld [hl], b
 	ret
 
-ShiftEntityYByScroll:
-	ld a, [wca28]
+ApplyScrollOffsetToNonPlayerEntities:
+	ld a, [wPendingHorizontalScrollOffset]
 	or a
 	ret z
 
 	ld c, a
 	ld hl, wc790
 	ld b, $27
-.asm_149b:
+ApplyScrollOffsetLoop:
 	ld a, [hli]
 	or a
-	jr z, .asm_14b4
+	jr z, SkipEntityBytes
 
 	inc hl
 	ld a, [hl]
@@ -242,24 +242,24 @@ ShiftEntityYByScroll:
 	ld a, [hl]
 	add c
 	ld [hli], a
-	jr .asm_14b8
+	jr MoveToNextEntity
 
-.asm_14b4:
+SkipEntityBytes:
 	ld de, $0b
 	add hl, de
 
-.asm_14b8:
+MoveToNextEntity:
 	ld de, $04
 	add hl, de
 	dec b
-	jr nz, .asm_149b
+	jr nz, ApplyScrollOffsetLoop
 
 	ld a, b
-	ld [wca28], a
+	ld [wPendingHorizontalScrollOffset], a
 	ret
 
-BuildOAMFromEntities:
-	ld a, [wca7b]
+BuildShadowOAM:
+	ld a, [wFirstEntityIndex]
 	swap a
 	ld l, a
 	and $0f
@@ -267,31 +267,31 @@ BuildOAMFromEntities:
 	ld a, l
 	and $f0
 	ld l, a
-	ld de, wc780
+	ld de, wEntityTable
 	add hl, de
 	xor a
-	ld [wca70], a
-	ld [wca71], a
+	ld [wOAMWriteOffset], a
+	ld [wEntitiesProcessed], a
 
-ExpandEntityToOAM:
+.nextEntity:
 	push hl
 	ld a, [hl]
 	or a
-	jp z, AdvanceOAMScrollTimer
+	jp z, .advanceEntity
 
-	ld de, wca72
+	ld de, wSpriteGridDimensions
 	ld bc, $0005
 	call CopyBytes
-	ld hl, wca75
+	ld hl, wSpriteDataPointer
 	ld a, [hli]
 	or [hl]
-	jp z, AdvanceOAMScrollTimer
+	jp z, .advanceEntity
 
-	ld de, wca77
-	ld hl, wca73
+	ld de, wSpriteDrawY
+	ld hl, wSpriteBaseY
 	ld bc, 4
 	call CopyBytes
-	ld a, [wca72]
+	ld a, [wSpriteGridDimensions]
 	ld c, a
 	and $0f
 	ld b, a
@@ -299,13 +299,13 @@ ExpandEntityToOAM:
 	ld a, c
 	and $0f
 	ld c, a
-	ld a, [wca70]
+	ld a, [wOAMWriteOffset]
 	ld e, a
 	ld d, $c0
 
-EmitOAMEntry:
+.writeSprite:
 	push bc
-	ld hl, wca77
+	ld hl, wSpriteDrawY
 	ld a, [hli]
 	ld [de], a
 	inc de
@@ -326,85 +326,85 @@ EmitOAMEntry:
 	ld a, b
 	ld [hld], a
 	ld [hl], c
-	ld hl, wca78
+	ld hl, wSpriteDrawX
 	ld a, [hl]
 	add $08
 	ld [hld], a
 	pop bc
 	dec b
-	jp nz, EmitOAMEntry
+	jp nz, .writeSprite
 
 	ld a, [hl]
 	add $10
 	ld [hli], a
-	ld a, [wca74]
+	ld a, [wSpriteBaseX]
 	ld [hl], a
-	ld a, [wca72]
+	ld a, [wSpriteGridDimensions]
 	and $0f
 	ld b, a
 	dec c
-	jp nz, EmitOAMEntry
+	jp nz, .writeSprite
 
 	ld a, e
-	ld [wca70], a
+	ld [wOAMWriteOffset], a
 
-AdvanceOAMScrollTimer:
-	ld hl, wca71
+.advanceEntity:
+	ld hl, wEntitiesProcessed
 	ld a, [hl]
 	inc a
 	ld [hl], a
 	cp $28
-	jr z, jr_1567
+	jr z, .finishEntities
 
 	pop hl
 	ld de, $10
 	add hl, de
 	ld a, h
 	cp $ca
-	jp nz, ExpandEntityToOAM
+	jp nz, .nextEntity
 
-	ld hl, wc780
-	jp ExpandEntityToOAM
+	ld hl, wEntityTable
+	jp .nextEntity
 
 
-jr_1567:
+.finishEntities:
 	pop hl
-	ld a, [wca70]
+	ld a, [wOAMWriteOffset]
 	ld l, a
 	ld h, $c0
 
-jr_156e:
+.clearUnusedBuffer:
 	xor a
 	ld [hli], a
 	ld a, l
 	cp $f0
-	jr c, jr_156e
+	jr c, .clearUnusedBuffer
 
-	ld hl, wca7b
+	ld hl, wFirstEntityIndex
 	ld a, [hl]
 	inc a
 	ld [hl], a
 	cp $27
-	jr nz, jr_1581
+	jr nz, .setOAMFlag
 
 	xor a
 	ld [hl], a
 
-jr_1581:
+.setOAMFlag:
 	ld a, $01
-	ld [wVBlankEnabled], a
+	ld [wOAMReady], a
 	ret
 
-ApplyPlayerScrollParallax:
+ScrollBackgroundHorizontal:
 	ld a, [hl]
 	and $03
 	ret z
 
 	ld a, [hli]
 	cp $04
-	jr c, jr_15a4
+	jr c, AccumulateRightwardScroll
 
-	ld a, [wYCarry]
+	ld a, [wCalculatedXMovement]
 	cpl
 	inc a
 	add [hl]
@@ -417,11 +417,11 @@ ApplyPlayerScrollParallax:
 	sub b
 	ld b, a
 	inc hl
-	jr jr_15b1
+	jr ApplyHorizontalScroll
 
-jr_15a4:
+AccumulateRightwardScroll:
 	inc hl
-	ld a, [wYCarry]
+	ld a, [wCalculatedXMovement]
 	add [hl]
 	ld b, a
 	and $03
@@ -429,7 +429,7 @@ jr_15a4:
 	srl b
 	srl b
 
-jr_15b1:
+ApplyHorizontalScroll:
 	ldh a, [rSCX]
 	add b
 	ldh [rSCX], a
@@ -438,4 +438,4 @@ jr_15b1:
 	ld [hli], a
 	add [hl]
 	ld [hl], a
-	jp ShiftEntityYByScroll
+	jp ApplyScrollOffsetToNonPlayerEntities

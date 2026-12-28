@@ -1,14 +1,14 @@
-unkData_001_6210::
+Stage1Music::
 ; Stage 1 and 2 track
 	db $02 ; tempo
 	db $00 ; $cd80
 
 	dwb NULL, $03 ; 3 channels?
-	dwb unkData_001_621e, $00
-	dwb unkData_001_6295, $01
-	dwb unkData_001_636c, $02
+	dwb Stage1MusicStream2, $00
+	dwb Stage1MusicStream3, $01
+	dwb Stage1MusicStream4, $02
 
-unkData_001_621e:
+Stage1MusicStream2:
 ; channel 2 tone
 	db $f0, $03
 	db $fe, $09
@@ -72,7 +72,7 @@ unkData_001_621e:
 	db $a0, $cd
 	db $ff
 
-unkData_001_6295:
+Stage1MusicStream3:
 ; channel 3 wave
 	db $f0, $03
 	db $f2, $01
@@ -184,7 +184,7 @@ unkData_001_6295:
 	db $a0, $ff
 	db $ff
 
-unkData_001_636c:
+Stage1MusicStream4:
 ; channel 4 percussion track
 	db $f0, $03
 	db $fe, $07

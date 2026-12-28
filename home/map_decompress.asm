@@ -1,4 +1,4 @@
-DecompressNextMapChunk:
+GetPacketDestinationAndMode:
 	inc de
 	ld h, a
 	ld a, [de]
@@ -6,15 +6,15 @@ DecompressNextMapChunk:
 	inc de
 	ld a, [de]
 	inc de
-	call ExpandRLETileData
+	call WriteTilePacket
 
-DecompressCompressedMap:
+DrawBackgroundTilePackets:
 	ld a, [de]
 	cp 0
-	jr nz, DecompressNextMapChunk
+	jr nz, GetPacketDestinationAndMode
 	ret
 
-ExpandRLETileData:
+WriteTilePacket:
 	push af
 	and $3f
 	ld b, a
@@ -22,31 +22,31 @@ ExpandRLETileData:
 	rlca
 	rlca
 	and 3
-	jr z, .asm_08ba
+	jr z, CopyBytesAcross
 	dec a
-	jr z, .asm_08c1
+	jr z, CopyOneByteAcrossSetup
 	dec a
-	jr z, .asm_08c8
-	jr .asm_08d5
+	jr z, CopyBytesDown
+	jr CopyOneByteDown
 
-.asm_08ba:
+CopyBytesAcross:
 	ld a, [de]
 	ld [hli], a
 	inc de
 	dec b
-	jr nz, .asm_08ba
+	jr nz, CopyBytesAcross
 	ret
 
-.asm_08c1:
+CopyOneByteAcrossSetup:
 	ld a, [de]
 	inc de
-.asm_08c3
+CopyOneByteAcross:
 	ld [hli], a
 	dec b
-	jr nz, .asm_08c3
+	jr nz, CopyOneByteAcross
 	ret
 
-.asm_08c8:
+CopyBytesDown:
 	ld a, [de]
 	ld [hl], a
 	inc de
@@ -55,10 +55,10 @@ ExpandRLETileData:
 	add hl, bc
 	ld b, a
 	dec b
-	jr nz, .asm_08c8
+	jr nz, CopyBytesDown
 	ret
 
-.asm_08d5:
+CopyOneByteDown:
 	ld a, [de]
 	ld [hl], a
 	ld a, b
@@ -66,6 +66,6 @@ ExpandRLETileData:
 	add hl, bc
 	ld b, a
 	dec b
-	jr nz, .asm_08d5
+	jr nz, CopyOneByteDown
 	inc de
 	ret

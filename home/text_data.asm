@@ -1,15 +1,15 @@
-TitleStartPromptTextRLE:
+TitleScreenStartPromptTilePackets:
 	db $99, $eb, $04, $d2, $dc, $d8, $c2, $9a
 	db $08, $0c, $d8, $da, $b4, $d6, $da, $ff, $b6, $dc, $da, $da, $d0, $ce, $9a, $48
 	db $03, $da, $d0, $d2, $9a, $88, $0c, $fc, $a2, $b2, $b0, $b2, $ff, $ea, $eb, $ec
 	db $ed, $ee, $ef, $00
 
-TitleSelectPromptTextRLE:
+TitleScreenStartSelectPromptTilePackets:
 	db $99, $eb, $04, $d2, $dc, $d8, $c2, $9a, $07, $0d, $d8, $bc, $ca, $bc, $b8, $da
 	db $bf, $b6, $dc, $da, $da, $d0, $ce, $9a, $48, $03, $da, $d0, $d2, $9a, $88, $0c
 	db $fc, $a2, $b2, $b0, $b2, $ff, $ea, $eb, $ec, $ed, $ee, $ef, $00
 
-CompressedStageOverlayRLE:
+InitialHUDTilePackets:
 	db $9c, $00, $13, $d8, $b8, $d0, $d6, $bc, $00, $f0, $f0, $f0, $f0, $f0, $f0, $f0
 	db $f0, $00, $00, $fa, $f0, $f3, $00, $f0, $f0, $f0, $f0, $f0, $f0, $f0, $00, $00
 	db $fa, $f0, $f3, $00, $00, $00, $54, $01, $00, $00, $00, $10, $10, $00, $10, $04

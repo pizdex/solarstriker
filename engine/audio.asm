@@ -9,12 +9,12 @@ InitSound::
 	ld a, %11111111
 	ldh [rNR51], a
 
-; fill wcc00 to wcd86 with zero
-	ld hl, wcc00
-	ld de, wcc01
+; fill wAudioUpdateRunning to wcd86 with zero
+	ld hl, wAudioUpdateRunning
+	ld de, wCurrentPlaybackSlot
 	ld bc, $186
 	ld [hl], 0
-	call CopyBytesAF
+	call AudioCopyMemorySetup
 	ei
 	ret
 
@@ -46,7 +46,7 @@ ClearSound:
 	ldh [rNR50], a ; channel volume
 	ret
 
-unk_001_49a0:
+GetPlaybackSlotStatus:
 	ld hl, wcc03
 	ld e, a
 	ld d, 0
@@ -55,50 +55,50 @@ unk_001_49a0:
 	or a
 	ret
 
-Call_001_49aa::
+SetupAudioPlayback::
 ; Play music
 	or a
-	jr nz, .asm_49ae
+	jr nz, SaveAndCheckAudioInputs
 	dec a
 
-.asm_49ae
-	ld [wcd7f], a
+SaveAndCheckAudioInputs:
+	ld [wRequestedPlaybackRepeatCount], a
 	ld a, l
-	ld [wcd81], a
+	ld [wRequestedAudioPlaybackPointer], a
 	ld a, h
 	ld [wcd82], a
 
 	di
 	call Call_001_49cf
-	jr c, .asm_49cb
-	call Call_001_4b5d
-	jr c, .asm_49cb
+	jr c, FinishAudioPlaybackSetup
+	call FindFreePlaybackSlot
+	jr c, FinishAudioPlaybackSetup
 
-	call Call_001_4a36
-	ld a, [wcd83]
+	call InitAudioSlot
+	ld a, [wAllocatedPlaybackSlot]
 	or a
 
-.asm_49cb
+FinishAudioPlaybackSetup:
 	push af
 	ei
 	pop af
 	ret
 
 Call_001_49cf:
-.asm_49cf:
-	call Call_001_4a05
+CheckAndReleaseAudioChannels:
+	call CheckAudioChannelAvailability
 	ret c
 
 	ld e, $00
 	ld d, $04
-	ld a, [wcd81]
+	ld a, [wRequestedAudioPlaybackPointer]
 	ld l, a
 	ld a, [wcd82]
 	ld h, a
 	inc hl
 	inc hl
 
-.asm_49e1:
+CheckAndReleaseAudioChannelsLoop:
 	ld a, [hl]
 	inc hl
 	ld b, [hl]
@@ -106,24 +106,24 @@ Call_001_49cf:
 	ld c, [hl]
 	inc hl
 	or b
-	jr z, .asm_49fc
+	jr z, CheckAndReleaseAudioChannelsNext
 
 	inc e
 	push hl
-	ld hl, wcc0f
+	ld hl, wChannelPlaybackSlotOwnerTable
 	ld b, 0
 	add hl, bc
 	ld a, [hl]
 	pop hl
 	or a
-	jr z, .asm_49fc
+	jr z, CheckAndReleaseAudioChannelsNext
 
-	call Call_001_4be5
-	jr .asm_49cf
+	call ReleasePlaybackSlot
+	jr CheckAndReleaseAudioChannels
 
-.asm_49fc:
+CheckAndReleaseAudioChannelsNext:
 	dec d
-	jr nz, .asm_49e1
+	jr nz, CheckAndReleaseAudioChannelsLoop
 	ld a, e
 	or a
 	scf
@@ -131,21 +131,21 @@ Call_001_49cf:
 	or a
 	ret
 
-Call_001_4a05:
+CheckAudioChannelAvailability:
 ; SFX related
-	ld a, [wcd81]
+	ld a, [wRequestedAudioPlaybackPointer]
 	ld l, a
 	ld a, [wcd82]
 	ld h, a
 	inc hl
 	ld e, [hl]
 	ld a, e
-	ld [wcd80], a
+	ld [wRequestedAudioPriority], a
 	inc e
 	inc hl
 	ld d, $04
 
-.asm_4a17:
+CheckAudioChannelAvailabilityLoop:
 	ld a, [hl]
 	inc hl
 	ld b, [hl]
@@ -153,10 +153,10 @@ Call_001_4a05:
 	ld c, [hl]
 	inc hl
 	or b
-	jr z, .asm_4a31
+	jr z, CheckAudioChannelAvailabilityNext
 
 	push hl
-	ld hl, wcc0f
+	ld hl, wChannelPlaybackSlotOwnerTable
 	ld b, 0
 	add hl, bc
 	ld c, [hl]
@@ -168,14 +168,14 @@ Call_001_4a05:
 	ccf
 	ret c
 
-.asm_4a31:
+CheckAudioChannelAvailabilityNext:
 	dec d
-	jr nz, .asm_4a17
+	jr nz, CheckAudioChannelAvailabilityLoop
 	or a
 	ret
 
-Call_001_4a36:
-	ld a, [wcd83]
+InitAudioSlot:
+	ld a, [wAllocatedPlaybackSlot]
 	ld e, a
 	ld d, 0
 	ld hl, wcc03
@@ -183,24 +183,24 @@ Call_001_4a36:
 	ld [hl], $ff
 	ld hl, wcc07
 	add hl, de
-	ld a, [wcd80]
+	ld a, [wRequestedAudioPriority]
 	ld [hl], a
 	ld a, e
-	call Call_001_4b21
+	call GetAudioSlotRecord
 
 	ld a, l
-	ld [wcc02], a
+	ld [wCurrentAudioSlotRecordPointer], a
 	ld a, h
 	ld [wcc03], a
-	ld hl, wcc38
+	ld hl, wCurrentPlaybackRecord
 	ld de, wcc39
 	ld bc, 2
 	ld [hl], 0
-	call CopyBytesAF
+	call AudioCopyMemorySetup
 
-	ld a, [wcd7f]
-	ld [wcc38], a
-	ld a, [wcd81]
+	ld a, [wRequestedPlaybackRepeatCount]
+	ld [wCurrentPlaybackRecord], a
+	ld a, [wRequestedAudioPlaybackPointer]
 	ld l, a
 	ld a, [wcd82]
 	ld h, a
@@ -210,16 +210,16 @@ Call_001_4a36:
 	ld a, $01
 	ld [wcc3a], a
 	inc hl
-	call Call_001_4a84
-	call Call_001_4b9b
+	call InitializeAudioEntries
+	call CopyPlaybackRecord
 	ret
 
-Call_001_4a84:
+InitializeAudioEntries:
 	ld b, 4
 	push hl
 	pop de
 
-.asm_4a88:
+InitializeAudioEntriesLoop:
 	ld a, [de]
 	inc de
 	ld l, a
@@ -231,82 +231,82 @@ Call_001_4a84:
 	ld c, a
 	ld a, h
 	or l
-	jr z, .asm_4aa1
+	jr z, InitializeAudioEntriesMoveNext
 
 	ld a, 5
 	sub b
 	push de
 	push bc
-	call Call_001_4aa6
+	call InitializeAudioChannel
 	pop bc
 	pop de
-	jr c, .asm_4aa5
+	jr c, InitializeAudioEntriesEnd
 
-.asm_4aa1
+InitializeAudioEntriesMoveNext:
 	dec b
-	jr nz, .asm_4a88
+	jr nz, InitializeAudioEntriesLoop
 	or a
 
-.asm_4aa5
+InitializeAudioEntriesEnd:
 	ret
 
-Call_001_4aa6:
-	ld [wcd7e], a
+InitializeAudioChannel:
+	ld [wRequestedPlaybackHardwareChannel], a
 	ld a, c
 	inc a
-	ld [wcd84], a
+	ld [wCurrentPlaybackSoftwareChannel], a
 	push hl
-	call Call_001_4b3f
+	call GetAudioChannelRecord
 	ld a, l
-	ld [wcc0d], a
+	ld [wCurrentAudioChannelRecordPointer], a
 	ld a, h
 	ld [wcc0e], a
 
-	ld hl, wcc47
+	ld hl, wCurrentAudioStreamStartPointer
 	ld de, wcc48
 	ld bc, 42
 	ld [hl], 0
-	call CopyBytesAF
+	call AudioCopyMemorySetup
 
 	pop hl
 	ld a, l
-	ld [wcc47], a
+	ld [wCurrentAudioStreamStartPointer], a
 	ld a, h
 	ld [wcc48], a
-	ld a, [wcd7e]
-	ld [wcc4b], a
-	ld a, [wcd84]
+	ld a, [wRequestedPlaybackHardwareChannel]
+	ld [wCurrentPlaybackHardwareChannel], a
+	ld a, [wCurrentPlaybackSoftwareChannel]
 	ld e, a
 	ld d, 0
 	ld hl, wcc0e
 	add hl, de
-	ld a, [wcd83]
+	ld a, [wAllocatedPlaybackSlot]
 	ld [hl], a
 	ld hl, wcc14
 	add hl, de
 	ld [hl], 0
-	call Call_001_4af6
-	call Call_001_4bc0
-	ld a, [wcd84]
+	call PrependChannelToList
+	call CopyToAudioChannelWram
+	ld a, [wCurrentPlaybackSoftwareChannel]
 	or a
 	ret
 
-Call_001_4af6:
-	call Call_001_4b08
+PrependChannelToList:
+	call GetChannelListAddress
 	ld bc, $0003
 	add hl, bc
 	push hl
 	pop de
 	dec hl
-	call CopyBytesAF_Decrement
-	ld a, [wcd84]
+	call CopyMemoryBackward
+	ld a, [wCurrentPlaybackSoftwareChannel]
 	ld [de], a
 	ret
 
-Call_001_4b08:
-	ld a, [wcc4b]
+GetChannelListAddress:
+	ld a, [wCurrentPlaybackHardwareChannel]
 	add a
-	ld hl, .data_4b19 - 2
+	ld hl, HardwareChannelListAddressTable - 2
 	add l
 	ld l, a
 	ld a, 0
@@ -317,15 +317,15 @@ Call_001_4b08:
 	ld l, a
 	ret
 
-.data_4b19
-	dw wcc27
-	dw wcc2b
-	dw wcc2f
-	dw wcc33
+HardwareChannelListAddressTable:
+	dw wHardwareChannel1List
+	dw wHardwareChannel2List
+	dw wHardwareChannel3List
+	dw wHardwareChannel4List
 
-Call_001_4b21:
+GetAudioSlotRecord:
 	add a
-	ld hl, .data_4b2f - 2
+	ld hl, AudioSlotRecordAddressTable - 2
 	add l
 	ld l, a
 	ld a, 0
@@ -336,19 +336,19 @@ Call_001_4b21:
 	ld l, a
 	ret
 
-.data_4b2f
+AudioSlotRecordAddressTable:
 	dw wcc3b
 	dw wcc3e
 	dw wcc41
 	dw wcc44
-	dw wcc47
+	dw wCurrentAudioStreamStartPointer
 	dw wcc4a
 	dw wcc4d
 	dw wcc50
 
-Call_001_4b3f:
+GetAudioChannelRecord:
 	add a
-	ld hl, .data_4b4d - 2
+	ld hl, AudioChannelRecordAddressTable - 2
 	add l
 	ld l, a
 	ld a, 0
@@ -359,7 +359,7 @@ Call_001_4b3f:
 	ld l, a
 	ret
 
-.data_4b4d
+AudioChannelRecordAddressTable:
 	dw wChannel2_InitialMusicAddress
 	dw wChannel3_InitialMusicAddress
 	dw wChannel4_InitialMusicAddress
@@ -367,104 +367,104 @@ Call_001_4b3f:
 	dw wccf3
 	dw wcd1e
 	dw wcd49
-	dw wcd74
+	dw wSoftwareChannelBeingProcessed
 	dw wcd9f
 
-Call_001_4b5d:
+FindFreePlaybackSlot:
 	ld b, 4
-	ld hl, wcc04
-.loop
+	ld hl, wPlaybackSlotActiveTable
+FindFreePlaybackSlotLoop:
 	ld a, [hli]
 	or a
-	jr z, .zero
+	jr z, StoreFreePlaybackSlotIndex
 	dec b
-	jr nz, .loop
+	jr nz, FindFreePlaybackSlotLoop
 	scf
 	ret
 
-.zero
+StoreFreePlaybackSlotIndex:
 	ld a, 5
 	sub b
-	ld [wcd83], a
+	ld [wAllocatedPlaybackSlot], a
 	ret
 
 unk_001_4b72:
 	ld b, 6
-	ld hl, wcc0f
-.loop
+	ld hl, wChannelPlaybackSlotOwnerTable
+FindFreeAudioChannelLoop:
 	ld a, [hli]
 	or a
-	jr z, .zero
+	jr z, StoreFreeAudioChannelIndex
 	dec b
-	jr nz, .loop
+	jr nz, FindFreeAudioChannelLoop
 	scf
 	ret
 
-.zero
+StoreFreeAudioChannelIndex:
 	ld a, 7
 	sub b
-	ld [wcd84], a
+	ld [wCurrentPlaybackSoftwareChannel], a
 	ret
 
-Call_001_4b87:
-	call Call_001_4b21
+LoadPlaybackRecord:
+	call GetAudioSlotRecord
 	ld a, l
-	ld [wcc02], a
+	ld [wCurrentAudioSlotRecordPointer], a
 	ld a, h
 	ld [wcc03], a
-	ld de, wcc38
+	ld de, wCurrentPlaybackRecord
 	ld bc, $0003
-	jp CopyBytesAF
+	jp AudioCopyMemorySetup
 
-Call_001_4b9b:
-	ld hl, wcc38
-	ld a, [wcc02]
+CopyPlaybackRecord:
+	ld hl, wCurrentPlaybackRecord
+	ld a, [wCurrentAudioSlotRecordPointer]
 	ld e, a
 	ld a, [wcc03]
 	ld d, a
 	ld bc, $0003
-	jp CopyBytesAF
+	jp AudioCopyMemorySetup
 
-Call_001_4bac:
-	call Call_001_4b3f
+LoadAudioChannelRecord:
+	call GetAudioChannelRecord
 	ld a, l
-	ld [wcc0d], a
+	ld [wCurrentAudioChannelRecordPointer], a
 	ld a, h
 	ld [wcc0e], a
-	ld de, wcc47
+	ld de, wCurrentAudioStreamStartPointer
 	ld bc, $002b
-	jp CopyBytesAF
+	jp AudioCopyMemorySetup
 
-Call_001_4bc0:
-	ld hl, wcc47
-	ld a, [wcc0d]
+CopyToAudioChannelWram:
+	ld hl, wCurrentAudioStreamStartPointer
+	ld a, [wCurrentAudioChannelRecordPointer]
 	ld e, a
 	ld a, [wcc0e]
 	ld d, a
 	ld bc, $002b
-	jp CopyBytesAF
+	jp AudioCopyMemorySetup
 
-unk_001_4bd1::
+StopAudioPlayback::
 	or a
-	jr nz, .asm_4bdf
+	jr nz, ReleasePlaybackSlotWithInterruptsDisabled
 
-.asm_4bd4
+ReleaseAllPlaybackSlotsLoop:
 	inc a
 	cp $05
 	ret nc
 
 	push af
-	call .asm_4bdf
+	call ReleasePlaybackSlotWithInterruptsDisabled
 	pop af
-	jr .asm_4bd4
+	jr ReleaseAllPlaybackSlotsLoop
 
-.asm_4bdf
+ReleasePlaybackSlotWithInterruptsDisabled:
 	di
-	call Call_001_4be5
+	call ReleasePlaybackSlot
 	ei
 	ret
 
-Call_001_4be5:
+ReleasePlaybackSlot:
 	or a
 	ret z
 
@@ -481,13 +481,13 @@ Call_001_4be5:
 	ld [hl], 0
 
 	ld b, 6
-	ld hl, wcc0f
-	ld de, wcc15
+	ld hl, wChannelPlaybackSlotOwnerTable
+	ld de, wSoftwareChannelActivity
 
-jr_001_4c01:
+ReleasePlaybackSlotChannelsLoop:
 	ld a, [hl]
 	cp c
-	jr nz, jr_001_4c14
+	jr nz, ReleasePlaybackSlotChannelsNext
 
 	xor a
 	ld [hl], a
@@ -497,41 +497,41 @@ jr_001_4c01:
 	push hl
 	push de
 	push bc
-	call Call_001_4c1a
+	call RemoveSoftwareChannelFromHardwareLists
 	pop bc
 	pop de
 	pop hl
 
-jr_001_4c14:
+ReleasePlaybackSlotChannelsNext:
 	inc hl
 	inc de
 	dec b
-	jr nz, jr_001_4c01
+	jr nz, ReleasePlaybackSlotChannelsLoop
 	ret
 
-Call_001_4c1a:
-	ld hl, wcd75
+RemoveSoftwareChannelFromHardwareLists:
+	ld hl, wHardwareChannelBeingSearched
 	ld [hl], 1
-	ld hl, wcc27
-	call Call_001_4c63
-	jr nc, .asm_4c5f
+	ld hl, wHardwareChannel1List
+	call RemoveSoftwareChannelFromList
+	jr nc, .checkAndReturn
 
-	ld hl, wcd75
+	ld hl, wHardwareChannelBeingSearched
 	ld [hl], 2
-	ld hl, wcc2b
-	call Call_001_4c63
-	jr nc, .asm_4c5f
+	ld hl, wHardwareChannel2List
+	call RemoveSoftwareChannelFromList
+	jr nc, .checkAndReturn
 
-	ld hl, wcd75
+	ld hl, wHardwareChannelBeingSearched
 	ld [hl], 4
-	ld hl, wcc33
-	call Call_001_4c63
-	jr nc, .asm_4c5f
+	ld hl, wHardwareChannel4List
+	call RemoveSoftwareChannelFromList
+	jr nc, .checkAndReturn
 
-	ld hl, wcd75
+	ld hl, wHardwareChannelBeingSearched
 	ld [hl], 3
-	ld hl, wcc2f
-	call Call_001_4c63
+	ld hl, wHardwareChannel3List
+	call RemoveSoftwareChannelFromList
 	ret c
 
 	ld a, [hl]
@@ -539,175 +539,175 @@ Call_001_4c1a:
 	ret z
 
 	push af
-	call Call_001_4b3f
+	call GetAudioChannelRecord
 
 	ld de, 6
 	add hl, de
 	ld a, [hl]
-	call Call_001_510f
+	call LoadWaveformToWaveRam
 	pop af
-	jr .asm_4c62
+	jr .return
 
-.asm_4c5f
+.checkAndReturn
 	ld a, [hl]
 	or a
 	ret z
 
-.asm_4c62
+.return
 	ret
 
-Call_001_4c63:
+RemoveSoftwareChannelFromList:
 	push hl
 	ld bc, 3
 	ld d, 4
-.loop
+.findChannel
 	cp [hl]
-	jr z, .asm_4c74
+	jr z, .silence
 	inc hl
 	dec bc
 	dec d
-	jr nz, .loop
+	jr nz, .findChannel
 	scf
-	jr .exit
+	jr .return
 
-.asm_4c74:
-	call Call_001_4c85
+.silence:
+	call SilenceHardwareChannelIfRemovingHead
 	ld e, l
 	ld d, h
 	inc hl
 	ld a, b
 	or c
-	jr z, .asm_4c81
-	call CopyBytesAF
+	jr z, .zero
+	call AudioCopyMemorySetup
 
-.asm_4c81
+.zero
 	xor a
 	ld [de], a
 
-.exit
+.return
 	pop hl
 	ret
 
-Call_001_4c85:
+SilenceHardwareChannelIfRemovingHead:
 	push bc
 	push de
 	push hl
 	ld a, c
 	cp 3
-	jr nz, .asm_4c93
-	ld a, [wcd75]
-	call Call_001_5436
+	jr nz, .return
+	ld a, [wHardwareChannelBeingSearched]
+	call SilenceHardwareChannel
 
-.asm_4c93
+.return
 	pop hl
 	pop de
 	pop bc
 	ret
 
-unk_001_4c97::
+UpdateAudio::
 	push af
-	ld a, [wcc00]
+	ld a, [wAudioUpdateRunning]
 	or a
-	jr nz, .asm_4caf
+	jr nz, .return
 
 	dec a
-	ld [wcc00], a
+	ld [wAudioUpdateRunning], a
 	push hl
 	push de
 	push bc
-	call Call_001_4cb1
+	call UpdateAudioPlayback
 	pop bc
 	pop de
 	pop hl
 	xor a
-	ld [wcc00], a
+	ld [wAudioUpdateRunning], a
 
-.asm_4caf
+.return
 	pop af
 	reti
 
-Call_001_4cb1:
-	call Call_001_4cbb
-	call Call_001_513a
-	call Call_001_5276
+UpdateAudioPlayback:
+	call ProcessPlaybackSlots
+	call UpdateChannelVolumeSequences
+	call WritePendingAudioRegisters
 	ret
 
-Call_001_4cbb:
+ProcessPlaybackSlots:
 	ld b, 4
-	ld hl, wcc04
-.asm_4cc0:
+	ld hl, wPlaybackSlotActiveTable
+.checkSlot:
 	ld a, [hli]
 	or a
-	jr z, .asm_4cd7
+	jr z, .nextSlot
 
 	ld a, 5
 	sub b
-	ld [wcc01], a
+	ld [wCurrentPlaybackSlot], a
 	push bc
 	push hl
-	call Call_001_4b87
-	call Call_001_4cdb
-	call Call_001_4b9b
+	call LoadPlaybackRecord
+	call UpdatePlaybackSlot
+	call CopyPlaybackRecord
 	pop hl
 	pop bc
 
-.asm_4cd7
+.nextSlot
 	dec b
-	jr nz, .asm_4cc0
+	jr nz, .checkSlot
 	ret
 
-Call_001_4cdb:
+UpdatePlaybackSlot:
 	ld hl, wcc3a
 	dec [hl]
 	ret nz
 
 	ld a, [wcc39]
 	ld [hl], a
-	call Call_001_532c
+	call CheckPlaybackCompletion
 	ret c
 
-	ld a, [wcc01]
+	ld a, [wCurrentPlaybackSlot]
 	ld c, a
 	ld b, $06
-	ld hl, wcc0f
-	ld de, wcc15
+	ld hl, wChannelPlaybackSlotOwnerTable
+	ld de, wSoftwareChannelActivity
 
-.asm_4cf4:
+.checkSlot:
 	ld a, [hl]
 	cp c
-	jr nz, .asm_4d18
+	jr nz, .nextSlot
 
 	ld a, [de]
 	or a
-	jr z, .asm_4d18
+	jr z, .nextSlot
 
 	push hl
 	push de
 	push bc
 	ld a, $07
 	sub b
-	ld [wcc0c], a
-	call Call_001_4b3f
+	ld [wCurrentSoftwareChannelId], a
+	call GetAudioChannelRecord
 	ld c, l
 	ld b, h
 	ld a, l
-	ld [wcc0d], a
+	ld [wCurrentAudioChannelRecordPointer], a
 	ld a, h
 	ld [wcc0e], a
-	call Call_001_4d1e
+	call TickAudioChannelStream
 	pop bc
 	pop de
 	pop hl
 
-.asm_4d18:
+.nextSlot:
 	inc hl
 	inc de
 	dec b
-	jr nz, .asm_4cf4
+	jr nz, .checkSlot
 	ret
 
-Call_001_4d1e:
-	ld a, [wcc0c]
+TickAudioChannelStream:
+	ld a, [wCurrentSoftwareChannelId]
 	dec a
 	ld e, a
 	ld d, 0
@@ -715,34 +715,34 @@ Call_001_4d1e:
 	add hl, bc
 	ld a, [hl]
 	or a
-	jr nz, jr_001_4d3d
+	jr nz, .checkStreamTimer
 
 	ld hl, $000a
 	add hl, bc
 	ld a, [hl]
 	or a
-	jr z, jr_001_4d3d
+	jr z, .checkStreamTimer
 
 	dec [hl]
-	jr nz, jr_001_4d3d
+	jr nz, .checkStreamTimer
 
 	ld hl, $000e
 	add hl, bc
 	ld [hl], a
 
-jr_001_4d3d:
+.checkStreamTimer:
 	ld hl, $000b
 	add hl, bc
 	dec [hl]
 	ret nz
 
-	ld hl, wcc21
+	ld hl, wSoftwareChannelRegisterUpdatePending
 	add hl, de
 	ld [hl], $ff
 
-Jump_001_4d49:
+ReadNextAudioStreamEntry:
 ; Get music byte
-	ld a, [wcc0d]
+	ld a, [wCurrentAudioChannelRecordPointer]
 	ld c, a
 	ld a, [wcc0e]
 	ld b, a
@@ -756,7 +756,7 @@ Jump_001_4d49:
 	ld a, [hli]
 	ld d, a
 	ld a, [hli]
-	ld [wcd85], a
+	ld [wAudioStreamArgument], a
 	ld a, h
 	ld e, l
 	pop hl
@@ -765,21 +765,21 @@ Jump_001_4d49:
 	ld a, d
 ; music commands?
 	cp $b0
-	jp nc, Jump_001_4f9f
+	jp nc, DispatchAudioCommand
 	cp $a0
-	jp nc, Jump_001_4ec4
+	jp nc, HandleCountedAudioJump
 	cp $90
-	jp nc, Jump_001_4efa
+	jp nc, HandleAudioLoop
 
 	ld e, $80
 	ld hl, $001b
 	add hl, bc
 	ld a, [hl]
 	or a
-	jr z, .asm_4d81
+	jr z, .setPeriodHigh
 	ld e, $c0
 
-.asm_4d81:
+.setPeriodHigh:
 	ld hl, $002a
 	add hl, bc
 	ld a, [hl]
@@ -790,13 +790,13 @@ Jump_001_4d49:
 	add hl, bc
 	ld a, [hl]
 	cp $04
-	jr z, unk_001_4e05
+	jr z, SetNoiseNote
 
 	ld a, d
 	and $f0
-	jr z, unk_001_4dee
+	jr z, InitializeRestVolume
 
-	call GetFrequency
+	call GetAudioFrequencyEntry
 	ld a, [hli]
 	push hl
 	ld hl, $0029
@@ -812,11 +812,11 @@ Jump_001_4d49:
 	ld hl, $0007
 	add hl, bc
 	ld a, [hl]
-	ld [wcd77], a
-	call Call_001_4db9
-	jr jr_001_4e2c
+	ld [wAudioVolumeTemp], a
+	call WriteWaveChannelPitch
+	jr InitializeNoteSequences
 
-Call_001_4db9:
+WriteWaveChannelPitch:
 	ld hl, $0004
 	add hl, bc
 	ld a, [hl]
@@ -832,7 +832,7 @@ Call_001_4db9:
 	ldh [rNR34], a
 	ret
 
-GetFrequency:
+GetAudioFrequencyEntry:
 ; Calculates frequency table address based off of note.
 ; d = note
 
@@ -861,6 +861,6 @@ GetFrequency:
 	ld l, a
 	ld h, 0
 	add hl, hl ; each frequency is 2 bytes
-	ld de, FrequencyTable_Octave2
+	ld de, AudioFrequencyTable
 	add hl, de
 	ret

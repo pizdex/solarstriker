@@ -1,12 +1,12 @@
-unkData_001_5d41::
+ExtraLifeSound::
 ; Increase life tune
 	db $03, $02
-	dwb unkData_001_5d4e, 4
-	dwb unkData_001_5d6d, 5
+	dwb ExtraLifeSoundStream1, 4
+	dwb ExtraLifeSoundStream2, 5
 	dwb NULL, 0
 	dw NULL
 
-unkData_001_5d4e:
+ExtraLifeSoundStream1:
  ; right ear
 	db $fe, $0f
 	db $f5, $08
@@ -25,7 +25,7 @@ unkData_001_5d4e:
 	note 5, G_, 12
 	db $ff
 
-unkData_001_5d6d:
+ExtraLifeSoundStream2:
 ; left ear
 	db $fe, $0f
 	db $f4, $40

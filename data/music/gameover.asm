@@ -1,12 +1,12 @@
-unkData_001_5541::
+GameOverMusic::
 ; Game over music
 	db $06, $00
-	dwb unkData_001_554e, $00
-	dwb unkData_001_5585, $01
-	dwb unkData_001_55e2, $02
+	dwb GameOverMusicStream1, $00
+	dwb GameOverMusicStream2, $01
+	dwb GameOverMusicStream3, $02
 	db $00, $00
 
-unkData_001_554e:
+GameOverMusicStream1:
 	db $fe, $0a
 	db $f5, $08
 	db $fc, $00
@@ -40,7 +40,7 @@ unkData_001_554e:
 	db $a0, $ff
 	db $ff
 
-unkData_001_5585:
+GameOverMusicStream2:
 	db $fe, $0a
 	db $f4, $80
 	db $fc, $00
@@ -93,5 +93,5 @@ unkData_001_5585:
 	db $a0, $ff
 	db $ff
 
-unkData_001_55e2:
+GameOverMusicStream3:
 	dr $55e2, $5603

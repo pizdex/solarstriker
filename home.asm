@@ -14,70 +14,70 @@ INCLUDE "home/pause.asm"
 
 INCLUDE "home/callbacks.asm"
 
-UpdateHud:
+UpdateHUDTilemap:
 	ld a, [wCurrentStage]
 	cp 7
-	jr nc, CopyCutsceneData
+	jr nc, CopyQueuedTextToTilemap
 
 ; Copy player's score, and lives into BGMap
 	ld c, 13
 	ld hl, vBGMap1 + 6 ; Display after "SCORE"
-	ld de, wScore
+	ld de, wPlayerScore
 
 PrintNum:
-.copy_digit
+CopyHUDScoreDigitsAndLabels:
 	ld a, [de]
 	or CHARVAL("０") ; Convert digit into tile
 	ld [hli], a
 	inc de
 	dec c
-	jr nz, .copy_digit
+	jr nz, CopyHUDScoreDigitsAndLabels
 
 ; Copy "SCORE" or "PAUSE" into BGMap
 	ld c, 6
 	ld hl, vBGMap1
-	ld de, wHudLabel
-.copy_char
+	ld de, wHUDLabelTileBuffer
+.copyBuffer
 	ld a, [de]
 	ld [hli], a
 	inc de
 	dec c
-	jr nz, .copy_char
+	jr nz, .copyBuffer
 	ret
 
-CopyCutsceneData:
-	ld a, [wCutsceneCopyFlag]
+CopyQueuedTextToTilemap:
+	ld a, [wTextCopyPending]
 	or a
 	ret z
 
-	ld a, [wCutsceneCopyLen]
+	ld a, [wTextCopyLength]
 	ld b, a
-	ld hl, wCutsceneCopyDst
+	ld hl, wTextCopyDestinationPointer
 	ld a, [hli]
 	ld d, [hl]
 	ld e, a
-	ld hl, wCutsceneCopySrc
+	ld hl, wTextCopySourcePointer
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
 
-.asm_04c8
+.copyBytes
 	ld a, [hli]
 	ld [de], a
 	inc de
 	dec b
-	jr nz, .asm_04c8
+	jr nz, .copyBytes
 
 	ld a, b
-	ld [wCutsceneCopyFlag], a
+	ld [wTextCopyPending], a
 	ret
 
 ShakeScreen:
 	ld hl, rSCY
-	ld de, wShakeAmount
+	ld de, wScreenShakeOffset
 	ld a, [de]
 	or a
-	jr nz, .original_pos
+	jr nz, UndoScreenShakeOffset
 
 ; Generate odd number between 1 and 7
 	ldh a, [rDIV]
@@ -93,7 +93,7 @@ ShakeScreen:
 	ld [hl], a
 	ret
 
-.original_pos
+UndoScreenShakeOffset:
 ; Revert scroll to original position
 ; Decrement [rSCY]
 	dec [hl]
@@ -112,79 +112,78 @@ ShakeScreen:
 	ld [de], a
 	ret
 
-Func_04f5:
+HandleTitleScreenInput:
 ; Load first stage
-	ld a, [wJoypadDown]
+	ld a, [wJoypadHeld]
 	ld b, a
 	and $08
-	jr z, jr_0516
-	ld a, [wcffa]
+	jr z, CheckSelectButtonHeld
+	ld a, [wStartAlreadyHeld]
 	or a
 	jp nz, AdvanceToNextCallback
 
 	ld a, $01
-	ld [wStartGameFlag], a
+	ld [wGameStartRequested], a
 	ld a, STAGE_1
 	ld [wCurrentStage], a
 	ld a, $0f
-	ld [wca22], a
-	jp FreeEntitySlot
+	ld [wSecondStageEventParamMask], a
+	jp RemoveCurrentCallback
 
-jr_0516:
-	ld [wcffa], a
+CheckSelectButtonHeld:
+	ld [wStartAlreadyHeld], a
 	ld a, b
 	and $04
-	jp nz, Func_0525
+	jp nz, HandleSelectButtonHeld
 
-	ld [wcffb], a
+	ld [wSelectAlreadyHeld], a
 	jp AdvanceToNextCallback
 
-Func_0525:
-	ld a, [wcffb]
+HandleSelectButtonHeld:
+	ld a, [wSelectAlreadyHeld]
 	or a
 	jp nz, AdvanceToNextCallback
-	ld a, [wcffc]
+	ld a, [wHardModeUnlocked]
 	or a
 	jp z, AdvanceToNextCallback
 
 	ld a, $01
-	ld [wStartGameFlag], a
+	ld [wGameStartRequested], a
 	ld a, STAGE_1
 	ld [wCurrentStage], a
 	ld a, $0f
-	ld [wca22], a
+	ld [wSecondStageEventParamMask], a
 	ld a, $01
-	ld [wca2e], a
-	jp FreeEntitySlot
+	ld [wGameMode], a
+	jp RemoveCurrentCallback
 
 INCLUDE "home/stage_setup.asm"
 
-PauseText:
+PauseLabelTiles:
 	db "PAUSE", $bf
 
-ScoreText:
+ScoreLabelTiles:
 	db "SCORE", $bf
 
 INCLUDE "home/joypad.asm"
 INCLUDE "home/oam_dma.asm"
 
 DisableLCD:
-.wait
 	ldh a, [rLY]
 	cp 145
-	jr c, .wait
+	jr c, DisableLCD
 	cp 150
-	jr nc, .wait
+	jr nc, DisableLCD
 
 	ldh a, [rLCDC]
 	and LOW(~LCDC_ON) ; could use "res 7, a" or "xor a"
 	ldh [rLCDC], a
 	ret
 
-ClearBGMap0:
+ClearTileMap9800:
 	ld hl, vBGMap0 + $3ff
 	ld bc, $400
-.zerofill
+.zerofill:
 	ld a, 0
 	ld [hld], a
 	dec bc
@@ -193,27 +192,27 @@ ClearBGMap0:
 	jr nz, .zerofill
 	ret
 
-ClearBGMap1:
+ClearTileMap9C00:
 	ld hl, vBGMap1 + $3ff
 	ld bc, $400
-	jr ClearBGMap0.zerofill
+	jr ClearTileMap9800.zerofill
 
 CopyBytes:
 ; copy bc bytes from hl to de
-.loop
+CopyMemory:
 	ld a, [hli]
 	ld [de], a
 	inc de
 	dec bc
 	ld a, b
 	or c
-	jr nz, .loop
+	jr nz, CopyMemory
 	ret
 
 INCLUDE "home/map_decompress.asm"
 
-GetRelativePositionOctant:
-	ld hl, wc780 + 1
+GetDirectionToPlayer:
+	ld hl, wEntityTable + 1
 	ld a, [hli]
 	ld c, [hl]
 	ld b, a
@@ -225,70 +224,70 @@ GetRelativePositionOctant:
 	ld e, a
 	add $18
 	sub c
-	jr c, .asm_0902
+	jr c, .playerRight
 	ld a, e
 	sub $18
 	sub c
-	jr nc, .asm_0917
+	jr nc, .playerLeft
 	ld a, d
 	sub b
-	jr c, .asm_08ff
+	jr c, .playerBelow
 	xor a
 	ret
 
-.asm_08ff
+.playerBelow
 	ld a, $04
 	ret
 
-.asm_0902:
+.playerRight:
 	ld a, d
 	add $18
 	sub b
-	jr c, .asm_0911
+	jr c, .downRight
 
 	ld a, d
 	sub $18
 	sub b
-	jr nc, .asm_0914
+	jr nc, .upRight
 	ld a, $02
 	ret
 
-.asm_0911
+.downRight
 	ld a, $03
 	ret
 
-.asm_0914
+.upRight
 	ld a, $01
 	ret
 
-.asm_0917:
+.playerLeft:
 	ld a, d
 	add $18
 	sub b
-	jr c, .asm_0926
+	jr c, .downLeft
 
 	ld a, d
 	sub $18
 	sub b
-	jr nc, .asm_0929
+	jr nc, .upLeft
 
 	ld a, $06
 	ret
 
-.asm_0926
+.downLeft
 	ld a, $05
 	ret
 
-.asm_0929
+.upLeft
 	ld a, $07
 	ret
 
 INCLUDE "home/entity_helpers.asm"
 
-CheckCollision:
+CheckPointInHitbox:
 ; c = Collision status (0 = No hit, $ff = hit)
 	ld c, 0
-	ld a, [wCollisionX]
+	ld a, [wCollisionPointY]
 	cp [hl]
 	ret c
 
@@ -298,7 +297,7 @@ CheckCollision:
 	ret nc
 
 	dec hl
-	ld a, [wCollisionY]
+	ld a, [wCollisionPointX]
 	cp [hl]
 	ret c
 
@@ -310,9 +309,9 @@ CheckCollision:
 	dec c
 	ret
 
-ScoreEnemyKill::
+HandleEnemyDefeat::
 	ld a, d
-	call AddBCDToScore
+	call AddPlayerScore
 	ld hl, wEntityStructPtr
 	ld a, [hli]
 	ld h, [hl]
@@ -320,9 +319,9 @@ ScoreEnemyKill::
 	ld de, $05
 	add hl, de
 	inc [hl]
-	ld a, [wSFXBusyFlag]
+	ld a, [wSoundSuppressionTimer]
 	or a
-	jr nz, .asm_0bed
+	jr nz, .setSmokeGraphics
 
 	ld hl, wCurrentCallbackStatePtr
 	ld a, [hli]
@@ -335,85 +334,85 @@ ScoreEnemyKill::
 	add a
 	ld l, a
 	ld h, 0
-	ld de, EnemyDeathSFXTable
+	ld de, DefeatSoundPointers
 	add hl, de
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
 	ld a, $01
-	call Call_001_49aa
+	call SetupAudioPlayback
 
-.asm_0bed:
-	ld de, $1019
+.setSmokeGraphics:
+	ld de, AssignSmokeGraphics
 	jp SetCallbackAndDispatch
 
-MoveEntityByCarryVelocity:
+MoveEntityWithFractionalVelocity:
 	ld a, d
-	call AddFixedPointToEntityX
+	call CalculateYMovement
 	ld a, e
-	call AddFixedPointToEntityY
-	ld hl, wXCarry
+	call CalculateXMovement
+	ld hl, wCalculatedYMovement
 	ld a, [hli]
 	ld e, [hl]
 	ld d, a
 	jp AddVelocityToEntityCoords
 
-LookupMusicTableByte:
-	ld a, [wCurrentMusic]
+GetCurrentPlaybackStatus:
+	ld a, [wCurrentMusicPlaybackSlot]
 	dec a
 	ld l, a
 	ld h, 0
-	ld de, wcc04
+	ld de, wPlaybackSlotActiveTable
 	add hl, de
 	ld a, [hl]
 	ret
 
-EnemyDeathSFXTable:
-	dw unkData_001_732d
-	dw $73d8
-	dw $7400
-	dw $744a
+DefeatSoundPointers:
+	dw DefeatSound0
+	dw DefeatSound1
+	dw DefeatSound2
+	dw DefeatSound3
 
-UpdatePlayerDeathState:
-	call FormatScoreAndLives
-	ld hl, wSFXBusyFlag
+UpdatePlayerStatus:
+	call UpdatePlayerLivesHUD
+	ld hl, wSoundSuppressionTimer
 	ld a, [hl]
 	or a
-	jr z, jr_0c27
+	jr z, .updateInvincibility
 
 	inc a
 	and $3f
 	ld [hl], a
 
-jr_0c27:
+.updateInvincibility:
 	ld a, [wca2a]
 	or a
-	jr z, jr_0c33
+	jr z, UpdatePlayerInvincibilityTimer
 
-	ld [wca69], a
+	ld [wPlayerInvincible], a
 	jp AdvanceToNextCallback
 
-jr_0c33:
-	ld hl, wca68
-	ld de, wPlayerHP
+UpdatePlayerInvincibilityTimer:
+	ld hl, wPlayerInvincibilityTimer
+	ld de, wPlayerDeathRequested
 	ld a, [hl]
 	or a
-	jr nz, jr_0c4b
+	jr nz, UpdateInvincibilityTimer
 
 	dec hl
 	ld a, [de]
 	or a
-	jr z, jr_0c46
+	jr z, CheckPendingInvincibility
 
 	ld [hl], a
 	jp AdvanceToNextCallback
 
-jr_0c46:
+CheckPendingInvincibility:
 	ld a, [hli]
 	or a
 	jp z, AdvanceToNextCallback
 
-jr_0c4b:
+UpdateInvincibilityTimer:
 	inc [hl]
 	ld a, [hli]
 	and $7f
@@ -426,7 +425,7 @@ jr_0c4b:
 
 INCLUDE "home/score.asm"
 
-DecodeEnemyMovementBits::
+ReadMovementScriptCommand::
 	ld hl, $000c
 	add hl, bc
 	ld a, [hli]
@@ -436,33 +435,33 @@ DecodeEnemyMovementBits::
 	inc bc
 	ld de, $0000
 	rlca
-	jr nc, jr_0cf5
+	jr nc, .checkBit6
 	ld d, $fd
 
-jr_0cf5:
+.checkBit6:
 	rlca
-	jr nc, jr_0cfa
+	jr nc, .checkBit5
 	ld d, $03
 
-jr_0cfa:
+.checkBit5:
 	rlca
-	jr nc, jr_0cff
+	jr nc, .checkBit4
 	ld e, $fd
 
-jr_0cff:
+.checkBit4:
 	rlca
-	jr nc, jr_0d04
+	jr nc, .checkBit3
 	ld e, $03
 
-jr_0d04:
+.checkBit3:
 	rlca
-	jr c, jr_0d0b
+	jr c, AdvanceToNextMovementSequence
 	ld a, b
 	ld [hld], a
 	ld [hl], c
 	ret
 
-jr_0d0b:
+AdvanceToNextMovementSequence:
 	dec hl
 	dec hl
 	ld a, [hld]
@@ -483,19 +482,19 @@ jr_0d0b:
 
 INCLUDE "home/stage_script.asm"
 
-StageScriptCommandTable:
-	dw FreeEntitySlot
-	dw NextStage
-	dw Func_0d8f
-	dw Func_0d9e
-	dw SpawnStageBanner
-	dw Func_19db
-	dw $1a47
-	dw $1a77
-	dw $1b48
-	dw $1c1e
-	dw $1d34
-	dw $1e1a
+StageEventCallbackTable:
+	dw RemoveCurrentCallback
+	dw RequestNextStage
+	dw DisableBackgroundScroll
+	dw SetAlternatePlayerExitFlag
+	dw InitializeStageAnnouncement
+	dw InitializeProtodroid
+	dw InitializeCruiser
+	dw InitializeRotomech
+	dw InitializePincher
+	dw InitializeArrowhead
+	dw InitializeHarrier
+	dw InitializePowerUpContainer
 	dw $4000
 	db $c7, $20, $e0, $41
 	db $b5, $42, $cf, $43, $e6, $44, $a6, $0d, $ae, $0d, $2e, $20, $97, $0d, $f7, $20
@@ -503,32 +502,32 @@ StageScriptCommandTable:
 	db $c9, $2e, $18, $1b, $78, $1b, $a8, $1b, $a9, $1c, $a6, $1f, $81, $0d, $23, $21
 	db $4f, $21, $7f, $21, $b2, $21, $45, $22, $fd, $40
 
-GetTableEntryPlusScrollOffset::
+GetStartingXCoord::
 	ld e, a
 	ld d, 0
 	add hl, de
-	ld a, [wScrollOffset]
+	ld a, [wHorizontalScrollOffset]
 	add [hl]
 	ld e, a
 	ret
 
-EnemySpawnYOffsetTable:
+EnemySpawnXCoords:
 	db $08, $18, $20, $28, $30, $38, $48, $50, $58, $68, $70
 	db $78, $80, $88, $98, $a0, $48, $50, $58, $60, $48, $58
 
-LookupPairAndAddScroll::
+ApplyHorizontalScrollOffsetToCoordinatePair::
 	add a
 	ld e, a
 	ld d, 0
 	add hl, de
 	ld a, [hli]
 	ld d, a
-	ld a, [wScrollOffset]
+	ld a, [wHorizontalScrollOffset]
 	add [hl]
 	ld e, a
 	ret
 
-EnemyMovementOffsetTable:
+OmniquadStartingCoordinates:
 	db $10, $50, $20, $50, $10, $40, $10, $60, $00, $50, $20, $48, $18, $38, $18, $58
 	db $30, $50, $38, $48, $28, $38, $28, $58, $38, $18, $38, $68, $60, $40, $60, $58
 	db $58, $30, $58, $68, $50, $18, $50, $80, $48, $08, $48, $90, $30, $08, $30, $90
@@ -537,7 +536,7 @@ EnemyMovementOffsetTable:
 	db $2c, $68, $34, $78, $1c, $98, $1c, $a0, $34, $30, $2c, $40, $2c, $48, $2c, $60
 	db $2c, $68, $34, $78, $18, $50, $38, $2c, $38, $7c, $88, $1c, $88, $8c
 
-SetEntityTileFromAnimIndex:
+InitializeCallbackDataPair:
 	ld de, $08
 	add hl, de
 	push hl
@@ -545,7 +544,7 @@ SetEntityTileFromAnimIndex:
 	add a
 	ld l, a
 	ld h, 0
-	ld de, EntityTilePairTable
+	ld de, FiringTimingTable
 	add hl, de
 	pop de
 	ld a, [hli]
@@ -553,7 +552,7 @@ SetEntityTileFromAnimIndex:
 	inc de
 	ld a, [hli]
 	ld [de], a
-	ld a, [wca2e]
+	ld a, [wGameMode]
 	or a
 	ret z
 
@@ -568,21 +567,21 @@ SetEntityTileFromAnimIndex:
 	ld [de], a
 	ret
 
-EntityTilePairTable:
+FiringTimingTable:
 	db $e0, $f0
 	db $1c, $40, $1c, $38, $18, $38, $18, $30, $16, $30, $16, $2c, $14, $2c
 	db $14, $28, $12, $28, $10, $24, $0c, $24, $0a, $20, $08, $1c, $04, $18, $04, $10
 
-SpawnPickup::
-	ld bc, PickupEntityTemplate
-	ld hl, wSavedEntityPos
+InitializeSmokeEntity::
+	ld bc, SmokePuffInitTemplate
+	ld hl, wSmokeSpawnY
 	ld a, [hli]
 	ld e, [hl]
 	ld d, a
 	ld a, $01
-	ld [wEntitySpawnFlag], a
-	call AllocateEnemyPoolSlot
-	jp c, FreeEntitySlot
+	ld [wInitialObjCollisionFlag], a
+	call FindFreeEntitySlot
+	jp c, RemoveCurrentCallback
 
 	ld hl, wCurrentCallbackStatePtr
 	ld a, [hli]
@@ -590,83 +589,85 @@ SpawnPickup::
 	ld l, a
 	ld a, [wAllocatedEntityIndex]
 	ld [hl], a
-	ld de, $1019
+	ld de, AssignSmokeGraphics
 	jp SetCallbackAndDispatch
 
 
-InitExplosion:
+AssignSmokeGraphics:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld a, $12
 	ld [hl], a
-	ld de, $1077
-	call SetEntityDataPointer
+	ld de, SmokePuffGraphicsFrame0
+	call SetEntityGraphicsPointer
+UpdateSmokeMovement:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld a, $08
-	call AddFixedPointToEntityX
+	call CalculateYMovement
 	ld d, a
 	ld e, 0
 	call AddVelocityToEntityCoords
-	ld de, $103b
+	ld de, UpdateSmokeAnimation
 	jp SetCallbackAndDispatch
 
 
-AnimateExplosion:
+UpdateSmokeAnimation:
 	ld a, [bc]
 	call GetEntityStructPointer
 	inc bc
 	ld a, [bc]
 	xor $01
 	ld [bc], a
-	jr nz, jr_105e
+	jr nz, ScheduleSmokeMovement
 
 	inc bc
 	ld a, [bc]
 	add a
 	ld e, a
 	ld d, 0
-	ld hl, ExplosionFramePointerTable
+	ld hl, SmokePuffAnimationTable
 	add hl, de
 	ld a, [hli]
 	ld d, [hl]
 	ld e, a
-	call SetEntityDataPointer
+	call SetEntityGraphicsPointer
 	ld a, [bc]
 	inc a
 	and $03
 	ld [bc], a
-	jp z, FreeEntityAndClearStruct
+	jp z, FreeEntityAndRemoveCallback
 
-jr_105e:
-	ld de, Func_1064
+ScheduleSmokeMovement:
+	ld de, ResumeSmokeMovement
 	jp SetCallbackAndDispatch
 
-Func_1064:
-	ld de, $1026
+ResumeSmokeMovement:
+	ld de, UpdateSmokeMovement
 	jp SetCallbackAndDispatch
 
-ExplosionFramePointerTable:
+SmokePuffAnimationTable:
 	db $77, $10
 	db $7b, $10
 	db $7f, $10
 	db $77, $10
 
-PickupEntityTemplate:
+SmokePuffInitTemplate:
 	db $12, $00, $00, $00, $00
 
+SmokePuffGraphicsFrame0:
 	db $22, $00, $24, $00
 	db $26, $00, $28, $00
 	db $2a, $00, $2c, $00
 
-Func_1083:
-	ld bc, EnemySpawnTemplate
-	ld hl, wSpawnPos
+TrySpawnEnemyProjectile:
+	ld bc, EnemyProjectileEntityTemplate
+	ld hl, wEnemyShotSpawnY
 	ld a, [hli]
 	ld e, [hl]
 	ld d, a
-	call AllocateSecondaryPoolSlot
-	jp c, ClearSpawnBufferAndFree
+	call TryInitializeEnemyProjectile
+	jp c, FailedProjectileSpawn
 
 	ld hl, wCurrentCallbackStatePtr
 	ld a, [hli]
@@ -674,51 +675,51 @@ Func_1083:
 	ld l, a
 	ld a, [wAllocatedEntityIndex]
 	ld [hl], a
-	ld de, $10a2
+	ld de, SetEnemyProjectileDirection
 	jp SetCallbackAndDispatch
 
 
-ComputeEnemyDirection:
+SetEnemyProjectileDirection:
 	push bc
-	ld de, wSpawnPos
-	call GetRelativePositionOctant
+	ld de, wEnemyShotSpawnY
+	call GetDirectionToPlayer
 	pop bc
 	ld hl, $000e
 	add hl, bc
 	ld [hl], a
 	xor a
-	ld hl, wSpawnPos
+	ld hl, wEnemyShotSpawnY
 	ld [hli], a
 	ld [hli], a
-	ld de, $10bb
+	ld de, ConfigureEnemyProjectileMovement
 	jp SetCallbackAndDispatch
 
 
-InitEnemyMovementFromPattern:
+ConfigureEnemyProjectileMovement:
 	ld a, [bc]
 	call GetEntityStructPointer
-	ld de, $133e
-	ld a, [wca2f]
+	ld de, EnemyShotAlternateMovementTable
+	ld a, [wEnableAltProjectileMovement]
 	or a
-	jr nz, jr_10de
+	jr nz, SetProjectileVelocityAndStartUpdateCycle
 
-	ld a, [wca2c]
+	ld a, [wEnemyShotSpeedLevel]
 	ld l, a
 	ld h, 0
-	ld de, $1256
+	ld de, EnemyShotMovementIndexByPowerLevel
 	add hl, de
 	ld a, [hl]
 	add a
 	ld l, a
 	ld h, 0
-	ld de, EnemyMovementPairPointers
+	ld de, EnemyShotMovementTablePointers
 	add hl, de
 	ld a, [hli]
 	ld d, [hl]
 	ld e, a
 
 ApplyEnemyMovementPair:
-jr_10de:
+SetProjectileVelocityAndStartUpdateCycle:
 	ld hl, $000e
 	add hl, bc
 	ld a, [hl]
@@ -732,65 +733,65 @@ jr_10de:
 	add hl, bc
 	ld [hli], a
 	ld [hl], e
-	ld de, $124b
-	call SetEntityDataPointer
+	ld de, EnemyProjectileGraphics
+	call SetEntityGraphicsPointer
 	ld a, [wCallbackIndex]
 	or a
-	jr z, jr_1102
+	jr z, SetUpdateProjectileStatusCallback
 
-	ld de, $1108
+	ld de, UpdateProjectilePosition
 	jp SetCallbackAndDispatch
 
 
-jr_1102:
-	ld de, $1128
+SetUpdateProjectileStatusCallback:
+	ld de, UpdateProjectileStatus
 	jp SetCallbackAndDispatch
 
 
-MoveEnemyWithCarryVelocity:
+UpdateProjectilePosition:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld hl, $0008
 	add hl, bc
 	ld a, [hli]
 	ld e, [hl]
-	call AddFixedPointToEntityX
+	call CalculateYMovement
 	ld a, e
-	call AddFixedPointToEntityY
-	ld hl, wXCarry
+	call CalculateXMovement
+	ld hl, wCalculatedYMovement
 	ld a, [hli]
 	ld e, [hl]
 	ld d, a
 	call AddVelocityToEntityCoords
-	ld de, $1128
+	ld de, UpdateProjectileStatus
 	jp SetCallbackAndDispatch
 
 
-CheckEnemyOffScreenAndCollision:
-	call IsEnemyOnScreen
+UpdateProjectileStatus:
+	call CheckEntityOutOfBounds
 	or a
-	jp nz, FreeEntityAndClearStruct
+	jp nz, FreeEntityAndRemoveCallback
 
-	call CheckRegularEnemyCollision
-	ld de, $1108
+	call CheckEnemyCollisionWithPlayer
+	ld de, UpdateProjectilePosition
 	jp SetCallbackAndDispatch
 
-ClearSpawnBufferAndFree:
-	ld hl, wChildSpawnPos
+FailedProjectileSpawn:
+	ld hl, wEnemyFiringSequenceSpawnY
 	xor a
 	ld [hli], a
 	ld [hl], a
-	jp FreeEntitySlot
+	jp RemoveCurrentCallback
 
 
-Func_1141:
-	ld bc, $124d
-	ld hl, wSpawnPos
+TrySpawnAlternateEnemyProjectile:
+	ld bc, AlternateEnemyProjectileObjectTemplate
+	ld hl, wEnemyShotSpawnY
 	ld a, [hli]
 	ld e, [hl]
 	ld d, a
-	call AllocateSecondaryPoolSlot
-	jp c, ClearSpawnBufferAndFree
+	call TryInitializeEnemyProjectile
+	jp c, FailedProjectileSpawn
 
 	ld hl, wCurrentCallbackStatePtr
 	ld a, [hli]
@@ -799,85 +800,85 @@ Func_1141:
 	ld a, [wAllocatedEntityIndex]
 	ld [hl], a
 	xor a
-	ld hl, wSpawnPos
+	ld hl, wEnemyShotSpawnY
 	ld [hli], a
 	ld [hli], a
-	ld de, $1166
+	ld de, ConfigureAlternateEnemyProjectile
 	jp SetCallbackAndDispatch
 
 
-InitStraightEnemy:
+ConfigureAlternateEnemyProjectile:
 	ld a, [bc]
 	call GetEntityStructPointer
-	ld de, $1254
-	call SetEntityDataPointer
-	ld de, $1176
+	ld de, AlternateEnemyProjectileGraphics
+	call SetEntityGraphicsPointer
+	ld de, UpdateAlternateProjectilePosition
 	jp SetCallbackAndDispatch
 
 
-MoveEnemyDown:
+UpdateAlternateProjectilePosition:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld d, $05
 	ld e, $00
 	call AddVelocityToEntityCoords
-	ld de, $1187
+	ld de, UpdateAlternateProjectileStatus
 	jp SetCallbackAndDispatch
 
 
-KillEnemyIfPastY:
+UpdateAlternateProjectileStatus:
 	ld a, [bc]
 	call GetEntityStructPointer
 	inc hl
 	ld a, [hl]
 	cp $98
-	jp nc, FreeEntityAndClearStruct
+	jp nc, FreeEntityAndRemoveCallback
 
-	ld de, $1198
+	ld de, CheckAlternateProjectileCollision
 	jp SetCallbackAndDispatch
 
 
-CheckEnemyCollisionAndLoop:
-	call CheckRegularEnemyCollision
-	ld de, $1176
+CheckAlternateProjectileCollision:
+	call CheckEnemyCollisionWithPlayer
+	ld de, UpdateAlternateProjectilePosition
 	jp SetCallbackAndDispatch
 
 
-SpawnEnemyChildrenPeriodically:
-	ld hl, wChildSpawnTimer
+UpdateEnemyFiringSequence:
+	ld hl, wFiringCadenceCounter
 	inc [hl]
 	ld a, [hl]
 	and $01
 	jp nz, AdvanceToNextCallback
 
 	ld [hl], a
-	ld de, $11cd
+	ld de, TrySpawnFiringSequenceProjectile
 	call FindFreeCallbackSlot
-	ld a, [wEnemyFormationIndex]
+	ld a, [wFiringPatternIndex]
 	ld e, a
 	ld d, 0
-	ld hl, EnemyDataTable
+	ld hl, FiringSequenceSpawnCounts
 	add hl, de
 	ld b, [hl]
-	ld hl, wChildSpawnCount
+	ld hl, wFiringSpawnAttemptsCounter
 	inc [hl]
 	ld a, [hl]
 	cp b
 	jp nz, AdvanceToNextCallback
 
 	xor a
-	ld [wChildSpawnCount], a
-	jp FreeEntitySlot
+	ld [wFiringSpawnAttemptsCounter], a
+	jp RemoveCurrentCallback
 
 
-SpawnChildEnemy:
-	ld bc, EnemySpawnTemplate
-	ld hl, wChildSpawnPos
+TrySpawnFiringSequenceProjectile:
+	ld bc, EnemyProjectileEntityTemplate
+	ld hl, wEnemyFiringSequenceSpawnY
 	ld a, [hli]
 	ld e, [hl]
 	ld d, a
-	call AllocateSecondaryPoolSlot
-	jp c, ClearSpawnBufferAndFree
+	call TryInitializeEnemyProjectile
+	jp c, FailedProjectileSpawn
 
 	ld hl, wCurrentCallbackStatePtr
 	ld a, [hli]
@@ -885,24 +886,24 @@ SpawnChildEnemy:
 	ld l, a
 	ld a, [wAllocatedEntityIndex]
 	ld [hl], a
-	ld de, $11ec
+	ld de, GetFiringSequenceDirection
 	jp SetCallbackAndDispatch
 
 
-AssignChildEnemyPattern:
+GetFiringSequenceDirection:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld hl, $000e
 	add hl, bc
 	push hl
-	ld bc, wEnemyFormationIndex
+	ld bc, wFiringPatternIndex
 	ld a, [bc]
 	ld h, 0
 	ld l, a
 	add hl, hl
 	add hl, hl
 	add hl, hl
-	ld de, $127e
+	ld de, FiringSequenceDirectionTable
 	add hl, de
 	inc bc
 	ld a, [bc]
@@ -916,22 +917,22 @@ AssignChildEnemyPattern:
 	inc a
 	and $0f
 	ld [bc], a
-	ld de, LoadEnemyMovementPair
+	ld de, GetFiringSequenceMovement
 	jp SetCallbackAndDispatch
 
-LoadEnemyMovementPair:
+GetFiringSequenceMovement:
 	ld a, [bc]
 	call GetEntityStructPointer
-	ld a, [wca2c]
+	ld a, [wEnemyShotSpeedLevel]
 	ld l, a
 	ld h, 0
-	ld de, EnemyPatternIndexTable
+	ld de, EnemyShotMovementIndexByPowerLevel
 	add hl, de
 	ld a, [hl]
 	add a
 	ld l, a
 	ld h, 0
-	ld de, EnemyMovementPairPointers
+	ld de, EnemyShotMovementTablePointers
 	add hl, de
 	ld a, [hli]
 	ld d, [hl]
@@ -939,81 +940,96 @@ LoadEnemyMovementPair:
 	jp ApplyEnemyMovementPair
 
 
-SelectEnemyMovementTable:
-	ld de, $1364
-	ld a, [wca2f]
+CheckAltProjectileMovementAndSetCallback:
+	ld de, EnemyShotAdditionalAlternateMovementTable
+	ld a, [wEnableAltProjectileMovement]
 	or a
 	jp nz, ApplyEnemyMovementPair
 
-	ld de, $134e
+	ld de, EnemyShotAdditionalMovementTable
 	jp ApplyEnemyMovementPair
 
-EnemySpawnTemplate:
-	db $11, $08, $04, $06, $02, $0a, $06, $0a, $00, $11, $08, $04, $00, $00, $10, $08
+EnemyProjectileEntityTemplate:
+	db $11, $08, $04, $06, $02, $0a, $06
+EnemyProjectileGraphics:
+	db $0a, $00
+AlternateEnemyProjectileObjectTemplate:
+	db $11, $08, $04, $00, $00, $10, $08
+AlternateEnemyProjectileGraphics:
 	db $10, $00
 
-EnemyPatternIndexTable:
+EnemyShotMovementIndexByPowerLevel:
 	db $00, $01, $01, $02, $02, $03, $03, $03
 
-EnemyMovementPairPointers:
-	dw $12de
-	dw $12ee
-	dw $12fe
-	dw $130e
-	dw $131e
-	dw $131e
-	dw $131e
-	dw $131e
+EnemyShotMovementTablePointers:
+	dw EnemyShotMovementTable0
+	dw EnemyShotMovementTable1
+	dw EnemyShotMovementTable2
+	dw EnemyShotMovementTable3
+	dw EnemyShotMovementTable4
+	dw EnemyShotMovementTable4
+	dw EnemyShotMovementTable4
+	dw EnemyShotMovementTable4
 
-EnemyDataTable:
+FiringSequenceSpawnCounts:
 	db $01, $02, $02, $03, $03, $04, $05, $05, $05, $05, $05, $05, $05, $05, $05, $05
+FiringSequenceDirectionTable:
 	db $04, $04, $04, $04, $04, $04, $04, $04, $02, $06, $02, $06, $02, $06, $02, $06
 	db $00, $04, $00, $04, $00, $04, $00, $04, $03, $04, $05, $03, $04, $05, $05, $07
 	db $01, $03, $05, $07, $01, $03, $05, $07, $00, $02, $04, $06, $00, $02, $04, $06
 	db $02, $03, $04, $05, $06, $04, $04, $04, $06, $07, $00, $01, $02, $03, $04, $05
 	db $00, $01, $05, $09, $0a, $04, $04, $04, $02, $04, $05, $06, $08, $04, $04, $04
 	db $01, $03, $05, $07, $09, $04, $04, $04, $03, $04, $05, $06, $07, $04, $04, $04
+EnemyShotMovementTable0:
 	db $dc, $00, $e7, $19, $00, $24, $19, $19, $24, $00, $19, $e7, $00, $dc, $e7, $e7
+EnemyShotMovementTable1:
 	db $d8, $00, $e4, $1c, $00, $28, $1c, $1c, $28, $00, $1c, $e4, $00, $d8, $e4, $e4
+EnemyShotMovementTable2:
 	db $d0, $00, $de, $22, $00, $30, $22, $22, $30, $00, $22, $de, $00, $d0, $de, $de
+EnemyShotMovementTable3:
 	db $c8, $00, $d8, $28, $00, $38, $28, $28, $38, $00, $28, $d8, $00, $c8, $d8, $d8
+EnemyShotMovementTable4:
 	db $c0, $00, $d3, $2d, $00, $40, $2d, $2d, $40, $00, $2d, $d3, $00, $c0, $d3, $d3
 	db $b0, $00, $c7, $39, $00, $50, $39, $39, $50, $00, $39, $c7, $00, $b0, $c7, $c7
+EnemyShotAlternateMovementTable:
 	db $a0, $00, $bc, $44, $00, $60, $44, $44, $60, $00, $44, $bc, $00, $a0, $bc, $bc
+EnemyShotAdditionalMovementTable:
 	db $00, $40, $2d, $2d, $3b, $18, $3e, $0c, $3f, $06, $40, $00, $3f, $fa, $3e, $f4
-	db $3b, $e8, $2d, $d3, $00, $c0, $00, $60, $44, $44, $59, $25, $5d, $13, $5f, $09
+	db $3b, $e8, $2d, $d3, $00, $c0
+EnemyShotAdditionalAlternateMovementTable:
+	db $00, $60, $44, $44, $59, $25, $5d, $13, $5f, $09
 	db $60, $00, $5f, $f7, $5d, $ed, $59, $db, $44, $bc, $00, $a0
 
 INCLUDE "home/scroll_oam.asm"
 
-ClampPlayerMovementByBounds:
-	ld hl, wc780 + 1
+ClampPlayerMovement:
+	ld hl, wEntityTable + 1
 ; Check if player's y-coord is above minimum
 	ld a, [hli]
 	cp 21
-	jr nc, .check_y_max
+	jr nc, ClampDownwardMovement
 	res D_UP_F, b
-	jr .check_x_max
+	jr ClampRightwardMovement
 
-.check_y_max
+ClampDownwardMovement:
 	cp 133
-	jr c, .check_x_max
+	jr c, ClampRightwardMovement
 	res D_DOWN_F, b
 
-.check_x_max
+ClampRightwardMovement:
 ; Check if player's x-coord is below maximum
 	ld a, [hl]
 	cp 148
-	jr c, .check_x_min
+	jr c, ClampLeftwardMovement
 	res D_RIGHT_F, b
-	jr .asm_15df
+	jr FinishMovementClamp
 
-.check_x_min
+ClampLeftwardMovement:
 	cp 13
-	jr nc, .asm_15df
+	jr nc, FinishMovementClamp
 	res D_LEFT_F, b
-.asm_15df:
-	ld hl, wPlayerJoypad
+FinishMovementClamp:
+	ld hl, wPlayerInput
 	ld a, [hl]
 	and BUTTONS
 	or b
@@ -1021,15 +1037,15 @@ ClampPlayerMovementByBounds:
 	ret
 
 StartPlayerDeathSequence:
-	ld hl, unkData_001_739b
+	ld hl, PlayerDeathSound
 	ld a, $01
-	call Call_001_49aa
+	call SetupAudioPlayback
 	xor a
-	ld [wca24], a
-	ld de, SavePlayerPositionAndSpawnExplosion
+	ld [wPlayerShotCooldown], a
+	ld de, InitializePlayerDeathSmoke
 	jp SetCallbackAndDispatch
 
-SavePlayerPositionAndSpawnExplosion:
+InitializePlayerDeathSmoke:
 	ld a, [bc]
 	call GetEntityStructPointer
 	inc hl
@@ -1037,16 +1053,16 @@ SavePlayerPositionAndSpawnExplosion:
 	ld a, $c0
 	ld [hli], a
 	ld c, [hl]
-	ld hl, wSavedEntityPos
+	ld hl, wSmokeSpawnY
 	ld [hl], b
 	inc hl
 	ld [hl], c
-	ld de, SpawnPickup
+	ld de, InitializeSmokeEntity
 	call FindFreeCallbackSlot
-	ld de, RespawnPlayer
+	ld de, WaitAndConfigurePlayerRespawn
 	jp SetCallbackAndDispatch
 
-RespawnPlayer:
+WaitAndConfigurePlayerRespawn:
 	ld hl, $000e
 	add hl, bc
 	inc [hl]
@@ -1062,57 +1078,57 @@ RespawnPlayer:
 	inc hl
 	ld e, [hl]
 	ld d, $a0
-	ld bc, $1694
-	call InitEntityPositionAndVelocities
-	ld de, $169b
-	call SetEntityDataPointer
+	ld bc, PlayerInitTemplate
+	call ResetEntityAttributes
+	ld de, PlayerSpriteData
+	call SetEntityGraphicsPointer
 
-	ld a, [wPowerLevel]
+	ld a, [wWeaponPowerLevel]
 	ld l, a
 	ld h, 0
-	ld de, PowerLevelDowngradeTable
+	ld de, WeaponPowerAfterDeathTable
 	add hl, de
 	ld a, [hl]
-	ld [wPowerLevel], a
-	ld [wca2c], a
+	ld [wWeaponPowerLevel], a
+	ld [wEnemyShotSpeedLevel], a
 
-	ld a, [wLives]
+	ld a, [wPlayerLives]
 	or a
-	jr z, jr_1658
+	jr z, .startGameOver
 
-	call DecrementLivesBCD
-	ld de, AscendPlayerAfterRespawn
+	call DecrementPlayerLives
+	ld de, MovePlayerBackToStage
 	jp SetCallbackAndDispatch
 
-jr_1658:
-	ld de, GameOverCheckLives
+.startGameOver:
+	ld de, StartGameOverSequence
 	jp SetCallbackAndDispatch
 
-AscendPlayerAfterRespawn:
+MovePlayerBackToStage:
 	ld a, [bc]
 	call GetEntityStructPointer
 	inc hl
 	ld a, [hl]
 	cp $60
-	jp c, EndRespawnEnterPlayerControl
+	jp c, FinishPlayerDeathSequence
 
 	ld de, $ff00
 	call AddVelocityToEntityCoords
 	jp AdvanceToNextCallback
 
-EndRespawnEnterPlayerControl:
+FinishPlayerDeathSequence:
 	xor a
-	ld [wPlayerHP], a
-	ld de, UpdatePlayerMovement
+	ld [wPlayerDeathRequested], a
+	ld de, PlayerMovementCallback
 	jp SetCallbackAndDispatch
 
-DPadToDirectionTable:
+PlayerDirectionLookupTable:
 	db $ff, $02, $06, $ff
 	db $00, $01, $07, $ff
 	db $04, $03, $05, $ff
 	db $ff, $ff, $ff, $ff
 
-PowerLevelDowngradeTable:
+WeaponPowerAfterDeathTable:
 	db $00, $00, $00
 
 	db $01
@@ -1122,17 +1138,22 @@ PowerLevelDowngradeTable:
 	inc bc
 	inc bc
 
-	db $12, $08, $08, $02, $02, $0e, $0e, $02, $00, $02, $20, $00, $00, $00, $00
+PlayerInitTemplate:
+	db $12, $08, $08, $02, $02, $0e, $0e
+PlayerSpriteData:
+	db $02, $00, $02, $20
+PlayerBlinkSpriteData:
+	db $00, $00, $00, $00
 
-DirectionVelocityTable:
+PlayerMovementTable:
 	db $d0, $00, $de, $22, $00, $30, $22, $22, $30, $00, $22, $de, $00, $d0, $de, $de
 
-SpawnPlayerEntity:
-	ld bc, $1694
+InitPlayerEntity:
+	ld bc, PlayerInitTemplate
 	ld de, $603a
 	xor a
-	call AllocateEntitySlot
-	jp c, FreeEntitySlot
+	call TryInitializeEntityAtIndex
+	jp c, RemoveCurrentCallback
 
 	ld hl, wCurrentCallbackStatePtr
 	ld a, [hli]
@@ -1140,180 +1161,180 @@ SpawnPlayerEntity:
 	ld e, a
 	xor a
 	ld [de], a
-	ld de, $293a
+	ld de, WaitForStageReady
 	jp SetCallbackAndDispatch
 
-UpdatePlayerMovement:
+PlayerMovementCallback:
 	ld a, [bc]
 	call GetEntityStructPointer
-	ld a, [wJoypadDown]
-	ld [wPlayerJoypad], a
+	ld a, [wJoypadHeld]
+	ld [wPlayerInput], a
 	and D_PAD
-	jp z, PlayerStateDispatch
+	jp z, SchedulePlayerStateUpdate
 
 	push bc
 	ld b, a
-	call ClampPlayerMovementByBounds
+	call ClampPlayerMovement
 	swap a
 	and $0f
 	ld l, a
 	ld h, 0
-	ld de, DPadToDirectionTable
+	ld de, PlayerDirectionLookupTable
 	add hl, de
 	ld a, [hl]
-	ld [wPlayerDirection], a
+	ld [wPlayerDirectionIndex], a
 	pop bc
 	cp $ff
-	jr z, PlayerStateDispatch
+	jr z, SchedulePlayerStateUpdate
 
 	add a
 	ld e, a
 	ld d, 0
-	ld hl, DirectionVelocityTable
+	ld hl, PlayerMovementTable
 	add hl, de
 	ld a, [hli]
 	push hl
-	call AddFixedPointToEntityX
+	call CalculateYMovement
 
 	pop hl
 	ld a, [hl]
-	call AddFixedPointToEntityY
+	call CalculateXMovement
 
-	ld hl, wPlayerDirection
-	call ApplyPlayerScrollParallax
+	ld hl, wPlayerDirectionIndex
+	call ScrollBackgroundHorizontal
 
-	ld hl, wXCarry
+	ld hl, wCalculatedYMovement
 	ld a, [hli]
 	ld e, [hl]
 	ld d, a
 	call AddVelocityToEntityCoords
 
-PlayerStateDispatch:
-	ld de, PlayerStateMain
+SchedulePlayerStateUpdate:
+	ld de, UpdatePlayerState
 	jp SetCallbackAndDispatch
 
-PlayerStateMain:
+UpdatePlayerState:
 	ld a, [bc]
 	call GetEntityStructPointer
-	ld a, [wcac5]
+	ld a, [wStageTransitionActive]
 	or a
-	jr nz, .asm_1774
+	jr nz, StartMovePlayerToNextStage
 
-	ld a, [wca69]
+	ld a, [wPlayerInvincible]
 	or a
-	jr nz, .asm_1734
+	jr nz, HandlePlayerActionInput
 
-	ld a, [wPlayerHP]
+	ld a, [wPlayerDeathRequested]
 	or a
 	jp nz, StartPlayerDeathSequence
 
-.asm_1734:
-	ld bc, wPlayerJoypad
+HandlePlayerActionInput:
+	ld bc, wPlayerInput
 	ld a, [bc]
 	and START
-	ld [wPaused], a
-	ld hl, wca24
+	ld [wPauseRequested], a
+	ld hl, wPlayerShotCooldown
 	ld a, [bc]
 	and $03
-	jr z, .asm_174b
+	jr z, SetPlayerSpriteGraphics
 
 	ld a, [hl]
 	or a
-	jr nz, .asm_174b
+	jr nz, SetPlayerSpriteGraphics
 
 	inc a
 	ld [hl], a
 
-.asm_174b:
-	ld a, [wca69]
+SetPlayerSpriteGraphics:
+	ld a, [wPlayerInvincible]
 	or a
-	jr z, .asm_1768
+	jr z, SetNormalPlayerSpriteGraphics
 
 	ld hl, wcfa3
 	ld a, [hl]
 	xor $01
 	ld [hl], a
-	jr nz, .asm_1768
+	jr nz, SetNormalPlayerSpriteGraphics
 
-	ld a, [wPaused]
+	ld a, [wPauseRequested]
 	or a
-	jr nz, .asm_1768
+	jr nz, SetNormalPlayerSpriteGraphics
 
-	ld de, $169f
-	call SetEntityDataPointer
-	jr .asm_176e
+	ld de, PlayerBlinkSpriteData
+	call SetEntityGraphicsPointer
+	jr SetPlayerMovementCallback
 
-.asm_1768:
-	ld de, $169b
-	call SetEntityDataPointer
+SetNormalPlayerSpriteGraphics:
+	ld de, PlayerSpriteData
+	call SetEntityGraphicsPointer
 
-.asm_176e:
-	ld de, $16ce
+SetPlayerMovementCallback:
+	ld de, PlayerMovementCallback
 	jp SetCallbackAndDispatch
 
-.asm_1774:
-	ld de, $169b
-	call SetEntityDataPointer
-	ld de, BossIntroStartMusic
+StartMovePlayerToNextStage:
+	ld de, PlayerSpriteData
+	call SetEntityGraphicsPointer
+	ld de, PlayStageTransitionAudio
 	jp SetCallbackAndDispatch
 
-BossIntroStartMusic:
+PlayStageTransitionAudio:
 	ld a, [wCurrentStage]
 	cp $06
-	jr z, .asm_1792
+	jr z, .startMoveToExit
 
-	ld hl, unkData_001_600e
+	ld hl, StageTransitionMusic
 	ld a, $01
-	call Call_001_49aa
-	ld [wCurrentMusic], a
+	call SetupAudioPlayback
+	ld [wCurrentMusicPlaybackSlot], a
 
-.asm_1792:
-	ld de, $1798
+.startMoveToExit:
+	ld de, MoveToExitPosition
 	jp SetCallbackAndDispatch
 
 
-BossIntroCenterPlayer:
+MoveToExitPosition:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld de, $0000
 	inc hl
 	ld a, [hli]
 	cp $80
-	jr z, jr_17ab
+	jr z, .checkXPos
 
 	ld d, $08
-	jr c, jr_17ab
+	jr c, .checkXPos
 
 	ld d, $f8
 
-jr_17ab:
+.checkXPos:
 	ld a, [hl]
 	cp $28
-	jr z, jr_17b6
+	jr z, .checkFinalPos
 
 	ld e, $08
-	jr c, jr_17b6
+	jr c, .checkFinalPos
 
 	ld e, $f8
 
-jr_17b6:
+.checkFinalPos:
 	ld a, d
 	or e
-	jr z, jr_17c0
+	jr z, .positionReached
 
-	call MoveEntityByCarryVelocity
+	call MoveEntityWithFractionalVelocity
 	jp AdvanceToNextCallback
 
 
-jr_17c0:
+.positionReached:
 	ld a, $01
-	ld [wcac7], a
-	ld de, $17cb
+	ld [wPlayerExitPositionReached], a
+	ld de, WaitForPlayerExitPermission
 	jp SetCallbackAndDispatch
 
 
-BossIntroWaitThenLaunch:
-	ld a, [wcacb]
+WaitForPlayerExitPermission:
+	ld a, [wPlayerExitAllowed]
 	or a
 	jp z, AdvanceToNextCallback
 
@@ -1323,39 +1344,39 @@ BossIntroWaitThenLaunch:
 	xor a
 	ld [hli], a
 	ld [hl], a
-	ld [wca69], a
-	ld de, $28f0
+	ld [wPlayerInvincible], a
+	ld de, UpdatePlayerStageExitMovement
 	jp SetCallbackAndDispatch
 
-PowerUpDropTimer:
-	ld bc, wca24
+HandleShotRequest:
+	ld bc, wPlayerShotCooldown
 	ld a, [bc]
 	or a
 	jp z, AdvanceToNextCallback
 
 	cp $01
-	jr z, jr_17f6
+	jr z, .tryFirePlayerShot
 
 	inc a
 	and $07
 	ld [bc], a
 	jp AdvanceToNextCallback
 
-jr_17f6:
+.tryFirePlayerShot:
 	inc a
 	ld [bc], a
-	ld a, [wPowerLevel]
-	ld de, PowerUpClaimLevel
+	ld a, [wWeaponPowerLevel]
+	ld de, FindEmptyShotSlot
 	jp SetCallbackAndDispatch
 
-SpawnPowerUpPickup:
-	ld bc, unkData_18cb
+InitializePlayerShot:
+	ld bc, PlayerShotNarrowInitTemplate
 	ld de, $0000
-	ld a, [wca54]
+	ld a, [wPlayerShotAllocationIndex]
 	inc a
-	ld [wca54], a
-	call AllocateEntitySlot
-	jp c, FreeEntitySlot
+	ld [wPlayerShotAllocationIndex], a
+	call TryInitializeEntityAtIndex
+	jp c, RemoveCurrentCallback
 
 	ld hl, wCurrentCallbackStatePtr
 	ld a, [hli]
@@ -1363,92 +1384,92 @@ SpawnPowerUpPickup:
 	ld l, a
 	ld a, [wAllocatedEntityIndex]
 	ld [hl], a
-	ld de, PowerUpPickupWait
+	ld de, WaitForShotRequest
 	jp SetCallbackAndDispatch
 
-PowerUpPickupSelectSprite:
-	ld a, [wPowerLevel]
+InitializePlayerShotAttributes:
+	ld a, [wWeaponPowerLevel]
 	or a
-	jr z, .asm_1835
+	jr z, .setNarrowTemplate
 
 	ld a, [hli]
 	ld d, a
 	ld e, [hl]
 	ld a, 18
 	ld [bc], a
-	ld bc, unkData_18d2
-	jr .asm_183e
+	ld bc, PlayerShotWideInitTemplate
+	jr .resetAttributes
 
-.asm_1835:
+.setNarrowTemplate:
 	ld a, [hli]
 	ld d, a
 	ld a, [hl]
 	add 6
 	ld e, a
-	ld bc, unkData_18cb
+	ld bc, PlayerShotNarrowInitTemplate
 
-.asm_183e:
-	jp InitEntityPositionAndVelocities
+.resetAttributes:
+	jp ResetEntityAttributes
 
-IsEnemyOnScreen:
+CheckEntityOutOfBounds:
 	ld a, [bc]
 	call GetEntityStructPointer
 	inc hl
 	ld a, [hli]
 	cp $90
-	jr nc, .asm_1854
+	jr nc, .markForRemoval
 
 	ld a, [hl]
 	add $20
 	cp $d0
-	jr nc, .asm_1854
+	jr nc, .markForRemoval
 
 	xor a
 	ret
 
-.asm_1854:
+.markForRemoval:
 	ld a, $ff
 	ret
 
-PowerUpPickupCollideOff:
+CheckNarrowShotCollision:
 	ld hl, wEntityStructPtr
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
 	ld bc, 6
 	add hl, bc
-	ld bc, wCollisionX
+	ld bc, wCollisionPointY
 	ld a, [hli]
 	ld [bc], a
 	inc bc
 	ld a, [hl]
 	ld [bc], a
-	jr jr_1895
+	jr CheckActiveEntitiesForShotCollision
 
-PowerUpPickupCollideLeft:
+CheckWideShotCollisionLeft:
 	ld hl, wEntityStructPtr
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
 	ld bc, 6
 	add hl, bc
-	ld bc, wCollisionX
+	ld bc, wCollisionPointY
 	ld a, [hli]
 	ld [bc], a
 	inc bc
 	ld a, [hl]
 	sub 4
 	ld [bc], a
-	jr jr_1895
+	jr CheckActiveEntitiesForShotCollision
 
-PowerUpPickupCollideRight:
+CheckWideShotCollisionRight:
 	ld hl, wEntityStructPtr
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
 	ld bc, 6
 	add hl, bc
-	ld bc, wCollisionX
+	ld bc, wCollisionPointY
 	ld a, [hli]
 	ld [bc], a
 	inc bc
@@ -1456,99 +1477,102 @@ PowerUpPickupCollideRight:
 	add 4
 	ld [bc], a
 
-jr_1895:
+CheckActiveEntitiesForShotCollision:
 	ld hl, wc7c0
 	ld b, 12
 
-PowerUpPickupScanPlayer:
+CheckCurrentEntityForCollision:
 	push hl
 	ld a, [hl]
 	or a
-	jp z, .asm_18c0
+	jp z, .moveToNextEntity
 
 	ld de, $05
 	add hl, de
 	ld a, [hli]
 	or a
-	jr nz, .asm_18c0
+	jr nz, .moveToNextEntity
 
 	inc hl
 	inc hl
 	push hl
-	call CheckCollision
+	call CheckPointInHitbox
 	pop hl
 	ld a, c
 	or a
-	jr z, .asm_18c0
+	jr z, .moveToNextEntity
 
 	ld de, $05
 	add hl, de
-	ld a, [wca33]
+	ld a, [wPlayerShotDamage]
 	add [hl]
 	ld [hl], a
 	pop hl
 	ld a, 1
 	ret
 
-.asm_18c0:
+.moveToNextEntity:
 	pop hl
 	ld de, $10
 	add hl, de
 	dec b
-	jp nz, PowerUpPickupScanPlayer
+	jp nz, CheckCurrentEntityForCollision
 	ld a, b
 	ret
 
-unkData_18cb:
+PlayerShotNarrowInitTemplate:
 	db $11, $08, $04, $00, $01, $10, $07
 
-unkData_18d2:
+PlayerShotWideInitTemplate:
 	db $12, $08, $08, $00, $fe, $10, $12
 
-	db $01, $02, $02, $03, $03, $04, $eb, $18, $ed, $18, $ed, $18, $f1, $18, $f1, $18
+PlayerShotDamageByPowerLevel:
+	db $01, $02, $02, $03, $03, $04
+PlayerShotGraphicsByPowerLevel:
+	db $eb, $18, $ed, $18, $ed, $18, $f1, $18, $f1, $18
 	db $f5, $18, $0c, $00, $0c, $00, $0c, $20, $0e, $00, $0e, $20, $1c, $00, $1e, $00
 
-PowerUpClaimLevel:
-	ld bc, wca51
+FindEmptyShotSlot:
+	ld bc, wWeaponShotSlots
 	ld a, [bc]
 	or a
-	jr z, .asm_190c
+	jr z, QueuePlayerShot
 
 	inc bc
 	ld a, [bc]
 	or a
-	jr z, .asm_190c
+	jr z, QueuePlayerShot
 
 	inc bc
 	ld a, [bc]
 	or a
-	jr z, .asm_190c
-	jr .asm_1918
+	jr z, QueuePlayerShot
+	jr ScheduleShotRequestCallback
 
-.asm_190c
-	ld a, [wPowerLevel]
+QueuePlayerShot:
+	ld a, [wWeaponPowerLevel]
 	inc a
 	ld [bc], a
-	ld a, [wSFXBusyFlag]
+	ld a, [wSoundSuppressionTimer]
 	or a
-	call z, PowerUpPlaySFX
+	call z, ChoosePlayerFiringSound
 
-.asm_1918
-	ld de, PowerUpDropTimer
+ScheduleShotRequestCallback:
+	ld de, HandleShotRequest
 	jp SetCallbackAndDispatch
 
-PowerUpPlaySFX:
-	ld hl, unkData_001_72d1
-	ld a, [wPowerLevel]
+ChoosePlayerFiringSound:
+	ld hl, PlayerFiringSound
+	ld a, [wWeaponPowerLevel]
 	cp 5
-	jr nz, .asm_192b
+	jr nz, PlayPlayerFiringSound
 
-	ld hl, unkData_001_72ef
-.asm_192b:
+	ld hl, MaxPowerFiringSound
+PlayPlayerFiringSound:
 	ld a, $01
-	jp Call_001_49aa
+	jp SetupAudioPlayback
 
-PowerUpPickupWait:
+WaitForShotRequest:
 	ld a, [bc]
 	ld l, a
 	ld h, 0
@@ -1558,94 +1582,94 @@ PowerUpPickupWait:
 	or a
 	jp z, AdvanceToNextCallback
 
-	ld de, $1943
+	ld de, ConfigurePlayerShot
 	jp SetCallbackAndDispatch
 
 
-PowerUpPickupDraw:
+ConfigurePlayerShot:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld b, h
 	ld c, l
-	ld hl, wc780 + 1
-	call PowerUpPickupSelectSprite
-	ld a, [wPowerLevel]
+	ld hl, wEntityTable + 1
+	call InitializePlayerShotAttributes
+	ld a, [wWeaponPowerLevel]
 	add a
 	ld l, a
 	ld h, 0
-	ld de, $18df
+	ld de, PlayerShotGraphicsByPowerLevel
 	add hl, de
 	ld a, [hli]
 	ld d, [hl]
 	ld e, a
-	call SetEntityDataPointer
-	ld de, $1966
+	call SetEntityGraphicsPointer
+	ld de, UpdateShotPosition
 	jp SetCallbackAndDispatch
 
 
-PowerUpPickupDrift:
+UpdateShotPosition:
 	ld a, [bc]
 	call GetEntityStructPointer
 	inc hl
 	ld a, [hli]
 	cp $e0
-	jr nc, jr_1984
+	jr nc, .deactivateShot
 
 	ld a, [hl]
 	add $20
 	cp $d0
-	jr nc, jr_1984
+	jr nc, .deactivateShot
 
 	ld d, $f8
 	ld e, $00
 	call AddVelocityToEntityCoords
-	ld de, $198a
+	ld de, CheckPlayerShotCollision
 	jp SetCallbackAndDispatch
 
-jr_1984:
-	ld de, $19c1
+.deactivateShot:
+	ld de, DeactivatePlayerShot
 	jp SetCallbackAndDispatch
 
 
-PowerUpPickupCheckPickup:
+CheckPlayerShotCollision:
 	ld a, [bc]
 	call GetEntityStructPointer
-	ld a, [wPowerLevel]
+	ld a, [wWeaponPowerLevel]
 	ld l, a
 	ld h, 0
-	ld de, $18d9
+	ld de, PlayerShotDamageByPowerLevel
 	add hl, de
 	ld a, [hl]
-	ld [wca33], a
-	ld a, [wPowerLevel]
+	ld [wPlayerShotDamage], a
+	ld a, [wWeaponPowerLevel]
 	or a
-	jr z, jr_19af
+	jr z, .narrowShot
 
-	call PowerUpPickupCollideLeft
+	call CheckWideShotCollisionLeft
 	or a
-	jr nz, jr_19b5
+	jr nz, .deactivateShot
 
-	call PowerUpPickupCollideRight
-	jr z, jr_19bb
+	call CheckWideShotCollisionRight
+	jr z, .setUpdatePositionCallback
 
-	jr jr_19b5
+	jr .deactivateShot
 
-jr_19af:
-	call PowerUpPickupCollideOff
+.narrowShot:
+	call CheckNarrowShotCollision
 	or a
-	jr z, jr_19bb
+	jr z, .setUpdatePositionCallback
 
-jr_19b5:
-	ld de, $19c1
+.deactivateShot:
+	ld de, DeactivatePlayerShot
 	jp SetCallbackAndDispatch
 
 
-jr_19bb:
-	ld de, $1966
+.setUpdatePositionCallback:
+	ld de, UpdateShotPosition
 	jp SetCallbackAndDispatch
 
 
-PowerUpPickupReset:
+DeactivatePlayerShot:
 	ld a, [bc]
 	ld l, a
 	ld h, 0
@@ -1660,122 +1684,134 @@ PowerUpPickupReset:
 	inc hl
 	xor a
 	ld [hl], a
-	ld de, PowerUpPickupWait
+	ld de, WaitForShotRequest
 	jp SetCallbackAndDispatch
 
 
-Func_19db:
-	ld bc, $1a3b
-	call SpawnStageEnemy
+InitializeProtodroid:
+	ld bc, ProtodroidInitTemplate
+	call TryInitializeEntityInFreeSlot
 	or a
-	jp z, FreeEntitySlot
+	jp z, RemoveCurrentCallback
 
-	ld de, $19eb
+	ld de, ConfigureProtodroid
 	jp SetCallbackAndDispatch
 
 
-Func_19eb:
+ConfigureProtodroid:
 	ld a, [bc]
 	call GetEntityStructPointer
-	ld de, $1a37
-	call LoadIndexedWordPair
-	ld de, $1a43
-	jp EnemyDispatchMoveShoot
+	ld de, ProtodroidMovementScriptTable
+	call InitializeMovementScriptFromTable
+	ld de, ProtodroidGraphics
+	jp SetEnemyGraphicsAndStartUpdateCycle
 
 
-EnemyDispatchMoveShoot:
-	call SetEntityDataPointer
-	ld de, $1a0f
+SetEnemyGraphicsAndStartUpdateCycle:
+	call SetEntityGraphicsPointer
+	ld de, UpdateScriptedEnemyMovementCallback
 	ld a, [wCallbackIndex]
 	and $01
 	jp nz, SetCallbackAndDispatch
 
-	ld de, $1a2e
+	ld de, CheckScriptedEnemyCollision
 	jp SetCallbackAndDispatch
 
 
-Func_1a0f:
-	call IsEnemyOnScreen
+UpdateScriptedEnemyMovementCallback:
+	call CheckEntityOutOfBounds
 	or a
-	jp nz, FreeEntityAndClearStruct
+	jp nz, FreeEntityAndRemoveCallback
 
-	call MoveEntityByXVelocity
+	call UpdateScriptedEnemyMovement
 	ld d, $22
 	cp [hl]
-	jp c, ScoreEnemyKill
+	jp c, HandleEnemyDefeat
 
-	ld de, $1a25
+	ld de, TryFireScriptedEnemyShot
 	jp SetCallbackAndDispatch
 
 
-Func_1a25:
-	call TrySpawnChildEnemyIfDue
-	ld de, $1a2e
+TryFireScriptedEnemyShot:
+	call TryScheduleEnemyShot
+	ld de, CheckScriptedEnemyCollision
 	jp SetCallbackAndDispatch
 
 
-Func_1a2e:
-	call CheckRegularEnemyCollision
-	ld de, $1a0f
+CheckScriptedEnemyCollision:
+	call CheckEnemyCollisionWithPlayer
+	ld de, UpdateScriptedEnemyMovementCallback
 	jp SetCallbackAndDispatch
 
 
-	db $31, $35, $29, $35, $12, $08, $08, $00, $fe, $10, $12, $00, $2e, $00, $2e, $20
+ProtodroidMovementScriptTable:
+	db $31, $35, $29, $35
+ProtodroidInitTemplate:
+	db $12, $08, $08, $00, $fe, $10, $12, $00
+ProtodroidGraphics:
+	db $2e, $00, $2e, $20
 
-	ld bc, $1a6b
-	call SpawnStageEnemy
+InitializeCruiser:
+	ld bc, CruiserInitTemplate
+	call TryInitializeEntityInFreeSlot
 	or a
-	jp z, FreeEntitySlot
+	jp z, RemoveCurrentCallback
 
-	ld de, $1a57
+	ld de, ConfigureCruiser
 	jp SetCallbackAndDispatch
 
 
-Func_1a57:
+ConfigureCruiser:
 	ld a, [bc]
 	call GetEntityStructPointer
-	ld de, $1a67
-	call LoadIndexedWordPair
-	ld de, $1a73
-	jp EnemyDispatchMoveShoot
+	ld de, CruiserMovementScriptTable
+	call InitializeMovementScriptFromTable
+	ld de, CruiserGraphics
+	jp SetEnemyGraphicsAndStartUpdateCycle
 
 
-	db $4f, $35, $61, $35, $12, $08, $08, $00, $fe, $10, $12, $00, $30, $00, $30, $20
+CruiserMovementScriptTable:
+	db $4f, $35, $61, $35
+CruiserInitTemplate:
+	db $12, $08, $08, $00, $fe, $10, $12, $00
+CruiserGraphics:
+	db $30, $00, $30, $20
 
-	ld bc, $1b00
-	call SpawnStageEnemy
+InitializeRotomech:
+	ld bc, RotomechInitTemplate
+	call TryInitializeEntityInFreeSlot
 	or a
-	jp z, FreeEntitySlot
+	jp z, RemoveCurrentCallback
 
-	ld de, $1a87
+	ld de, ConfigureRotomech
 	jp SetCallbackAndDispatch
 
 
-Func_1a87:
+ConfigureRotomech:
 	ld a, [bc]
 	call GetEntityStructPointer
-	ld de, $1af4
-	call LoadIndexedWordPair
-	ld de, $1b08
-	call SetEntityDataPointer
+	ld de, RotomechMovementScriptTable
+	call InitializeMovementScriptFromTable
+	ld de, RotomechGraphicsFrame0
+	call SetEntityGraphicsPointer
 	ld a, [wCallbackIndex]
 	and $01
-	jr z, jr_1aa4
+	jr z, SetRotomechMovementCallback
 
-	ld de, $1acf
+	ld de, UpdateRotomechState
 	jp SetCallbackAndDispatch
 
 
-jr_1aa4:
-	ld de, $1aaa
+SetRotomechMovementCallback:
+	ld de, UpdateRotomechMovement
 	jp SetCallbackAndDispatch
 
 
-Func_1aaa:
-	call MoveEntityByXVelocity
+UpdateRotomechMovement:
+	call UpdateScriptedEnemyMovement
 	ld d, $22
 	cp [hl]
-	jp c, ScoreEnemyKill
+	jp c, HandleEnemyDefeat
 
 	ld hl, wEntityStructPtr
 	ld a, [hli]
@@ -1784,20 +1820,20 @@ Func_1aaa:
 	inc hl
 	ld a, [hl]
 	cp $90
-	jp nc, FreeEntityAndClearStruct
+	jp nc, FreeEntityAndRemoveCallback
 
-	ld de, $1ac6
+	ld de, TryFireRotomechShot
 	jp SetCallbackAndDispatch
 
 
-Func_1ac6:
-	call TrySpawnChildEnemyIfDue
-	ld de, $1acf
+TryFireRotomechShot:
+	call TryScheduleEnemyShot
+	ld de, UpdateRotomechState
 	jp SetCallbackAndDispatch
 
 
-Func_1acf:
-	call CheckRegularEnemyCollision
+UpdateRotomechState:
+	call CheckEnemyCollisionWithPlayer
 	ld hl, wCurrentCallbackStatePtr
 	ld a, [hli]
 	ld h, [hl]
@@ -1810,190 +1846,213 @@ Func_1acf:
 	add a
 	ld e, a
 	ld d, 0
-	ld hl, $1af8
+	ld hl, RotomechAnimationTable
 	add hl, de
 	ld a, [hli]
 	ld d, [hl]
 	ld e, a
-	call SetEntityDataPointer
-	ld de, $1aaa
+	call SetEntityGraphicsPointer
+	ld de, UpdateRotomechMovement
 	jp SetCallbackAndDispatch
 
 
-	db $73, $35, $7f, $35, $08, $1b, $10, $1b, $0c, $1b, $14, $1b, $12, $08, $08, $00
-	db $fe, $10, $12, $00, $32, $00, $32, $20, $34, $00, $34, $20, $36, $60, $36, $00
+RotomechMovementScriptTable:
+	db $73, $35, $7f, $35
+RotomechAnimationTable:
+	db $08, $1b, $10, $1b, $0c, $1b, $14, $1b
+RotomechInitTemplate:
+	db $12, $08, $08, $00
+	db $fe, $10, $12, $00
+RotomechGraphicsFrame0:
+	db $32, $00, $32, $20, $34, $00, $34, $20, $36, $60, $36, $00
 	db $36, $20, $36, $40
 
-	ld bc, $1b3c
-	call SpawnStageEnemy
+	ld bc, BatwingInitTemplate
+	call TryInitializeEntityInFreeSlot
 	or a
-	jp z, FreeEntitySlot
+	jp z, RemoveCurrentCallback
 
-	ld de, $1b28
+	ld de, ConfigureBatwing
 	jp SetCallbackAndDispatch
 
 
-Func_1b28:
+ConfigureBatwing:
 	ld a, [bc]
 	call GetEntityStructPointer
-	ld de, $1b38
-	call LoadIndexedWordPair
-	ld de, $1b44
-	jp EnemyDispatchMoveShoot
+	ld de, BatwingMovementScriptTable
+	call InitializeMovementScriptFromTable
+	ld de, BatwingGraphics
+	jp SetEnemyGraphicsAndStartUpdateCycle
 
 
+BatwingMovementScriptTable:
 	db $8b, $35
 
 	sub l
 	dec [hl]
 
-	db $12, $08, $08, $00, $fe, $10, $12, $01, $42, $00, $42, $20
+BatwingInitTemplate:
+	db $12, $08, $08, $00, $fe, $10, $12, $01
+BatwingGraphics:
+	db $42, $00, $42, $20
 
-	ld bc, $1b6c
-	call SpawnStageEnemy
+InitializePincher:
+	ld bc, PincherInitTemplate
+	call TryInitializeEntityInFreeSlot
 	or a
-	jp z, FreeEntitySlot
+	jp z, RemoveCurrentCallback
 
-	ld de, $1b58
+	ld de, ConfigurePincher
 	jp SetCallbackAndDispatch
 
 
-Func_1b58:
+ConfigurePincher:
 	ld a, [bc]
 	call GetEntityStructPointer
-	ld de, $1b68
-	call LoadIndexedWordPair
-	ld de, $1b74
-	jp EnemyDispatchMoveShoot
+	ld de, PincherMovementScriptTable
+	call InitializeMovementScriptFromTable
+	ld de, PincherGraphics
+	jp SetEnemyGraphicsAndStartUpdateCycle
 
 
-	db $9f, $35, $c3, $35, $12, $08, $08, $00, $fe, $10, $12, $01, $38, $00, $38, $20
+PincherMovementScriptTable:
+	db $9f, $35, $c3, $35
+PincherInitTemplate:
+	db $12, $08, $08, $00, $fe, $10, $12, $01
+PincherGraphics:
+	db $38, $00, $38, $20
 
-	ld bc, $1b9c
-	call SpawnStageEnemy
+	ld bc, ZigzagInitTemplate
+	call TryInitializeEntityInFreeSlot
 	or a
-	jp z, FreeEntitySlot
+	jp z, RemoveCurrentCallback
 
-	ld de, $1b88
+	ld de, ConfigureZigzag
 	jp SetCallbackAndDispatch
 
 
-Func_1b88:
+ConfigureZigzag:
 	ld a, [bc]
 	call GetEntityStructPointer
-	ld de, $1b98
-	call LoadIndexedWordPair
-	ld de, $1ba4
-	jp EnemyDispatchMoveShoot
+	ld de, ZigzagMovementTable
+	call InitializeMovementScriptFromTable
+	ld de, ZigzagGraphics
+	jp SetEnemyGraphicsAndStartUpdateCycle
 
 
-	db $e7, $35, $e9, $35, $12, $08, $08, $00, $fe, $10, $12, $01, $4a, $00, $4a, $20
+ZigzagMovementTable:
+	db $e7, $35, $e9, $35
+ZigzagInitTemplate:
+	db $12, $08, $08, $00, $fe, $10, $12, $01
+ZigzagGraphics:
+	db $4a, $00, $4a, $20
 
-	ld bc, $1c12
-	call SpawnStageEnemy
+	ld bc, BlazerInitTemplate
+	call TryInitializeEntityInFreeSlot
 	or a
-	jp z, FreeEntitySlot
+	jp z, RemoveCurrentCallback
 
-	ld de, $1bb8
+	ld de, ConfigureBlazer
 	jp SetCallbackAndDispatch
 
 
-Func_1bb8:
+ConfigureBlazer:
 	ld a, [bc]
 	call GetEntityStructPointer
-	ld hl, wc780 + 2
+	ld hl, wEntityTable + 2
 	ld e, [hl]
 	ld d, 0
-	ld bc, $1c12
-	call InitEntityPositionAndVelocities
-	ld de, $1c1a
-	call SetEntityDataPointer
+	ld bc, BlazerInitTemplate
+	call ResetEntityAttributes
+	ld de, BlazerGraphics
+	call SetEntityGraphicsPointer
 	ld a, [wCallbackIndex]
 	and $01
-	jr z, jr_1bdb
+	jr z, .setStatusCallback
 
-	ld de, $1c04
+	ld de, TryFireBlazerShot
 	jp SetCallbackAndDispatch
 
 
-jr_1bdb:
-	ld de, $1be1
+.setStatusCallback:
+	ld de, UpdateBlazerStatus
 	jp SetCallbackAndDispatch
 
 
-Func_1be1:
+UpdateBlazerStatus:
 	ld a, [bc]
 	call GetEntityStructPointer
 	inc hl
 	ld a, [hli]
 	cp $90
-	jp nc, FreeEntityAndClearStruct
+	jp nc, FreeEntityAndRemoveCallback
 
 	ld de, $0a
 	add hl, de
 	ld d, $53
 	ld a, [hli]
 	cp [hl]
-	jp c, ScoreEnemyKill
+	jp c, HandleEnemyDefeat
 
 	ld d, $06
 	ld e, $00
 	call AddVelocityToEntityCoords
-	ld de, $1c04
+	ld de, TryFireBlazerShot
 	jp SetCallbackAndDispatch
 
 
-Func_1c04:
+TryFireBlazerShot:
 	push bc
-	call TrySpawnChildEnemyIfDue
+	call TryScheduleEnemyShot
 	pop bc
-	call CheckRegularEnemyCollision
-	ld de, $1be1
+	call CheckEnemyCollisionWithPlayer
+	ld de, UpdateBlazerStatus
 	jp SetCallbackAndDispatch
 
 
-unkData_1c12:
+BlazerInitTemplate:
 	dw $0812
 	dw $0008
 	dw $10fe
 	dw $1212
+BlazerGraphics:
 	dw $0044
 	dw $2044
 
-Func_1c1e:
+InitializeArrowhead:
 
-	ld bc, $1c9d
-	call SpawnStageEnemy
+	ld bc, ArrowheadInitTemplate
+	call TryInitializeEntityInFreeSlot
 	or a
-	jp z, FreeEntitySlot
+	jp z, RemoveCurrentCallback
 
-	ld de, $1c2e
+	ld de, ConfigureArrowhead
 	jp SetCallbackAndDispatch
 
 
-Func_1c2e:
+ConfigureArrowhead:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld hl, $0010
 	add hl, bc
 	ld a, $20
 	ld [hl], a
-	ld de, $1ca5
-	call SetEntityDataPointer
+	ld de, ArrowheadGraphics
+	call SetEntityGraphicsPointer
 	ld a, [wCallbackIndex]
 	and $01
-	jr z, jr_1c4c
+	jr z, .arrowheadMovementCallback
 
-	ld de, $1c94
+	ld de, CheckArrowheadCollision
 	jp SetCallbackAndDispatch
 
 
-jr_1c4c:
-	ld de, $1c52
+.arrowheadMovementCallback:
+	ld de, UpdateArrowheadMovement
 	jp SetCallbackAndDispatch
 
 
-Func_1c52:
+UpdateArrowheadMovement:
 	ld a, [bc]
 	call GetEntityStructPointer
 	inc hl
@@ -2001,18 +2060,18 @@ Func_1c52:
 	ld hl, $0010
 	add hl, bc
 	cp $90
-	jp nc, FreeEntityAndClearStruct
+	jp nc, FreeEntityAndRemoveCallback
 
 	cp $30
-	jr c, jr_1c67
+	jr c, .applyArrowheadMovement
 
 	inc [hl]
 	inc [hl]
 
-jr_1c67:
+.applyArrowheadMovement:
 	ld a, [hl]
-	call AddFixedPointToEntityX
-	ld a, [wXCarry]
+	call CalculateYMovement
+	ld a, [wCalculatedYMovement]
 	ld d, a
 	ld e, 0
 	call AddVelocityToEntityCoords
@@ -2025,67 +2084,68 @@ jr_1c67:
 	ld d, $22
 	ld a, [hli]
 	cp [hl]
-	jp c, ScoreEnemyKill
+	jp c, HandleEnemyDefeat
 
-	ld de, $1c8b
+	ld de, TryFireArrowheadShot
 	jp SetCallbackAndDispatch
 
 
-Func_1c8b:
-	call TrySpawnChildEnemyIfDue
-	ld de, $1c94
+TryFireArrowheadShot:
+	call TryScheduleEnemyShot
+	ld de, CheckArrowheadCollision
 	jp SetCallbackAndDispatch
 
 
-Func_1c94:
-	call CheckRegularEnemyCollision
-	ld de, $1c52
+CheckArrowheadCollision:
+	call CheckEnemyCollisionWithPlayer
+	ld de, UpdateArrowheadMovement
 	jp SetCallbackAndDispatch
 
 
-unkData_1c9d:
+ArrowheadInitTemplate:
 	dw $0812
 	dw $0008
 	dw $14fe
 	dw $0012
+ArrowheadGraphics:
 	dw $003a
 	dw $203a
 
-	ld bc, $1d28
-	call SpawnStageEnemy
+	ld bc, MiditronInitTemplate
+	call TryInitializeEntityInFreeSlot
 	or a
-	jp z, FreeEntitySlot
+	jp z, RemoveCurrentCallback
 
-	ld de, $1cb9
+	ld de, ConfigureMiditron
 	jp SetCallbackAndDispatch
 
 
-Func_1cb9:
+ConfigureMiditron:
 	ld a, [bc]
 	call GetEntityStructPointer
-	ld de, $1d24
-	call LoadIndexedWordPair
-	ld de, $1d30
-	call SetEntityDataPointer
+	ld de, MiditronMovementScriptTable
+	call InitializeMovementScriptFromTable
+	ld de, MiditronGraphics
+	call SetEntityGraphicsPointer
 	ld a, [wCallbackIndex]
 	and $01
-	jr z, jr_1cd6
+	jr z, SetAlternateFireEnemyMovementCallback
 
-	ld de, $1d1b
+	ld de, CheckAlternateFireEnemyCollision
 	jp SetCallbackAndDispatch
 
 
 Func_1cd6:
-jr_1cd6:
-	ld de, $1cdc
+SetAlternateFireEnemyMovementCallback:
+	ld de, UpdateAlternateFireEnemyMovement
 	jp SetCallbackAndDispatch
 
 
-Func_1cdc:
-	call MoveEntityByXVelocity
+UpdateAlternateFireEnemyMovement:
+	call UpdateScriptedEnemyMovement
 	ld d, $32
 	cp [hl]
-	jp c, ScoreEnemyKill
+	jp c, HandleEnemyDefeat
 
 	ld hl, wEntityStructPtr
 	ld a, [hli]
@@ -2094,78 +2154,80 @@ Func_1cdc:
 	inc hl
 	ld a, [hl]
 	cp $e0
-	jp nc, FreeEntityAndClearStruct
+	jp nc, FreeEntityAndRemoveCallback
 
-	ld de, $1cf8
+	ld de, TryFireAlternateShot
 	jp SetCallbackAndDispatch
 
 
-Func_1cf8:
+TryFireAlternateShot:
 	ld a, [bc]
 	call GetEntityStructPointer
-	call IncrementCounterToLimit
+	call CheckEnemyShotTimer
 	or a
-	jr nz, jr_1d15
+	jr nz, .setCollisionCallback
 
-	ld de, wSpawnPos
+	ld de, wEnemyShotSpawnY
 	ld a, [de]
 	or a
-	jr nz, jr_1d15
+	jr nz, .setCollisionCallback
 
 	ld bc, $0806
-	call ComputeOffsetPosition
-	ld de, $1141
+	call StoreOffsetEntityPosition
+	ld de, TrySpawnAlternateEnemyProjectile
 	call FindFreeCallbackSlot
 
-jr_1d15:
-	ld de, $1d1b
+.setCollisionCallback:
+	ld de, CheckAlternateFireEnemyCollision
 	jp SetCallbackAndDispatch
 
 
-Func_1d1b:
-	call CheckRegularEnemyCollision
-	ld de, $1cdc
+CheckAlternateFireEnemyCollision:
+	call CheckEnemyCollisionWithPlayer
+	ld de, UpdateAlternateFireEnemyMovement
 	jp SetCallbackAndDispatch
 
-unkData_1d24:
-	dw $35fd
-	dw $3613
+MiditronMovementScriptTable:
+	dw MiditronMovementScriptA
+	dw MiditronMovementScriptB
+MiditronInitTemplate:
 	dw $0812
 	dw $0008
 	dw $10fe
 	dw $0212
+MiditronGraphics:
 	dw $0048
 	dw $2048
 
-EnemyJSpawn:
-	ld bc, $1e0e
-	call SpawnStageEnemy
+InitializeHarrier:
+	ld bc, HarrierInitTemplate
+	call TryInitializeEntityInFreeSlot
 	or a
-	jp z, FreeEntitySlot
+	jp z, RemoveCurrentCallback
 
-	ld de, $1d44
+	ld de, ConfigureHarrier
 	jp SetCallbackAndDispatch
 
 
-EnemyJInit:
+ConfigureHarrier:
 	ld a, [bc]
 	call GetEntityStructPointer
-	ld de, $1e16
-	call SetEntityDataPointer
+	ld de, HarrierGraphics
+	call SetEntityGraphicsPointer
 	ld a, [wCallbackIndex]
 	and $01
-	jr z, jr_1d5b
+	jr z, SetUpdateHarrierMovementCallback
 
-	ld de, $1df1
+	ld de, CheckHarrierCollision
 	jp SetCallbackAndDispatch
 
 
-jr_1d5b:
-	ld de, $1d61
+SetUpdateHarrierMovementCallback:
+	ld de, UpdateHarrierVerticalMovement
 	jp SetCallbackAndDispatch
 
 
-EnemyJTrackX:
+UpdateHarrierVerticalMovement:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld de, $0c
@@ -2173,15 +2235,15 @@ EnemyJTrackX:
 	ld d, $32
 	ld a, [hli]
 	cp [hl]
-	jp c, ScoreEnemyKill
+	jp c, HandleEnemyDefeat
 
 	ld a, $28
-	call AddFixedPointToEntityX
-	ld a, [wXCarry]
+	call CalculateYMovement
+	ld a, [wCalculatedYMovement]
 	ld d, a
 	ld e, 0
 	call AddVelocityToEntityCoords
-	ld de, wc780 + 1
+	ld de, wEntityTable + 1
 	ld hl, wEntityStructPtr
 	ld a, [hli]
 	ld h, [hl]
@@ -2190,17 +2252,17 @@ EnemyJTrackX:
 	ld a, [de]
 	sub $04
 	cp [hl]
-	jr nc, jr_1d9f
+	jr nc, SetUpdateHarrierStatusCallback
 
 	inc de
 	inc hl
 	ld a, [de]
 	cp [hl]
-	jr c, jr_1d95
+	jr c, ActivateHarrierHorizontalMovement
 
 	xor a
 
-jr_1d95:
+ActivateHarrierHorizontalMovement:
 	ld hl, $000f
 	add hl, bc
 	inc [hl]
@@ -2208,12 +2270,12 @@ jr_1d95:
 	add hl, bc
 	ld [hl], a
 
-jr_1d9f:
-	ld de, $1dd3
+SetUpdateHarrierStatusCallback:
+	ld de, UpdateHarrierStatus
 	jp SetCallbackAndDispatch
 
 
-EnemyJTrackY:
+UpdateHarrierHorizontalMovement:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld de, $0c
@@ -2221,30 +2283,30 @@ EnemyJTrackY:
 	ld d, $22
 	ld a, [hli]
 	cp [hl]
-	jp c, ScoreEnemyKill
+	jp c, HandleEnemyDefeat
 
 	ld d, $60
 	ld hl, $0011
 	add hl, bc
 	ld a, [hl]
 	or a
-	jr z, jr_1dc0
+	jr z, .applyHorizontalMovement
 
 	ld d, $a0
 
-jr_1dc0:
+.applyHorizontalMovement:
 	ld a, d
-	call AddFixedPointToEntityY
-	ld a, [wYCarry]
+	call CalculateXMovement
+	ld a, [wCalculatedXMovement]
 	ld e, a
 	ld d, 0
 	call AddVelocityToEntityCoords
-	ld de, $1dd3
+	ld de, UpdateHarrierStatus
 	jp SetCallbackAndDispatch
 
 
-EnemyJBounds:
-	call TrySpawnChildEnemyIfDue
+UpdateHarrierStatus:
+	call TryScheduleEnemyShot
 	ld hl, wEntityStructPtr
 	ld a, [hli]
 	ld h, [hl]
@@ -2252,19 +2314,19 @@ EnemyJBounds:
 	inc hl
 	ld a, [hli]
 	cp $a0
-	jp nc, FreeEntityAndClearStruct
+	jp nc, FreeEntityAndRemoveCallback
 
 	ld a, [hl]
 	add $20
 	cp $d0
-	jp nc, FreeEntityAndClearStruct
+	jp nc, FreeEntityAndRemoveCallback
 
-	ld de, $1df1
+	ld de, CheckHarrierCollision
 	jp SetCallbackAndDispatch
 
 
-EnemyJCollision:
-	call CheckRegularEnemyCollision
+CheckHarrierCollision:
+	call CheckEnemyCollisionWithPlayer
 	ld hl, wCurrentCallbackStatePtr
 	ld a, [hli]
 	ld h, [hl]
@@ -2273,80 +2335,84 @@ EnemyJCollision:
 	add hl, de
 	ld a, [hl]
 	or a
-	jr z, jr_1e08
+	jr z, .skipHorizontalMovement
 
-	ld de, $1da5
+	ld de, UpdateHarrierHorizontalMovement
 	jp SetCallbackAndDispatch
 
 
-jr_1e08:
-	ld de, $1d61
+.skipHorizontalMovement:
+	ld de, UpdateHarrierVerticalMovement
 	jp SetCallbackAndDispatch
 
 
-	db $12, $08, $08, $00, $fe, $10, $12, $00, $3c, $00, $3c, $20
+HarrierInitTemplate:
+	db $12, $08, $08, $00, $fe, $10, $12, $00
+HarrierGraphics:
+	db $3c, $00, $3c, $20
 
-	ld bc, $1f8e
-	call SpawnStageEnemy
+InitializePowerUpContainer:
+	ld bc, PowerUpContainerInitTemplate
+	call TryInitializeEntityInFreeSlot
 	or a
-	jp z, FreeEntitySlot
+	jp z, RemoveCurrentCallback
 
-	ld de, $1e2a
+	ld de, ConfigurePowerUpContainer
 	jp SetCallbackAndDispatch
 
 
-PowerUpCarrierInit:
+ConfigurePowerUpContainer:
 	ld a, [bc]
 	call GetEntityStructPointer
-	ld de, $1f96
-	call SetEntityDataPointer
-	ld de, $1e3a
+	ld de, PowerUpContainerGraphics
+	call SetEntityGraphicsPointer
+	ld de, UpdatePowerUpContainerMovement
 	jp SetCallbackAndDispatch
 
 
-Func_1e3a:
+UpdatePowerUpContainerMovement:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld d, $02
 	ld e, $00
 	call AddVelocityToEntityCoords
-	ld de, $1e4b
+	ld de, UpdatePowerUpContainerStatus
 	jp SetCallbackAndDispatch
 
 
-PowerUpCarrierConvert:
+UpdatePowerUpContainerStatus:
 	ld a, [bc]
 	call GetEntityStructPointer
 	inc hl
 	ld a, [hli]
 	cp $a0
-	jp nc, FreeEntityAndClearStruct
+	jp nc, FreeEntityAndRemoveCallback
 
 	ld de, $0b
 	add hl, de
 	ld a, [hl]
 	or a
-	jr nz, jr_1e64
+	jr nz, SchedulePowerUpContainerHit
 
-	ld de, $1e6a
+	ld de, CheckPowerUpContainerCollision
 	jp SetCallbackAndDispatch
 
-jr_1e64:
-	ld de, $1e73
-	jp SetCallbackAndDispatch
-
-
-Func_1e6a:
-	call CheckRegularEnemyCollision
-	ld de, $1e3a
+SchedulePowerUpContainerHit:
+	ld de, HandlePowerUpContainerHit
 	jp SetCallbackAndDispatch
 
 
-PowerUpCarrierOnHit:
+CheckPowerUpContainerCollision:
+	call CheckEnemyCollisionWithPlayer
+	ld de, UpdatePowerUpContainerMovement
+	jp SetCallbackAndDispatch
+
+
+HandlePowerUpContainerHit:
 	ld a, [bc]
 	call GetEntityStructPointer
 	inc hl
-	ld de, wSavedEntityPos
+	ld de, wSmokeSpawnY
 	ld a, [hli]
 	ld [de], a
 	inc de
@@ -2355,23 +2421,23 @@ PowerUpCarrierOnHit:
 	ld de, $03
 	add hl, de
 	inc [hl]
-	ld de, SpawnPickup
+	ld de, InitializeSmokeEntity
 	call FindFreeCallbackSlot
 
 	ld a, $22
-	call AddBCDToScore
+	call AddPlayerScore
 
-	ld hl, unkData_001_732d
+	ld hl, DefeatSound0
 	ld a, $01
-	call Call_001_49aa
+	call SetupAudioPlayback
 
-	ld de, $1f9a
-	call SetEntityDataPointer
+	ld de, PowerUpContainerHiddenGraphics
+	call SetEntityGraphicsPointer
 
-	ld de, Func_1ea4
+	ld de, InitializePowerUpReveal
 	jp SetCallbackAndDispatch
 
-Func_1ea4:
+InitializePowerUpReveal:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld hl, $000e
@@ -2379,16 +2445,16 @@ Func_1ea4:
 	xor a
 	ld [hli], a
 	ld [hl], a
-	ld de, $1f9a
-	call SetEntityDataPointer
-	ld de, PowerUpPickupBossCollide
+	ld de, PowerUpContainerHiddenGraphics
+	call SetEntityGraphicsPointer
+	ld de, CheckPowerUpCollection
 	jp SetCallbackAndDispatch
 
-PowerUpPickupBossCollide:
+CheckPowerUpCollection:
 	ld a, [bc]
 	call GetEntityStructPointer
-	ld hl, wc780 + 6
-	ld de, wCollisionX
+	ld hl, wEntityTable + 6
+	ld de, wCollisionPointY
 	ld a, [hli]
 	ld [de], a
 	inc de
@@ -2400,54 +2466,54 @@ PowerUpPickupBossCollide:
 	ld l, a
 	ld de, 8
 	add hl, de
-	call CheckCollision
+	call CheckPointInHitbox
 	ld a, c
 	or a
-	jr nz, .asm_1ee1
+	jr nz, SchedulePowerUpAward
 
-	ld de, $1ee7
+	ld de, UpdatePowerUpStatus
 	jp SetCallbackAndDispatch
 
-.asm_1ee1:
-	ld de, PowerUpPickupCollect
+SchedulePowerUpAward:
+	ld de, AwardPowerUp
 	jp SetCallbackAndDispatch
 
 
-Func_1ee7:
+UpdatePowerUpStatus:
 	ld a, [bc]
 	call GetEntityStructPointer
 	inc hl
 	ld a, [hl]
 	cp $a0
-	jp nc, FreeEntityAndClearStruct
+	jp nc, FreeEntityAndRemoveCallback
 
 	ld hl, $000e
 	add hl, bc
 	ld a, [hli]
 	or a
-	jr nz, .asm_1f08
+	jr nz, SchedulePowerUpMovementAndAnimation
 
 	inc [hl]
 	ld a, [hl]
 	and $03
-	jr nz, .asm_1f08
+	jr nz, SchedulePowerUpMovementAndAnimation
 
 	dec hl
 	inc [hl]
-	ld de, $1f9e
-	call SetEntityDataPointer
+	ld de, PowerUpGraphicsFrame0
+	call SetEntityGraphicsPointer
 
-.asm_1f08:
-	ld de, $1f0e
+SchedulePowerUpMovementAndAnimation:
+	ld de, UpdatePowerUpMovementAndAnimation
 	jp SetCallbackAndDispatch
 
 
-PowerUpPickupMove:
+UpdatePowerUpMovementAndAnimation:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld a, $08
-	call AddFixedPointToEntityX
-	ld a, [wXCarry]
+	call CalculateYMovement
+	ld a, [wCalculatedYMovement]
 	ld d, a
 	ld e, 0
 	call AddVelocityToEntityCoords
@@ -2457,30 +2523,30 @@ PowerUpPickupMove:
 	inc a
 	and $0f
 	ld [hl], a
-	jr z, .asm_1f37
+	jr z, SetPowerUpGraphicsFrame0
 
 	cp $08
-	jr nz, .asm_1f3d
+	jr nz, SchedulePowerUpCollection
 
-	ld de, $1fa2
-	call SetEntityDataPointer
-	jr .asm_1f3d
+	ld de, PowerUpGraphicsFrame1
+	call SetEntityGraphicsPointer
+	jr SchedulePowerUpCollection
 
-.asm_1f37
-	ld de, $1f9e
-	call SetEntityDataPointer
+SetPowerUpGraphicsFrame0:
+	ld de, PowerUpGraphicsFrame0
+	call SetEntityGraphicsPointer
 
-.asm_1f3d
-	ld de, $1ebb
+SchedulePowerUpCollection:
+	ld de, CheckPowerUpCollection
 	jp SetCallbackAndDispatch
 
-PowerUpPickupCollect:
+AwardPowerUp:
 	ld a, $22
-	call AddBCDToScore
-	ld hl, $5e5b
+	call AddPlayerScore
+	ld hl, PowerUpAwardSound
 	ld a, $01
-	call Call_001_49aa
-	ld [wSFXBusyFlag], a
+	call SetupAudioPlayback
+	ld [wSoundSuppressionTimer], a
 	ld hl, wCurrentCallbackStatePtr
 	ld a, [hli]
 	ld b, [hl]
@@ -2489,72 +2555,80 @@ PowerUpPickupCollect:
 	call GetEntityStructPointer
 	ld hl, $0013
 	add hl, bc
-	ld bc, wPowerLevel
+	ld bc, wWeaponPowerLevel
 	ld a, [bc]
 	cp $05
-	jr z, jr_1f71
+	jr z, AwardMaxPowerBonus
 
 	inc a
 	ld [bc], a
-	ld [wca2c], a
-	jp FreeEntityAndClearStruct
+	ld [wEnemyShotSpeedLevel], a
+	jp FreeEntityAndRemoveCallback
 
 
-jr_1f71:
+AwardMaxPowerBonus:
 	ld a, $82
-	call AddBCDToScore
-	jp FreeEntityAndClearStruct
+	call AddPlayerScore
+	jp FreeEntityAndRemoveCallback
 
 
 Func_1f79:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld a, $06
-	call AddFixedPointToEntityX
-	ld a, [wXCarry]
+	call CalculateYMovement
+	ld a, [wCalculatedYMovement]
 	ld d, a
 	ld e, 0
 	call AddVelocityToEntityCoords
 	jp AdvanceToNextCallback
 
 
-	db $12, $08, $08, $00, $fe, $10, $12, $00, $3e, $00, $3e, $20, $00, $00, $00, $00
-	db $04, $00, $06, $00, $16, $00, $18, $00
+PowerUpContainerInitTemplate:
+	db $12, $08, $08, $00, $fe, $10, $12, $00
+PowerUpContainerGraphics:
+	db $3e, $00, $3e, $20
+PowerUpContainerHiddenGraphics:
+	db $00, $00, $00, $00
+PowerUpGraphicsFrame0:
+	db $04, $00, $06, $00
+PowerUpGraphicsFrame1:
+	db $16, $00, $18, $00
 
-	ld bc, $2022
-	call SpawnStageEnemy
+	ld bc, AnthropInitTemplate
+	call TryInitializeEntityInFreeSlot
 	or a
-	jp z, FreeEntitySlot
+	jp z, RemoveCurrentCallback
 
-	ld de, $1fb6
+	ld de, ConfigureAnthrop
 	jp SetCallbackAndDispatch
 
 
-EnemyKInit:
+ConfigureAnthrop:
 	ld a, [bc]
 	call GetEntityStructPointer
-	ld de, $201e
-	call LoadIndexedWordPair
-	ld de, $202a
-	call SetEntityDataPointer
+	ld de, AnthropMovementScriptTable
+	call InitializeMovementScriptFromTable
+	ld de, AnthropGraphics
+	call SetEntityGraphicsPointer
 	ld a, [wCallbackIndex]
 	and $01
-	jr z, jr_1fd3
+	jr z, .setMovementCallback
 
-	ld de, $2015
+	ld de, CheckAnthropCollision
 	jp SetCallbackAndDispatch
 
 
-jr_1fd3:
-	ld de, $1fd9
+.setMovementCallback:
+	ld de, UpdateAnthropMovement
 	jp SetCallbackAndDispatch
 
 
-EnemyKMove:
-	call MoveEntityByXVelocity
+UpdateAnthropMovement:
+	call UpdateScriptedEnemyMovement
 	ld d, $52
 	cp [hl]
-	jp c, ScoreEnemyKill
+	jp c, HandleEnemyDefeat
 
 	ld hl, wEntityStructPtr
 	ld a, [hli]
@@ -2563,319 +2637,331 @@ EnemyKMove:
 	inc hl
 	ld a, [hl]
 	cp $e0
-	jp nc, FreeEntityAndClearStruct
+	jp nc, FreeEntityAndRemoveCallback
 
-	ld de, $1ff5
+	ld de, TryFireAnthropMissile
 	jp SetCallbackAndDispatch
 
 
-EnemyKShoot:
+TryFireAnthropMissile:
 	ld a, [bc]
 	call GetEntityStructPointer
-	call IncrementCounterToLimit
+	call CheckEnemyShotTimer
 	or a
-	jr nz, jr_200f
+	jr nz, .setCollisionCallback
 
-	ld de, wSpawnPos
+	ld de, wEnemyShotSpawnY
 	ld a, [de]
 	or a
-	jr nz, jr_200f
+	jr nz, .setCollisionCallback
 
 	ld bc, $0800
-	call ComputeOffsetPosition
-	call SpawnEnemyBullet
+	call StoreOffsetEntityPosition
+	call RegisterAnthropMissileCallback
 
-jr_200f:
-	ld de, $2015
+.setCollisionCallback:
+	ld de, CheckAnthropCollision
 	jp SetCallbackAndDispatch
 
 
-Func_2015:
-	call CheckRegularEnemyCollision
-	ld de, $1fd9
+CheckAnthropCollision:
+	call CheckEnemyCollisionWithPlayer
+	ld de, UpdateAnthropMovement
 	jp SetCallbackAndDispatch
 
 
-unkData_201e:
-	dw $3629
-	dw $363f
+AnthropMovementScriptTable:
+	dw AnthropMovementScriptA
+	dw AnthropMovementScriptB
+AnthropInitTemplate:
 	dw $0812
 	dw $0008
 	dw $10fe
 	dw $0112
+AnthropGraphics:
 	dw $0046
 	dw $2046
 
-EnemyLSpawn:
+InitializeTerraCannon:
 
-	ld bc, $20bb
-	call SpawnStageEnemy
+	ld bc, TerraCannonInitTemplate
+	call TryInitializeEntityInFreeSlot
 	or a
-	jp z, FreeEntitySlot
+	jp z, RemoveCurrentCallback
 
-	ld de, $203e
+	ld de, ConfigureTerraCannon
 	jp SetCallbackAndDispatch
 
 
-EnemyLInit:
+ConfigureTerraCannon:
 	ld a, [bc]
 	call GetEntityStructPointer
-	ld de, $20c3
-	call SetEntityDataPointer
+	ld de, TerraCannonGraphics
+	call SetEntityGraphicsPointer
 	ld a, [wCallbackIndex]
 	and $01
-	jr z, jr_2055
+	jr z, .setPositionCallback
 
-	ld de, $209f
+	ld de, UpdateTerraCannonStatus
 	jp SetCallbackAndDispatch
 
 
-jr_2055:
-	ld de, $205b
+.setPositionCallback:
+	ld de, UpdateTerraCannonPosition
 	jp SetCallbackAndDispatch
 
 
-EnemyLMove:
+UpdateTerraCannonPosition:
 	ld a, [bc]
 	call GetEntityStructPointer
-	ld a, [wca81]
+	ld a, [wDisableBackgroundScroll]
 	or a
-	jr nz, jr_206f
+	jr nz, .stopMovement
 
 	ld a, $08
-	call AddFixedPointToEntityX
-	ld a, [wXCarry]
-	jr jr_2070
+	call CalculateYMovement
+	ld a, [wCalculatedYMovement]
+	jr .applyMovement
 
-jr_206f:
+.stopMovement:
 	xor a
 
-jr_2070:
+.applyMovement:
 	ld d, a
 	ld e, 0
 	call AddVelocityToEntityCoords
-	ld de, $207c
+	ld de, TryFireTerraCannonShot
 	jp SetCallbackAndDispatch
 
-EnemyLShoot:
+TryFireTerraCannonShot:
 	ld a, [bc]
 	call GetEntityStructPointer
-	call IncrementCounterToLimit
+	call CheckEnemyShotTimer
 	or a
-	jr nz, jr_2099
+	jr nz, .setStatusUpdateCallback
 
-	ld de, wSpawnPos
+	ld de, wEnemyShotSpawnY
 	ld a, [de]
 	or a
-	jr nz, jr_2099
+	jr nz, .setStatusUpdateCallback
 
 	ld bc, $0804
-	call ComputeOffsetPosition
-	ld de, Func_1083
+	call StoreOffsetEntityPosition
+	ld de, TrySpawnEnemyProjectile
 	call FindFreeCallbackSlot
 
-jr_2099:
-	ld de, $209f
+.setStatusUpdateCallback:
+	ld de, UpdateTerraCannonStatus
 	jp SetCallbackAndDispatch
 
 
-EnemyLBounds:
+UpdateTerraCannonStatus:
 	ld a, [bc]
 	call GetEntityStructPointer
 	inc hl
 	ld a, [hli]
 	cp $90
-	jp nc, FreeEntityAndClearStruct
+	jp nc, FreeEntityAndRemoveCallback
 
 	ld de, $0a
 	add hl, de
 	ld d, $13
 	ld a, [hli]
 	cp [hl]
-	jp c, ScoreEnemyKill
+	jp c, HandleEnemyDefeat
 
-	ld de, $205b
+	ld de, UpdateTerraCannonPosition
 	jp SetCallbackAndDispatch
 
 
-	db $12, $08, $08, $00, $fe, $10, $12, $18, $50, $00, $50, $20
+TerraCannonInitTemplate:
+	db $12, $08, $08, $00, $fe, $10, $12, $18
+TerraCannonGraphics:
+	db $50, $00, $50, $20
 
-	ld bc, $20eb
-	call SpawnStageEnemy
+	ld bc, OctopodInitTemplate
+	call TryInitializeEntityInFreeSlot
 	or a
-	jp z, FreeEntitySlot
+	jp z, RemoveCurrentCallback
 
-	ld de, $20d7
+	ld de, ConfigureOctopod
 	jp SetCallbackAndDispatch
 
 
-Func_20d7:
+ConfigureOctopod:
 	ld a, [bc]
 	call GetEntityStructPointer
-	ld de, $20e7
-	call LoadIndexedWordPair
-	ld de, $20f3
-	jp EnemyDispatchMoveShoot
+	ld de, OctopodMovementScriptTable
+	call InitializeMovementScriptFromTable
+	ld de, OctopodGraphics
+	jp SetEnemyGraphicsAndStartUpdateCycle
 
 
-unkData_20e7:
-	dw $3655
-	dw $3669
+OctopodMovementScriptTable:
+	dw OctopodMovementScriptA
+	dw OctopodMovementScriptB
+OctopodInitTemplate:
 	dw $0812
 	dw $0008
 	dw $10fe
 	dw $0112
+OctopodGraphics:
 	dw $0052
 	dw $2052
 
-Func_20f7:
+InitializeSkimbot:
 
-	ld bc, $2117
-	call SpawnStageEnemy
+	ld bc, SkimbotInitTemplate
+	call TryInitializeEntityInFreeSlot
 	or a
-	jp z, FreeEntitySlot
+	jp z, RemoveCurrentCallback
 
-	ld de, $2107
+	ld de, ConfigureSkimbot
 	jp SetCallbackAndDispatch
 
 
-Func_2107:
+ConfigureSkimbot:
 	ld a, [bc]
 	call GetEntityStructPointer
-	ld de, $367d
-	call CopyIndexedEntryToEntityState
-	ld de, $211f
-	jp EnemyDispatchMoveShoot
+	ld de, SkimbotMovementScript
+	call InitializeMovementScript
+	ld de, SkimbotGraphics
+	jp SetEnemyGraphicsAndStartUpdateCycle
 
 
-unkData_2117:
+SkimbotInitTemplate:
 	dw $0812
 	dw $0008
 	dw $10fe
 	dw $0112
+SkimbotGraphics:
 	dw $0054
 	dw $2054
 
-	ld bc, $2143
-	call SpawnStageEnemy
+	ld bc, TwerkInitTemplate
+	call TryInitializeEntityInFreeSlot
 	or a
-	jp z, FreeEntitySlot
+	jp z, RemoveCurrentCallback
 
-	ld de, $2133
+	ld de, ConfigureTwerk
 	jp SetCallbackAndDispatch
 
 
-Func_2133:
+ConfigureTwerk:
 	ld a, [bc]
 	call GetEntityStructPointer
-	ld de, $3687
-	call CopyIndexedEntryToEntityState
-	ld de, $214b
-	jp EnemyDispatchMoveShoot
+	ld de, TwerkMovementScript
+	call InitializeMovementScript
+	ld de, TwerkGraphics
+	jp SetEnemyGraphicsAndStartUpdateCycle
 
 
-unkData_2143:
+TwerkInitTemplate:
 	dw $0812
 	dw $0008
 	dw $10fe
 	dw $0112
+TwerkGraphics:
 	dw $0040
 	dw $2040
 
-Func_214f:
-	ld bc, $2173
-	call SpawnStageEnemy
+InitializeScarab:
+	ld bc, ScarabInitTemplate
+	call TryInitializeEntityInFreeSlot
 	or a
-	jp z, FreeEntitySlot
+	jp z, RemoveCurrentCallback
 
-	ld de, $215f
+	ld de, ConfigureScarab
 	jp SetCallbackAndDispatch
 
 
-Func_215f:
+ConfigureScarab:
 	ld a, [bc]
 	call GetEntityStructPointer
-	ld de, $216f
-	call LoadIndexedWordPair
-	ld de, $217b
-	jp EnemyDispatchMoveShoot
+	ld de, ScarabMovementScriptTable
+	call InitializeMovementScriptFromTable
+	ld de, ScarabGraphics
+	jp SetEnemyGraphicsAndStartUpdateCycle
 
 
-unkData_216f:
-	dw $36a5
-	dw $36bd
+ScarabMovementScriptTable:
+	dw ScarabMovementScriptA
+	dw ScarabMovementScriptB
+ScarabInitTemplate:
 	dw $0812
 	dw $0008
 	dw $10fe
 	dw $0112
+ScarabGraphics:
 	dw $004c
 	dw $204c
 
-Func_217f:
+InitializeMack:
 
-	ld bc, $21a2
-	call SpawnStageEnemy
+	ld bc, MackInitTemplate
+	call TryInitializeEntityInFreeSlot
 	or a
-	jp z, FreeEntitySlot
+	jp z, RemoveCurrentCallback
 
-	ld de, $218f
+	ld de, ConfigureMack
 	jp SetCallbackAndDispatch
 
 
-Func_218f:
+ConfigureMack:
 	ld a, [bc]
 	call GetEntityStructPointer
-	ld de, $36d5
-	call CopyIndexedEntryToEntityState
-	ld de, $21aa
-	call SetEntityDataPointer
+	ld de, MackMovementScript
+	call InitializeMovementScript
+	ld de, MackGraphics
+	call SetEntityGraphicsPointer
 	jp Func_1cd6
 
 
-unkData_219f:
+MackInitTemplate:
 	dw $1022
 	dw $0008
 	dw $20fe
 	dw $0412
+MackGraphics:
 	dw $004e
 	dw $204e
 	dw $0062
 	dw $2062
 
-	ld bc, $2239
-	call SpawnStageEnemy
+	ld bc, VexorInitTemplate
+	call TryInitializeEntityInFreeSlot
 	or a
-	jp z, FreeEntitySlot
+	jp z, RemoveCurrentCallback
 
-	ld de, $21c2
+	ld de, ConfigureVexor
 	jp SetCallbackAndDispatch
 
 
-Func_21c2:
+ConfigureVexor:
 	ld a, [bc]
 	call GetEntityStructPointer
-	ld de, $2235
-	call LoadIndexedWordPair
-	ld de, $2241
-	call SetEntityDataPointer
+	ld de, VexorMovementScriptTable
+	call InitializeMovementScriptFromTable
+	ld de, VexorGraphics
+	call SetEntityGraphicsPointer
 	ld a, [wCallbackIndex]
 	and $01
-	jr z, jr_21df
+	jr z, .setMovementCallback
 
-	ld de, $222c
+	ld de, CheckVexorCollision
 	jp SetCallbackAndDispatch
 
 
-jr_21df:
-	ld de, $21e5
+.setMovementCallback:
+	ld de, UpdateVexorMovement
 	jp SetCallbackAndDispatch
 
 
-Func_21e5:
-	call MoveEntityByXVelocity
+UpdateVexorMovement:
+	call UpdateScriptedEnemyMovement
 	ld d, $32
 	cp [hl]
-	jp c, ScoreEnemyKill
+	jp c, HandleEnemyDefeat
 
 	ld hl, wEntityStructPtr
 	ld a, [hli]
@@ -2884,102 +2970,109 @@ Func_21e5:
 	inc hl
 	ld a, [hl]
 	cp $90
-	jp nc, FreeEntityAndClearStruct
+	jp nc, FreeEntityAndRemoveCallback
 
-	ld de, $2201
+	ld de, TryFireVexorShot
 	jp SetCallbackAndDispatch
 
 
-Func_2201:
+TryFireVexorShot:
 	ld a, [bc]
 	call GetEntityStructPointer
-	call IncrementCounterToLimit
+	call CheckEnemyShotTimer
 	or a
-	jr nz, jr_2226
+	jr nz, .setCollisionCallback
 
-	ld a, [wChildSpawnCount]
+	ld a, [wFiringSpawnAttemptsCounter]
 	or a
-	jr nz, jr_2226
+	jr nz, .setCollisionCallback
 
-	ld de, wChildSpawnPos
+	ld de, wEnemyFiringSequenceSpawnY
 	ld bc, $0804
-	call ComputeOffsetPosition
+	call StoreOffsetEntityPosition
 	ld a, $03
 	ld [de], a
 	inc de
 	xor a
 	ld [de], a
-	ld de, $11a1
+	ld de, UpdateEnemyFiringSequence
 	call FindFreeCallbackSlot
 
-jr_2226:
-	ld de, $222c
+.setCollisionCallback:
+	ld de, CheckVexorCollision
 	jp SetCallbackAndDispatch
 
 
-Func_222c:
-	call CheckRegularEnemyCollision
-	ld de, $21e5
+CheckVexorCollision:
+	call CheckEnemyCollisionWithPlayer
+	ld de, UpdateVexorMovement
 	jp SetCallbackAndDispatch
 
 
-	db $ed, $36, $fd, $36, $12, $08, $08, $00, $fe, $10, $12, $02, $56, $00, $56, $20
+VexorMovementScriptTable:
+	db $ed, $36, $fd, $36
+VexorInitTemplate:
+	db $12, $08, $08, $00, $fe, $10, $12, $02
+VexorGraphics:
+	db $56, $00, $56, $20
 
-	ld bc, $227c
-	call SpawnStageEnemy
+	ld bc, WarhawkInitTemplate
+	call TryInitializeEntityInFreeSlot
 	or a
-	jp z, FreeEntitySlot
+	jp z, RemoveCurrentCallback
 
-	ld de, $2255
+	ld de, ConfigureWarhawk
 	jp SetCallbackAndDispatch
 
 
-Func_2255:
+ConfigureWarhawk:
 	ld a, [bc]
 	call GetEntityStructPointer
-	ld de, $2278
-	call LoadIndexedWordPair
-	ld de, $2284
-	call SetEntityDataPointer
+	ld de, WarhawkMovementScriptTable
+	call InitializeMovementScriptFromTable
+	ld de, WarhawkGraphics
+	call SetEntityGraphicsPointer
 	ld a, [wCallbackIndex]
 	and $01
-	jr z, jr_2272
+	jr z, .setMovementCallback
 
-	ld de, $1d1b
+	ld de, CheckAlternateFireEnemyCollision
 	jp SetCallbackAndDispatch
 
 
-jr_2272:
-	ld de, $1cdc
+.setMovementCallback:
+	ld de, UpdateAlternateFireEnemyMovement
 	jp SetCallbackAndDispatch
 
 
-unkData_2278:
-	dw $370d
-	dw $3725
+WarhawkMovementScriptTable:
+	dw WarhawkMovementScriptA
+	dw WarhawkMovementScriptB
+WarhawkInitTemplate:
 	dw $0812
 	dw $0008
 	dw $10fe
 	dw $0212
+WarhawkGraphics:
 	dw $0058
 	dw $2058
 
-SpawnEnemyBullet:
-	ld de, $228f
+RegisterAnthropMissileCallback:
+	ld de, InitializeAnthropMissile
 	call FindFreeCallbackSlot
 	ret
 
 
-EnemyBulletAlloc:
-	ld bc, $2316
-	ld hl, wSpawnPos
+InitializeAnthropMissile:
+	ld bc, AnthropMissileInitTemplate
+	ld hl, wEnemyShotSpawnY
 	ld a, [hli]
 	ld e, [hl]
 	ld d, a
 	xor a
-	ld [wEntitySpawnFlag], a
-	call AllocateEnemyPoolSlot
-	jp c, FreeEntitySlot
+	ld [wInitialObjCollisionFlag], a
+	call FindFreeEntitySlot
+	jp c, RemoveCurrentCallback
 
 	ld hl, wCurrentCallbackStatePtr
 	ld a, [hli]
@@ -2988,34 +3081,34 @@ EnemyBulletAlloc:
 	ld a, [wAllocatedEntityIndex]
 	ld [de], a
 	xor a
-	ld hl, wSpawnPos
+	ld hl, wEnemyShotSpawnY
 	ld [hli], a
 	ld [hli], a
-	ld de, $22b8
+	ld de, ConfigureAnthropMissile
 	jp SetCallbackAndDispatch
 
 
-EnemyBulletInit:
+ConfigureAnthropMissile:
 	ld a, [bc]
 	call GetEntityStructPointer
-	ld de, $231e
-	call SetEntityDataPointer
+	ld de, AnthropMissileGraphics
+	call SetEntityGraphicsPointer
 	ld a, [wCallbackIndex]
 	and $01
-	jr z, jr_22cf
+	jr z, .setMovementCallback
 
-	ld de, $230d
+	ld de, CheckAnthropMissileCollision
 	jp SetCallbackAndDispatch
 
 
-jr_22cf:
-	ld de, $22d5
+.setMovementCallback:
+	ld de, UpdateAnthropMissileMovement
 
 jr_22d2:
 	jp SetCallbackAndDispatch
 
 
-EnemyBulletMove:
+UpdateAnthropMissileMovement:
 	ld a, [bc]
 	call GetEntityStructPointer
 	push hl
@@ -3028,106 +3121,109 @@ EnemyBulletMove:
 	ld d, $52
 	ld a, [hli]
 	cp [hl]
-	jp c, ScoreEnemyKill
+	jp c, HandleEnemyDefeat
 
-	ld de, $22f3
+	ld de, CheckAnthropMissileOutOfBounds
 	jp SetCallbackAndDispatch
 
 
-EnemyBulletOffScreen:
-	call IsEnemyOnScreen
+CheckAnthropMissileOutOfBounds:
+	call CheckEntityOutOfBounds
 	or a
-	jp nz, FreeEntityAndClearStruct
+	jp nz, FreeEntityAndRemoveCallback
 
-	ld de, $2300
+	ld de, TryFireAnthropMissileShot
 	jp SetCallbackAndDispatch
 
 
-EnemyBulletTick:
-	call TrySpawnChildEnemyIfDue
+TryFireAnthropMissileShot:
+	call TryScheduleEnemyShot
 	or a
-	jp z, FreeEntityAndClearStruct
+	jp z, FreeEntityAndRemoveCallback
 
-	ld de, $230d
+	ld de, CheckAnthropMissileCollision
 	jp SetCallbackAndDispatch
 
 
-EnemyBulletCollision:
-	call CheckRegularEnemyCollision
-	ld de, $22d5
+CheckAnthropMissileCollision:
+	call CheckEnemyCollisionWithPlayer
+	ld de, UpdateAnthropMissileMovement
 	jp SetCallbackAndDispatch
 
 
-unkData_2316:
+AnthropMissileInitTemplate:
 	dw $0812
 	dw $0008
 	dw $1000
 	dw $0210
+AnthropMissileGraphics:
 	dw $0012
 	dw $2012
 
-InitBossA:
+InitializeStageFourBoss:
 	xor a
-	ld hl, wcac0
+	ld hl, wNextBossPartIndex
 	ld b, $10
-.asm_2328:
+.clearStateBytes:
 	ld [hli], a
 	dec b
-	jr nz, .asm_2328
+	jr nz, .clearStateBytes
 
-	ld de, $2352
+	ld de, InitializeStageFourBossCenter
 	call FindFreeCallbackSlot
 	ld b, $02
 
-jr_2334:
+.verticalInitCallbacks:
 	push bc
-	ld de, $235e
+	ld de, InitializeStageFourBossVerticalPart
 	call FindFreeCallbackSlot
 	pop bc
 	dec b
-	jr nz, jr_2334
+	jr nz, .verticalInitCallbacks
 
 	ld b, $02
 
-jr_2341:
+.horizontalInitCallbacks:
 	push bc
-	ld de, $236a
+	ld de, InitializeStageFourBossHorizontalPart
 	call FindFreeCallbackSlot
 	pop bc
 	dec b
-	jr nz, jr_2341
+	jr nz, .horizontalInitCallbacks
 
-	ld de, $2700
+	ld de, WaitForBossFiringStart
 	jp SetCallbackAndDispatch
 
 
-SpawnBossA:
-	ld bc, $2431
-	call SpawnStageEnemy
+InitializeStageFourBossCenter:
+	ld bc, StageFourBossCenterInitTemplate
+	call TryInitializeEntityInFreeSlot
 	or a
-	jp z, FreeEntitySlot
+	jp z, RemoveCurrentCallback
 
-	jr jr_2374
+	jr RegisterStageFourBossPart
 
-	ld bc, $2439
-	call SpawnStageEnemy
+InitializeStageFourBossVerticalPart:
+	ld bc, StageFourBossVerticalInitTemplate
+	call TryInitializeEntityInFreeSlot
 	or a
-	jp z, FreeEntitySlot
+	jp z, RemoveCurrentCallback
 
-	jr jr_2374
+	jr RegisterStageFourBossPart
 
-	ld bc, $2441
-	call SpawnStageEnemy
+InitializeStageFourBossHorizontalPart:
+	ld bc, StageFourBossHorizontalInitTemplate
+	call TryInitializeEntityInFreeSlot
 	or a
-	jp z, FreeEntitySlot
+	jp z, RemoveCurrentCallback
 
-jr_2374:
-	call $4690
-	ld de, $237d
+RegisterStageFourBossPart:
+	call AssignBossPartIndex
+	ld de, ConfigureStageFourBoss
 	jp SetCallbackAndDispatch
 
 
-BossASelectSprite:
+ConfigureStageFourBoss:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld hl, $0011
@@ -3135,26 +3231,26 @@ BossASelectSprite:
 	ld a, [hl]
 	push af
 	ld hl, $0f4e
-	call LookupPairAndAddScroll
+	call ApplyHorizontalScrollOffsetToCoordinatePair
 	pop af
-	ld bc, $2431
+	ld bc, StageFourBossCenterInitTemplate
 	or a
-	jr z, jr_239e
+	jr z, .applyTemplate
 
-	ld bc, $2439
+	ld bc, StageFourBossVerticalInitTemplate
 	cp $03
-	jr c, jr_239e
+	jr c, .applyTemplate
 
-	ld bc, $2441
+	ld bc, StageFourBossHorizontalInitTemplate
 
-jr_239e:
-	call InitEntityPositionAndVelocities
-	ld de, $23a7
+.applyTemplate:
+	call ResetEntityAttributes
+	ld de, CheckStageFourBossPartAndSetupCallback
 	jp SetCallbackAndDispatch
 
 
-Func_23a7:
-	ld a, [wcaca]
+CheckStageFourBossPartAndSetupCallback:
+	ld a, [wBossActive]
 	or a
 	jp z, AdvanceToNextCallback
 
@@ -3168,61 +3264,60 @@ Func_23a7:
 	add hl, bc
 	ld a, [hl]
 	or a
-	jr nz, jr_23c6
+	jr nz, .setPartCallback
 
-	ld de, $23cc
+	ld de, UpdateStageFourBossStatus
 	jp SetCallbackAndDispatch
 
-jr_23c6:
-	ld de, unk_001_46ad
+.setPartCallback:
+	ld de, UpdateStageFourBossPartStatus
 	jp SetCallbackAndDispatch
 
 
-BossAIdle:
+UpdateStageFourBossStatus:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld de, $0c
 	add hl, de
 	ld a, [hli]
 	cp [hl]
-	jr c, jr_23e4
+	jr c, HandleStationaryBossDefeat
 
 	ld de, $0000
 	call AddVelocityToEntityCoords
-	ld de, $23fd
+	ld de, CheckStageFourBossCollision
 	jp SetCallbackAndDispatch
 
-BossADie:
-jr_23e4:
+HandleStationaryBossDefeat:
 	ld a, $01
-	ld [wcac1], a
-	ld [wca69], a
-	ld de, $46d7
+	ld [wBossEncounterEnding], a
+	ld [wPlayerInvincible], a
+	ld de, DelayThenHideBackground
 	call FindFreeCallbackSlot
 	ld a, $14
-	call AddBCDToScore
-	ld de, BossADieAnim
+	call AddPlayerScore
+	ld de, StartStationaryBossDestructionSequence
 	jp SetCallbackAndDispatch
 
 
-BossACollision:
-	call CheckBossCollision
-	ld de, $2406
+CheckStageFourBossCollision:
+	call CheckPlayerCenterInEnemyHitbox
+	ld de, CheckForStageFourBossHit
 	jp SetCallbackAndDispatch
 
 
-BossAHitFlash:
-	call PlaySFXIfStateChanged
+CheckForStageFourBossHit:
+	call CheckForNewEnemyDamage
 	or a
-	jr z, .asm_240f
+	jr z, .setStatusCallback
 
-	ld [wShakeCounter], a
+	ld [wScreenShakeRequested], a
 
-.asm_240f:
-	ld de, $23cc
+.setStatusCallback:
+	ld de, UpdateStageFourBossStatus
 	jp SetCallbackAndDispatch
 
-BossADieAnim:
+StartStationaryBossDestructionSequence:
 	ld hl, $18
 	add hl, bc
 	ld a, [hl]
@@ -3230,28 +3325,31 @@ BossADieAnim:
 	and $07
 	jp nz, AdvanceToNextCallback
 
-	call unk_001_46a2
+	call AdvanceBossDestructionCounter
 	cp $07
-	jp z, Jump_001_46ea
+	jp z, FinishBossExitAndStartStageTransition
 
-	ld hl, $2449
-	call Call_001_465d
+	ld hl, SmokeSpawnOffsetTable
+	call TriggerSmokeEffect
 	jp AdvanceToNextCallback
 
 
-BossASpriteTable:
+StageFourBossCenterInitTemplate:
 	dw $0812
 	dw $fe08
-	dw $12fe
+	dw EnemyShotMovementTable2
 	dw $6014
+StageFourBossVerticalInitTemplate:
 	dw $1832
 	dw $0008
 	dw $3000
 	dw $f010
+StageFourBossHorizontalInitTemplate:
 	dw $0814
 	dw $0010
 	dw $1000
 	dw $f020
+SmokeSpawnOffsetTable:
 	dw $0000
 	dw $1010
 	dw $f010
@@ -3262,47 +3360,47 @@ BossASpriteTable:
 
 InitBossB:
 	ldh [$ffaf], a
-	ld hl, wcac0
+	ld hl, wNextBossPartIndex
 	ld b, $10
 
-jr_245d:
+InitializeStageFiveBoss.clearStateBytes:
 	ld [hli], a
 	dec b
-	jr nz, jr_245d
+	jr nz, InitializeStageFiveBoss.clearStateBytes
 
-	ld de, $2473
+	ld de, InitializeStageFiveBossCenter
 	call FindFreeCallbackSlot
-	ld de, $2700
+	ld de, WaitForBossFiringStart
 	call FindFreeCallbackSlot
-	ld de, $27ad
+	ld de, WaitForBossAlternateFiringStart
 	jp SetCallbackAndDispatch
 
 
-SpawnBossB:
-	ld bc, BossBDef
-	call SpawnStageEnemy
+InitializeStageFiveBossCenter:
+	ld bc, StageFiveBossCenterInitTemplate
+	call TryInitializeEntityInFreeSlot
 	or a
-	jp z, FreeEntitySlot
+	jp z, RemoveCurrentCallback
 
-	call $4690
-	ld de, $2486
+	call AssignBossPartIndex
+	ld de, ConfigureStageFiveBossCenter
 	jp SetCallbackAndDispatch
 
 
-BossBInit:
+ConfigureStageFiveBossCenter:
 	ld a, [bc]
 	call GetEntityStructPointer
 	xor a
 	ld hl, $0f78
-	call LookupPairAndAddScroll
-	ld bc, BossBDef
-	call InitEntityPositionAndVelocities
-	ld de, $249d
+	call ApplyHorizontalScrollOffsetToCoordinatePair
+	ld bc, StageFiveBossCenterInitTemplate
+	call ResetEntityAttributes
+	ld de, HandleStageFiveBossActivation
 	jp SetCallbackAndDispatch
 
 
-BossBWait:
-	ld a, [wcaca]
+HandleStageFiveBossActivation:
+	ld a, [wBossActive]
 	or a
 	jp z, AdvanceToNextCallback
 
@@ -3312,99 +3410,99 @@ BossBWait:
 	add hl, de
 	xor a
 	ld [hl], a
-	ld de, $24b4
+	ld de, UpdateStageFiveBossStatus
 	jp SetCallbackAndDispatch
 
 
-BossBIdle:
+UpdateStageFiveBossStatus:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld de, $0c
 	add hl, de
 	ld a, [hli]
 	cp [hl]
-	jp c, BossADie
+	jp c, HandleStationaryBossDefeat
 
 	ld de, $0000
 	call AddVelocityToEntityCoords
 	ld a, $05
-	ld [wca2c], a
-	ld de, $24d2
+	ld [wEnemyShotSpeedLevel], a
+	ld de, CheckStageFiveBossCollision
 	jp SetCallbackAndDispatch
 
 
-BossBCollision:
-	call CheckBossCollision
-	ld de, $24db
+CheckStageFiveBossCollision:
+	call CheckPlayerCenterInEnemyHitbox
+	ld de, CheckForStageFiveBossHit
 	jp SetCallbackAndDispatch
 
 
-BossBHitPlayer:
-	call PlaySFXIfStateChanged
+CheckForStageFiveBossHit:
+	call CheckForNewEnemyDamage
 	or a
-	jr z, jr_24e4
+	jr z, .checkPlayerAboveBossBoundary
 
-	ld [wShakeCounter], a
+	ld [wScreenShakeRequested], a
 
-jr_24e4:
-	ld hl, wc780 + 1
+.checkPlayerAboveBossBoundary:
+	ld hl, wEntityTable + 1
 	ld a, [hl]
 	cp $34
-	jr nc, jr_24f1
+	jr nc, .setStatusCallback
 
 	ld a, 1
-	ld [wPlayerHP], a
+	ld [wPlayerDeathRequested], a
 
-jr_24f1:
-	ld de, $24b4
+.setStatusCallback:
+	ld de, UpdateStageFiveBossStatus
 	jp SetCallbackAndDispatch
 
-BossBDef:
+StageFiveBossCenterInitTemplate:
 	dw $0812
 	dw $0008
 	dw $1000
 	dw $7010
 
-InitBossC:
+InitializeFinalBoss:
 	xor a
-	ld hl, wcac0
+	ld hl, wNextBossPartIndex
 	ld b, $10
-.asm_2505
+.clearStateBytes
 	ld [hli], a
 	dec b
-	jr nz, .asm_2505
+	jr nz, .clearStateBytes
 
-	ld [wcf99], a
-	ld de, SpawnBossC
+	ld [wBossFiringSequenceIndex], a
+	ld de, InitializeFinalBossCenter
 	call FindFreeCallbackSlot
-	ld de, $281c
+	ld de, WaitForFinalBossFiringStart
 	call FindFreeCallbackSlot
-	jp FreeEntitySlot
+	jp RemoveCurrentCallback
 
-SpawnBossC:
-	ld bc, BossCDef
-	call SpawnStageEnemy
+InitializeFinalBossCenter:
+	ld bc, FinalBossCenterInitTemplate
+	call TryInitializeEntityInFreeSlot
 	or a
-	jp z, FreeEntitySlot
+	jp z, RemoveCurrentCallback
 
-	call $4690
-	ld de, BossCInit
+	call AssignBossPartIndex
+	ld de, ConfigureFinalBossCenter
 	jp SetCallbackAndDispatch
 
-BossCInit:
+ConfigureFinalBossCenter:
 	ld a, [bc]
 	call GetEntityStructPointer
 	xor a
 	ld hl, $0fa0
-	call LookupPairAndAddScroll
-	ld bc, BossCDef
-	call InitEntityPositionAndVelocities
-	ld de, $2545
+	call ApplyHorizontalScrollOffsetToCoordinatePair
+	ld bc, FinalBossCenterInitTemplate
+	call ResetEntityAttributes
+	ld de, HandleFinalBossActivation
 	jp SetCallbackAndDispatch
 
 
-BossCWait:
-	ld a, [wcaca]
+HandleFinalBossActivation:
+	ld a, [wBossActive]
 	or a
 	jp z, AdvanceToNextCallback
 
@@ -3414,75 +3512,75 @@ BossCWait:
 	add hl, de
 	xor a
 	ld [hl], a
-	ld de, $255c
+	ld de, UpdateFinalBossStatus
 	jp SetCallbackAndDispatch
 
 
-BossCIdle:
+UpdateFinalBossStatus:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld de, $0c
 	add hl, de
 	ld a, [hli]
 	cp [hl]
-	jr c, jr_2574
+	jr c, HandleFinalBossDefeat
 
 	ld de, $0000
 	call AddVelocityToEntityCoords
-	ld de, $2590
+	ld de, CheckFinalBossCollision
 	jp SetCallbackAndDispatch
 
-jr_2574:
+HandleFinalBossDefeat:
 	ld a, $01
-	ld [wcac1], a
-	ld [wca69], a
-	ld de, $46d7
+	ld [wBossEncounterEnding], a
+	ld [wPlayerInvincible], a
+	ld de, DelayThenHideBackground
 	call FindFreeCallbackSlot
 	ld a, $24
-	call AddBCDToScore
-	call IncrementLivesBCD
-	ld de, $2415
+	call AddPlayerScore
+	call IncrementPlayerLives
+	ld de, StartStationaryBossDestructionSequence
 	jp SetCallbackAndDispatch
 
 
-BossCCollision:
+CheckFinalBossCollision:
 	push bc
-	call CheckBossCollision
+	call CheckPlayerCenterInEnemyHitbox
 	pop bc
-	call PlaySFXIfStateChanged
+	call CheckForNewEnemyDamage
 	or a
-	jr z, jr_259e
+	jr z, .tryShot
 
-	ld [wShakeCounter], a
+	ld [wScreenShakeRequested], a
 
-jr_259e:
-	ld de, $25a4
+.tryShot:
+	ld de, TryFireFinalBossSpread
 	jp SetCallbackAndDispatch
 
 
-BossCFire:
+TryFireFinalBossSpread:
 	ld a, [bc]
 	call GetEntityStructPointer
-	call IncrementCounterToLimit
+	call CheckEnemyShotTimer
 	or a
-	jr nz, jr_25c3
+	jr nz, .setStatusCallback
 
-	ld de, wChildSpawnPos
+	ld de, wEnemyFiringSequenceSpawnY
 	ld bc, $0804
-	call ComputeOffsetPosition
+	call StoreOffsetEntityPosition
 	ld a, $06
 	ld [de], a
 	inc de
 	xor a
 	ld [de], a
-	ld de, $11a1
+	ld de, UpdateEnemyFiringSequence
 	call FindFreeCallbackSlot
 
-jr_25c3:
-	ld de, $255c
+.setStatusCallback:
+	ld de, UpdateFinalBossStatus
 	jp SetCallbackAndDispatch
 
-BossCDef:
+FinalBossCenterInitTemplate:
 	dw $0812
 	dw $0008
 	dw $1000
@@ -3493,10 +3591,10 @@ BossCDef:
 	dw $e018
 
 
-BossTimerFireOnProximity::
-	ld a, [wcac1]
+UpdateUltraCrusherShotTimer::
+	ld a, [wBossEncounterEnding]
 	or a
-	jp nz, FreeEntitySlot
+	jp nz, RemoveCurrentCallback
 
 	ld a, [bc]
 	ld hl, $0004
@@ -3507,57 +3605,57 @@ BossTimerFireOnProximity::
 	jp nz, AdvanceToNextCallback
 
 	ld [hl], a
-	ld de, $25f3
+	ld de, TryFireUltraCrusherLaser
 	jp SetCallbackAndDispatch
 
 
-Func_25f3:
-	ld a, [wcf99]
+TryFireUltraCrusherLaser:
+	ld a, [wBossFiringSequenceIndex]
 	call GetEntityStructPointer
 	inc hl
 	inc hl
 	ld a, [hl]
 	add $10
 	ld b, a
-	ld de, wc780 + 2
+	ld de, wEntityTable + 2
 	ld a, [de]
 	add $10
 	cp b
-	jr c, jr_262a
+	jr c, .setFireCallback
 
 	ld a, [de]
 	sub $10
 	cp b
-	jr nc, jr_262a
+	jr nc, .setFireCallback
 
 	ld c, $18
 	ld a, [de]
 	add $04
 	cp b
-	jr nc, jr_2618
+	jr nc, .trySpawnShot
 
 	ld c, $00
 
-jr_2618:
+.trySpawnShot:
 	ld b, $10
-	ld de, wSpawnPos
+	ld de, wEnemyShotSpawnY
 	ld a, [de]
 	or a
-	jr nz, jr_262a
+	jr nz, .setFireCallback
 
-	call ComputeOffsetPosition
-	ld de, $1141
+	call StoreOffsetEntityPosition
+	ld de, TrySpawnAlternateEnemyProjectile
 	call FindFreeCallbackSlot
 
-jr_262a:
-	ld de, BossTimerFireOnProximity
+.setFireCallback:
+	ld de, UpdateUltraCrusherShotTimer
 	jp SetCallbackAndDispatch
 
 
-EnemyTimerSpawnCycler:
-	ld a, [wcac1]
+TryFireDestructorOrb:
+	ld a, [wBossEncounterEnding]
 	or a
-	jp nz, FreeEntitySlot
+	jp nz, RemoveCurrentCallback
 
 	ld hl, $0002
 	add hl, bc
@@ -3567,19 +3665,19 @@ EnemyTimerSpawnCycler:
 	ld [hl], a
 	jp nz, AdvanceToNextCallback
 
-	ld de, $264c
+	ld de, InitializeDestructorOrb
 	call FindFreeCallbackSlot
 	jp AdvanceToNextCallback
 
 
-SpawnCyclerEnemy:
-	ld bc, $26f4
+InitializeDestructorOrb:
+	ld bc, DestructorOrbInitTemplate
 	xor a
 	ld d, a
 	ld e, a
-	ld [wEntitySpawnFlag], a
-	call AllocateEnemyPoolSlot
-	jp c, FreeEntitySlot
+	ld [wInitialObjCollisionFlag], a
+	call FindFreeEntitySlot
+	jp c, RemoveCurrentCallback
 
 	ld hl, wCurrentCallbackStatePtr
 	ld a, [hli]
@@ -3587,41 +3685,41 @@ SpawnCyclerEnemy:
 	ld l, a
 	ld a, [wAllocatedEntityIndex]
 	ld [hl], a
-	ld de, $266b
+	ld de, ConfigureDestructorOrb
 	jp SetCallbackAndDispatch
 
 
-CyclerSetVelocity:
+ConfigureDestructorOrb:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld hl, $0004
 	add hl, bc
-	ld a, [wcace]
+	ld a, [wNextDestructorOrbDirection]
 	ld [hl], a
 	inc a
 	and $03
-	ld [wcace], a
+	ld [wNextDestructorOrbDirection], a
 	ld a, [hli]
 	ld b, h
 	ld c, l
 	add a
 	ld l, a
 	ld h, 0
-	ld de, unkData_26ec
+	ld de, DestructorOrbMovementTable
 	add hl, de
 	ld a, [hli]
 	ld [bc], a
 	inc bc
 	ld a, [hl]
 	ld [bc], a
-	ld hl, wChildSpawnPos
+	ld hl, wEnemyFiringSequenceSpawnY
 	ld a, [hli]
 	ld e, [hl]
 	ld d, a
-	ld bc, $26f4
-	call InitEntityPositionAndVelocities
-	ld de, $26fc
-	call SetEntityDataPointer
+	ld bc, DestructorOrbInitTemplate
+	call ResetEntityAttributes
+	ld de, DestructorOrbGraphics
+	call SetEntityGraphicsPointer
 	ld hl, wEntityStructPtr
 	ld a, [hli]
 	ld h, [hl]
@@ -3630,11 +3728,11 @@ CyclerSetVelocity:
 	add hl, de
 	xor a
 	ld [hl], a
-	ld de, $26b1
+	ld de, UpdateDestructorOrbMovement
 	jp SetCallbackAndDispatch
 
 
-Func_26b1:
+UpdateDestructorOrbMovement:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld hl, $0005
@@ -3643,14 +3741,14 @@ Func_26b1:
 	ld e, [hl]
 	ld d, a
 	call AddVelocityToEntityCoords
-	ld de, $26c5
+	ld de, UpdateDestructorOrbStatus
 	jp SetCallbackAndDispatch
 
 
-Func_26c5:
-	call IsEnemyOnScreen
+UpdateDestructorOrbStatus:
+	call CheckEntityOutOfBounds
 	or a
-	jp nz, FreeEntityAndClearStruct
+	jp nz, FreeEntityAndRemoveCallback
 
 	ld hl, wEntityStructPtr
 	ld a, [hli]
@@ -3661,23 +3759,26 @@ Func_26c5:
 	ld d, $12
 	ld a, [hli]
 	cp [hl]
-	jp c, ScoreEnemyKill
+	jp c, HandleEnemyDefeat
 
-	ld de, $26e3
+	ld de, CheckDestructorOrbCollision
 	jp SetCallbackAndDispatch
 
 
-Func_26e3:
-	call CheckRegularEnemyCollision
-	ld de, $26b1
+CheckDestructorOrbCollision:
+	call CheckEnemyCollisionWithPlayer
+	ld de, UpdateDestructorOrbMovement
 	jp SetCallbackAndDispatch
 
-unkData_26ec:
-	db $fc, $fc, $04, $fc, $04, $04, $fc, $04, $12, $08, $08, $00, $00, $10, $10, $01
+DestructorOrbMovementTable:
+	db $fc, $fc, $04, $fc, $04, $04, $fc, $04
+DestructorOrbInitTemplate:
+	db $12, $08, $08, $00, $00, $10, $10, $01
+DestructorOrbGraphics:
 	db $7a, $00, $7a, $20
 
-StageTimerStart:
-	ld a, [wcaca]
+WaitForBossFiringStart:
+	ld a, [wBossActive]
 	or a
 	jp z, AdvanceToNextCallback
 
@@ -3685,73 +3786,73 @@ StageTimerStart:
 	add hl, bc
 	xor a
 	ld [hl], a
-	ld de, $2713
+	ld de, UpdateBossFiringTimer
 	jp SetCallbackAndDispatch
 
 
-Func_2713:
+UpdateBossFiringTimer:
 	ld hl, $0016
 	add hl, bc
 	inc [hl]
 	ld a, [hl]
 	and $07
-	jr z, jr_2723
+	jr z, .firingTimerComplete
 
-	ld de, $275c
+	ld de, CheckBossFiringActive
 	jp SetCallbackAndDispatch
 
 
-jr_2723:
+.firingTimerComplete:
 	xor a
 	ld b, a
 	ld a, [wCurrentStage]
 	cp $05
-	jr z, jr_272e
+	jr z, .updateTimer
 
 	ld b, $03
 
-jr_272e:
+.updateTimer:
 	ld a, b
 	ld [hl], a
-	ld de, $2736
+	ld de, TryFireBossShot
 	jp SetCallbackAndDispatch
 
 
-StageTimerSpawnSprite:
-	ld de, wSpawnPos
+TryFireBossShot:
+	ld de, wEnemyShotSpawnY
 	ld a, [de]
 	or a
-	jr nz, jr_2756
+	jr nz, .setFiringActiveCallback
 
-	ld de, $278d
+	ld de, BossFiringPositionSequence
 	ld bc, $0f58
 	ld a, [wCurrentStage]
 	cp $05
-	jr nz, jr_274d
+	jr nz, .scheduleProjectile
 
 	ld bc, $0f80
 
-jr_274d:
-	call FetchTimerSprite
-	ld de, Func_1083
+.scheduleProjectile:
+	call PrepareBossProjectileSpawn
+	ld de, TrySpawnEnemyProjectile
 	call FindFreeCallbackSlot
 
-jr_2756:
-	ld de, $275c
+.setFiringActiveCallback:
+	ld de, CheckBossFiringActive
 	jp SetCallbackAndDispatch
 
 
-Func_275c:
-	ld a, [wcac1]
+CheckBossFiringActive:
+	ld a, [wBossEncounterEnding]
 	or a
-	jp nz, FreeEntitySlot
+	jp nz, RemoveCurrentCallback
 
-	ld de, $2713
+	ld de, UpdateBossFiringTimer
 	jp SetCallbackAndDispatch
 
 
-FetchTimerSprite:
-	ld hl, wcf99
+PrepareBossProjectileSpawn:
+	ld hl, wBossFiringSequenceIndex
 	ld a, [hl]
 	and $1f
 	inc [hl]
@@ -3762,8 +3863,8 @@ FetchTimerSprite:
 	and $0f
 	ld h, b
 	ld l, c
-	call LookupPairAndAddScroll
-	ld hl, wSpawnPos
+	call ApplyHorizontalScrollOffsetToCoordinatePair
+	ld hl, wEnemyShotSpawnY
 	ld a, d
 	ld [hli], a
 	ld [hl], e
@@ -3775,7 +3876,7 @@ FetchTimerSprite:
 	ret
 
 
-Func_278d:
+BossFiringPositionSequence:
 	dec b
 	ld b, $03
 	inc c
@@ -3800,7 +3901,8 @@ Func_278d:
 	ld bc, $0009
 	dec bc
 	ld b, $0f
-	ld a, [wcaca]
+WaitForBossAlternateFiringStart:
+	ld a, [wBossActive]
 	or a
 	jp z, AdvanceToNextCallback
 
@@ -3808,73 +3910,74 @@ Func_278d:
 	add hl, bc
 	xor a
 	ld [hl], a
-	ld [wcfa4], a
-	ld de, $27c3
+	ld [wBossAlternateFiringPositionCounter], a
+	ld de, UpdateBossAlternateFiringTimer
 	jp SetCallbackAndDispatch
 
 
-BossTimerWait:
+UpdateBossAlternateFiringTimer:
 	ld hl, $0016
 	add hl, bc
 	inc [hl]
 	ld a, [hl]
 	cp $0d
-	jr z, jr_27d3
+	jr z, .firingTimerComplete
 
-	ld de, $280b
+	ld de, CheckBossAlternateFiringActive
 	jp SetCallbackAndDispatch
 
 
-jr_27d3:
+.firingTimerComplete:
 	xor a
 	ld [hl], a
-	ld de, $27db
+	ld de, TryFireBossAlternateShot
 	jp SetCallbackAndDispatch
 
 
-BossTimerSpawnFromTable:
-	ld de, wSpawnPos
+TryFireBossAlternateShot:
+	ld de, wEnemyShotSpawnY
 	ld a, [de]
 	or a
-	jr nz, jr_2805
+	jr nz, .setFiringActiveCallback
 
-	ld hl, wcfa4
+	ld hl, wBossAlternateFiringPositionCounter
 	ld a, [hl]
 	and $03
 	inc [hl]
-	ld de, $2818
+	ld de, BossAlternateShotCoordinateIndices
 	ld l, a
 	ld h, 0
 	add hl, de
 	ld a, [hl]
 	and $03
 	ld hl, $0f7a
-	call LookupPairAndAddScroll
-	ld hl, wSpawnPos
+	call ApplyHorizontalScrollOffsetToCoordinatePair
+	ld hl, wEnemyShotSpawnY
 	ld a, d
 	ld [hli], a
 	ld [hl], e
-	ld de, $1141
+	ld de, TrySpawnAlternateEnemyProjectile
 	call FindFreeCallbackSlot
 
-jr_2805:
-	ld de, $280b
+.setFiringActiveCallback:
+	ld de, CheckBossAlternateFiringActive
 	jp SetCallbackAndDispatch
 
 
-Func_280b:
-	ld a, [wcac1]
+CheckBossAlternateFiringActive:
+	ld a, [wBossEncounterEnding]
 	or a
-	jp nz, FreeEntitySlot
+	jp nz, RemoveCurrentCallback
 
-	ld de, $27c3
+	ld de, UpdateBossAlternateFiringTimer
 	jp SetCallbackAndDispatch
 
 
-Func_2818:
+BossAlternateShotCoordinateIndices:
 	ld bc, $0102
 	nop
-	ld a, [wcaca]
+WaitForFinalBossFiringStart:
+	ld a, [wBossActive]
 	or a
 	jp z, AdvanceToNextCallback
 
@@ -3882,56 +3985,56 @@ Func_2818:
 	add hl, bc
 	xor a
 	ld [hl], a
-	ld [wcf99], a
-	ld de, $2832
+	ld [wBossFiringSequenceIndex], a
+	ld de, UpdateFinalBossFiringTimer
 	jp SetCallbackAndDispatch
 
 
-Func_2832:
+UpdateFinalBossFiringTimer:
 	ld hl, $0016
 	add hl, bc
 	ld a, [hl]
 	inc a
 	and $0f
 	ld [hl], a
-	jr z, jr_2843
+	jr z, .tryShot
 
-	ld de, $2865
+	ld de, CheckFinalBossFiringActive
 	jp SetCallbackAndDispatch
 
 
-jr_2843:
-	ld de, $2849
+.tryShot:
+	ld de, TryFireFinalBossAimedShot
 	jp SetCallbackAndDispatch
 
 
-BossTimerSpawnSpriteB:
-	ld de, wSpawnPos
+TryFireFinalBossAimedShot:
+	ld de, wEnemyShotSpawnY
 	ld a, [de]
 	or a
-	jr nz, jr_285f
+	jr nz, .setFiringCallback
 
-	ld de, $2872
+	ld de, FinalBossFiringPositionSequence
 	ld bc, $0fa2
-	call FetchTimerSprite
-	ld de, Func_1083
+	call PrepareBossProjectileSpawn
+	ld de, TrySpawnEnemyProjectile
 	call FindFreeCallbackSlot
 
-jr_285f:
-	ld de, $2865
+.setFiringCallback:
+	ld de, CheckFinalBossFiringActive
 	jp SetCallbackAndDispatch
 
 
-Func_2865:
-	ld a, [wcac1]
+CheckFinalBossFiringActive:
+	ld a, [wBossEncounterEnding]
 	or a
-	jp nz, FreeEntitySlot
+	jp nz, RemoveCurrentCallback
 
-	ld de, $2832
+	ld de, UpdateFinalBossFiringTimer
 	jp SetCallbackAndDispatch
 
 
-Func_2872:
+FinalBossFiringPositionSequence:
 	inc bc
 	ld bc, $0002
 	ld bc, $0302
@@ -3958,17 +4061,17 @@ Func_2872:
 
 	ld a, [bc]
 	call GetEntityStructPointer
-	ld de, $169b
-	call SetEntityDataPointer
-	ld de, $28a9
+	ld de, PlayerSpriteData
+	call SetEntityGraphicsPointer
+	ld de, MovePlayerUp
 	jp SetCallbackAndDispatch
 
 
-BossTimerMovePhase1:
+MovePlayerUp:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld de, $f800
-	call MoveEntityByCarryVelocity
+	call MoveEntityWithFractionalVelocity
 	ld hl, wCurrentCallbackStatePtr
 	ld a, [hli]
 	ld h, [hl]
@@ -3982,15 +4085,15 @@ BossTimerMovePhase1:
 
 	xor a
 	ld [hl], a
-	ld de, $28cc
+	ld de, MovePlayerDownLeft
 	jp SetCallbackAndDispatch
 
 
-BossTimerMovePhase2:
+MovePlayerDownLeft:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld de, $08f8
-	call MoveEntityByCarryVelocity
+	call MoveEntityWithFractionalVelocity
 	ld hl, wCurrentCallbackStatePtr
 	ld a, [hli]
 	ld h, [hl]
@@ -4005,11 +4108,11 @@ BossTimerMovePhase2:
 	xor a
 	ld [hli], a
 	ld [hli], a
-	ld de, $28f0
+	ld de, UpdatePlayerStageExitMovement
 	jp SetCallbackAndDispatch
 
 
-BossTimerFinalMove:
+UpdatePlayerStageExitMovement:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld hl, $000f
@@ -4017,14 +4120,14 @@ BossTimerFinalMove:
 	ld a, [hl]
 	xor $01
 	ld [hli], a
-	jr nz, jr_28ff
+	jr nz, .movePlayer
 
 	dec [hl]
 
-jr_28ff:
+.movePlayer:
 	ld a, [hl]
-	call AddFixedPointToEntityX
-	ld hl, wXCarry
+	call CalculateYMovement
+	ld hl, wCalculatedYMovement
 	ld d, [hl]
 	ld e, $00
 	call AddVelocityToEntityCoords
@@ -4038,51 +4141,51 @@ jr_28ff:
 	jp c, AdvanceToNextCallback
 
 	ld a, $01
-	ld hl, wcac6
+	ld hl, wPlayerTransitionComplete
 	ld [hli], a
 	ld [hl], a
 	ld a, [wCurrentStage]
 	cp $06
-	jr z, jr_292d
+	jr z, .stageSevenNext
 
-jr_2927:
-	ld de, FinalBossWait
+.setWaitForStageReady:
+	ld de, WaitForStageReady
 	jp SetCallbackAndDispatch
 
-jr_292d:
-	ld a, [wca22]
+.stageSevenNext:
+	ld a, [wSecondStageEventParamMask]
 	cp $0f
-	jr nz, jr_2927
+	jr nz, .setWaitForStageReady
 
-	ld de, $2983
+	ld de, WaitForMotherAtenaSetup
 	jp SetCallbackAndDispatch
 
-FinalBossWait:
-	ld a, [wcac9]
+WaitForStageReady:
+	ld a, [wStageReady]
 	or a
 	jp z, AdvanceToNextCallback
 
-	ld de, $2947
+	ld de, ConfigurePlayerForNextStage
 	jp SetCallbackAndDispatch
 
 
-FinalBossInit:
+ConfigurePlayerForNextStage:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld de, $0f
 	add hl, de
 	xor a
 	ld [hl], a
-	ld bc, $1694
+	ld bc, PlayerInitTemplate
 	ld de, $a050
-	call InitEntityPositionAndVelocities
-	ld de, $169b
-	call SetEntityDataPointer
-	ld de, $2966
+	call ResetEntityAttributes
+	ld de, PlayerSpriteData
+	call SetEntityGraphicsPointer
+	ld de, MovePlayerToStageStartPosition
 	jp SetCallbackAndDispatch
 
 
-FinalBossDescend:
+MovePlayerToStageStartPosition:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld de, $ff00
@@ -4096,59 +4199,59 @@ FinalBossDescend:
 	cp $60
 	jp nz, AdvanceToNextCallback
 
-	ld de, $16ce
+	ld de, PlayerMovementCallback
 	jp SetCallbackAndDispatch
 
 
-FinalBossStage6Wait:
-	ld a, [wca2d]
+WaitForMotherAtenaSetup:
+	ld a, [wMotherAtenaSetup]
 	or a
 	jp z, AdvanceToNextCallback
 
-	ld de, $2990
+	ld de, ConfigurePlayerStage8
 	jp SetCallbackAndDispatch
 
 
-FinalBossStage6Init:
+ConfigurePlayerStage8:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld de, $0f
 	add hl, de
 	xor a
 	ld [hl], a
-	ld bc, $1694
+	ld bc, PlayerInitTemplate
 	ld de, $3c98
-	call InitEntityPositionAndVelocities
-	ld de, $2af0
-	call SetEntityDataPointer
-	ld de, $29af
+	call ResetEntityAttributes
+	ld de, Stage8PlayerGraphics
+	call SetEntityGraphicsPointer
+	ld de, WaitForStage8Ready
 	jp SetCallbackAndDispatch
 
 
-Func_29af:
-	ld a, [wcac9]
+WaitForStage8Ready:
+	ld a, [wStageReady]
 	or a
 	jp z, AdvanceToNextCallback
 
-	ld de, $29bc
+	ld de, WaitForStage8LeftScroll
 	jp SetCallbackAndDispatch
 
 
-Func_29bc:
+WaitForStage8LeftScroll:
 	ldh a, [rSCX]
 	cp $11
 	jp nc, AdvanceToNextCallback
 
-	ld de, $29c9
+	ld de, MovePlayerShipsStage8Left
 	jp SetCallbackAndDispatch
 
 
-FinalBossStage6Scroll:
+MovePlayerShipsStage8Left:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld a, $f8
-	call AddFixedPointToEntityY
-	ld a, [wYCarry]
+	call CalculateXMovement
+	ld a, [wCalculatedXMovement]
 	ld e, a
 	ld d, 0
 	call AddVelocityToEntityCoords
@@ -4162,92 +4265,94 @@ FinalBossStage6Scroll:
 	cp $38
 	jp nc, AdvanceToNextCallback
 
-	ld de, $3207
+	ld de, WaitAndClearCreditIndex
 	call FindFreeCallbackSlot
-	jp FreeEntityAndClearStruct
+	jp FreeEntityAndRemoveCallback
 
-SpawnStageBanner:
-	ld bc, StageBannerDef
-	call SpawnStageEnemy
+InitializeStageAnnouncement:
+	ld bc, StageAnnouncementEntityTemplate
+	call TryInitializeEntityInFreeSlot
 	or a
-	jp z, FreeEntitySlot
+	jp z, RemoveCurrentCallback
 
-	ld de, $2a02
+	ld de, ConfigureStageAnnouncement
 	jp SetCallbackAndDispatch
 
 
-StageBannerInit:
+ConfigureStageAnnouncement:
 	ld a, [bc]
 	call GetEntityStructPointer
-	ld bc, StageBannerDef
-	ld de, CreditsSpawnSecondBanner
-	call InitEntityPositionAndVelocities
+	ld bc, StageAnnouncementEntityTemplate
+	ld de, InitializeMotherAtenaBow
+	call ResetEntityAttributes
 	ld a, [wCurrentStage]
 	dec a
 	add a
 	ld l, a
 	ld h, 0
-	ld de, StageBannerTextPointers
+	ld de, StageAnnouncementGraphicsTable
 	add hl, de
 	ld a, [hli]
 	ld d, [hl]
 	ld e, a
-	call SetEntityDataPointer
-	ld de, Func_2a27
+	call SetEntityGraphicsPointer
+	ld de, WaitForStageAnnouncementDismissal
 	jp SetCallbackAndDispatch
 
-Func_2a27:
-	ld a, [wcac9]
+WaitForStageAnnouncementDismissal:
+	ld a, [wStageReady]
 	or a
 	jp z, AdvanceToNextCallback
 
-	ld [wcac9], a
-	jp FreeEntityAndClearStruct
+	ld [wStageReady], a
+	jp FreeEntityAndRemoveCallback
 
-StageBannerDef:
+StageAnnouncementEntityTemplate:
 	db $27, $08, $08, $00, $00, $10, $10, $01
 
-StageBannerTextPointers:
-	dw unkData_2a48
-	dw unkData_2a64
-	dw unkData_2a80
-	dw unkData_2a9c
-	dw unkData_2ab8
-	dw unkData_2ad4
+StageAnnouncementGraphicsTable:
+	dw Stage1AnnouncementGraphics
+	dw Stage2AnnouncementGraphics
+	dw Stage3AnnouncementGraphics
+	dw Stage4AnnouncementGraphics
+	dw Stage5AnnouncementGraphics
+	dw Stage6AnnouncementGraphics
 
-unkData_2a48:
+Stage1AnnouncementGraphics:
 	db $d8, $00, $da, $00, $b4, $00, $c0, $00
 	db $bc, $00, $00, $00, $a2, $00, $00, $00
 	db $d6, $00, $bc, $00, $b4, $00, $ba, $00
 	db $e4, $00, $00, $00
 
-unkData_2a64:
+Stage2AnnouncementGraphics:
 	db $d8, $00, $da, $00, $b4, $00, $c0, $00
 	db $bc, $00, $00, $00, $a4, $00, $00, $00
 	db $d6, $00, $bc, $00, $b4, $00, $ba, $00
 	db $e4, $00, $00, $00
 
-unkData_2a80:
+Stage3AnnouncementGraphics:
 	db $d8, $00, $da, $00, $b4, $00, $c0, $00
 	db $bc, $00, $00, $00, $a6, $00, $00, $00
 	db $d6, $00, $bc, $00, $b4, $00, $ba, $00
 	db $e4, $00, $00, $00
 
-unkData_2a9c:
+Stage4AnnouncementGraphics:
 	db $d8, $00, $da, $00, $b4, $00, $c0, $00
 	db $bc, $00, $00, $00, $a8, $00, $00, $00
 	db $d6, $00, $bc, $00, $b4, $00, $ba, $00
 	db $e4, $00, $00, $00
 
-unkData_2ab8:
+Stage5AnnouncementGraphics:
 	db $d8, $00, $da, $00, $b4, $00, $c0, $00, $bc, $00, $00, $00, $aa, $00, $00, $00
 	db $d6, $00, $bc, $00, $b4, $00, $ba, $00, $e4, $00, $00, $00
 
-unkData_2ad4:
+Stage6AnnouncementGraphics:
 	db $d8, $00, $da, $00, $b4, $00, $c0, $00, $bc, $00, $00, $00, $ac, $00, $00, $00
-	db $d6, $00, $bc, $00, $b4, $00, $ba, $00, $e4, $00, $00, $00, $02, $00, $04, $00
+	db $d6, $00, $bc, $00, $b4, $00, $ba, $00, $e4, $00, $00, $00
+Stage8PlayerGraphics:
+	db $02, $00, $04, $00
 
-StageClearWait::
+SetupStageTransition::
 	ld hl, wCurrentCallbackStatePtr
 	ld a, [hli]
 	ld h, [hl]
@@ -4258,49 +4363,49 @@ StageClearWait::
 	jp c, AdvanceToNextCallback
 
 	ld a, $01
-	ld [wcac5], a
-	ld bc, $2b6d
-	call SpawnStageEnemy
+	ld [wStageTransitionActive], a
+	ld bc, NextStageObjInitTemplate
+	call TryInitializeEntityInFreeSlot
 	or a
-	jp z, FreeEntitySlot
+	jp z, RemoveCurrentCallback
 
-	ld a, [wCurrentMusic]
-	call unk_001_4bd1
-	ld a, [wPowerLevel]
-	ld [wca2c], a
-	ld de, $2b22
+	ld a, [wCurrentMusicPlaybackSlot]
+	call StopAudioPlayback
+	ld a, [wWeaponPowerLevel]
+	ld [wEnemyShotSpeedLevel], a
+	ld de, ConfigureNextStageObj
 	jp SetCallbackAndDispatch
 
 
-StageClearInit:
+ConfigureNextStageObj:
 	ld a, [bc]
 	call GetEntityStructPointer
-	ld bc, $2b6d
-	ld de, CreditsSpawnSecondBanner
-	call InitEntityPositionAndVelocities
-	ld de, $2b75
-	call SetEntityDataPointer
-	ld de, $2b3b
+	ld bc, NextStageObjInitTemplate
+	ld de, InitializeMotherAtenaBow
+	call ResetEntityAttributes
+	ld de, NextStageObjGraphics
+	call SetEntityGraphicsPointer
+	ld de, WaitForStageTransition
 	jp SetCallbackAndDispatch
 
 
-StageClearWaitText:
-	ld a, [wcac7]
+WaitForStageTransition:
+	ld a, [wPlayerExitPositionReached]
 	or a
 	jp z, AdvanceToNextCallback
 
-	call LookupMusicTableByte
+	call GetCurrentPlaybackStatus
 	or a
 	jp nz, AdvanceToNextCallback
 
 	inc a
-	ld [wcacb], a
-	ld de, $2b53
+	ld [wPlayerExitAllowed], a
+	ld de, WaitAndSetRequestNextStageCallback
 	jp SetCallbackAndDispatch
 
 
-StageClearNext:
-	ld a, [wcac6]
+WaitAndSetRequestNextStageCallback:
+	ld a, [wPlayerTransitionComplete]
 	or a
 	jp z, AdvanceToNextCallback
 
@@ -4310,15 +4415,17 @@ StageClearNext:
 	ld c, a
 	ld a, [bc]
 	call GetEntityStructPointer
-	ld de, NextStage
+	ld de, RequestNextStage
 	call FindFreeCallbackSlot
-	jp FreeEntityAndClearStruct
+	jp FreeEntityAndRemoveCallback
 
-unkData_2b6d:
-	db $25, $08, $08, $00, $00, $10, $10, $01, $ce, $00, $bc, $00, $e2, $00, $da, $00
+NextStageObjInitTemplate:
+	db $25, $08, $08, $00, $00, $10, $10, $01
+NextStageObjGraphics:
+	db $ce, $00, $bc, $00, $e2, $00, $da, $00
 	db $00, $00, $d8, $00, $da, $00, $b4, $00, $c0, $00, $bc, $00
 
-unkData_2b89:
+NextStageWideGraphics:
 	db $ce, $00, $bc, $00, $e2, $00, $da, $00, $00, $00, $00, $00, $00, $00, $00, $00
 	db $d8, $00, $da, $00, $b4, $00, $c0, $00, $bc, $00, $00, $00, $00, $00, $00, $00
 	db $cc, $00, $b4, $00, $ba, $00, $00, $00, $d8, $00, $bc, $00, $b4, $00, $00, $00
@@ -4332,67 +4439,71 @@ unkData_2b89:
 	db $be, $00, $c4, $00, $ce, $00, $b4, $00, $ca, $00, $00, $00, $00, $00, $00, $00
 	db $cc, $00, $c4, $00, $d8, $00, $d8, $00, $c4, $00, $d0, $00, $ce, $00, $00, $00
 
-GameOverCheckLives:
-	ld a, [wLives]
+StartGameOverSequence:
+	ld a, [wPlayerLives]
 	or a
-	jr z, jr_2c59
+	jr z, .setupForFade
 
 	xor a
-	ld [wLives], a
-	ld de, AscendPlayerAfterRespawn
+	ld [wPlayerLives], a
+	ld de, MovePlayerBackToStage
 	jp SetCallbackAndDispatch
 
-jr_2c59:
+.setupForFade:
 	xor a
-	ld [wFadeoutCounter], a
-	ld de, FadeOutScreen
+	ld [wGameOverFadeTimer], a
+	ld de, UpdateGameOverFadeOut
 	jp SetCallbackAndDispatch
 
-WaitStartButton:
-	ld a, [wJoypadDown]
+WaitForGameOverStartPress:
+	ld a, [wJoypadHeld]
 	and $08
 	jp z, AdvanceToNextCallback
 
 	ld a, $01
-	ld [wcffa], a
-	ld [wcffb], a
-	ld [wGameOverDelayCounter], a
-	jp FreeEntitySlot
+	ld [wStartAlreadyHeld], a
+	ld [wSelectAlreadyHeld], a
+	ld [wGameOverExitTimer], a
+	jp RemoveCurrentCallback
 
-UpdateTopScore:
+UpdateHighScore:
 	ld c, 8
-	ld de, wScore
-	ld hl, wTopScore
-jr_2c81:
+	ld de, wPlayerScore
+	ld hl, wHighScore
+.checkNextDigit:
 	ld a, [de]
 	cp [hl]
 	ret c
-	jr nz, jr_2c8c
+	jr nz, .copyPlayerScore
 
 	inc de
 	inc hl
 	dec c
-	jr nz, jr_2c81
+	jr nz, .checkNextDigit
 	ret
 
-jr_2c8c:
+.copyPlayerScore:
 	ld c, 8
-	ld hl, wScore
-	ld de, wTopScore
-.loop
+	ld hl, wPlayerScore
+	ld de, wHighScore
+.copyBytes
 	ld a, [hli]
 	ld [de], a
 	inc de
 	dec c
-	jr nz, .loop
+	jr nz, .copyBytes
 	ret
 
-unkData_2c9b:
-	db $99, $cf, $09, $c0, $b4, $cc, $bc, $00, $d0, $de, $bc, $d6, $00, $9a, $0f, $09
-	db $da, $d0, $d2, $00, $d8, $b8, $d0, $d6, $bc, $00, $9a, $71, $05, $d8, $b8, $d0
+GameOverTilePackets:
+	db $99, $cf, $09, $c0, $b4, $cc, $bc, $00, $d0, $de, $bc, $d6, $00
+TopScoreTilePackets:
+	db $9a, $0f, $09
+	db $da, $d0, $d2, $00, $d8, $b8, $d0, $d6, $bc, $00
+ScoreTilePackets:
+	db $9a, $71, $05, $d8, $b8, $d0
 	db $d6, $bc, $00
 
-FinalStageClearWait::
+SetupStageSixTransition::
 	ld hl, wCurrentCallbackStatePtr
 	ld a, [hli]
 	ld h, [hl]
@@ -4403,26 +4514,26 @@ FinalStageClearWait::
 	jp c, AdvanceToNextCallback
 
 	ld a, $01
-	ld [wcac5], a
-	ld a, [wCurrentMusic]
-	call unk_001_4bd1
-	call UpdateTopScore
-	ld de, $2cdf
+	ld [wStageTransitionActive], a
+	ld a, [wCurrentMusicPlaybackSlot]
+	call StopAudioPlayback
+	call UpdateHighScore
+	ld de, WaitForStageSixTransition
 	jp SetCallbackAndDispatch
 
 
-FinalStageClearWaitText:
-	ld a, [wcac7]
+WaitForStageSixTransition:
+	ld a, [wPlayerExitPositionReached]
 	or a
 	jp z, AdvanceToNextCallback
 
-	ld [wcacb], a
-	ld de, $2cef
+	ld [wPlayerExitAllowed], a
+	ld de, WaitStageSixAndSetRequestNextStageCallback
 	jp SetCallbackAndDispatch
 
 
-FinalStageClearNext:
-	ld a, [wcac6]
+WaitStageSixAndSetRequestNextStageCallback:
+	ld a, [wPlayerTransitionComplete]
 	or a
 	jp z, AdvanceToNextCallback
 
@@ -4432,34 +4543,34 @@ FinalStageClearNext:
 	ld c, a
 	ld a, [bc]
 	call GetEntityStructPointer
-	ld de, NextStage
+	ld de, RequestNextStage
 	call FindFreeCallbackSlot
-	jp FreeEntitySlot
+	jp RemoveCurrentCallback
 
 
-InterStageCutsceneStart:
-	ld bc, $2f9b
-	call SpawnStageEnemy
+InitializeStageSevenCutscene:
+	ld bc, FinalBossCutsceneInitTemplate
+	call TryInitializeEntityInFreeSlot
 	or a
-	jp z, FreeEntitySlot
+	jp z, RemoveCurrentCallback
 
-	ld de, $2d19
+	ld de, ConfigureFinalBossCutsceneEntity
 	jp SetCallbackAndDispatch
 
 
-Func_2d19:
+ConfigureFinalBossCutsceneEntity:
 	ld a, [bc]
 	call GetEntityStructPointer
-	ld bc, $2f9b
+	ld bc, FinalBossCutsceneInitTemplate
 	ld de, $6872
-	call InitEntityPositionAndVelocities
-	ld de, $2fa3
-	call SetEntityDataPointer
-	ld de, $2d32
+	call ResetEntityAttributes
+	ld de, FinalBossCutsceneGraphics
+	call SetEntityGraphicsPointer
+	ld de, WaitForFinalBossCutsceneDelay
 	jp SetCallbackAndDispatch
 
 
-Func_2d32:
+WaitForFinalBossCutsceneDelay:
 	ld hl, $0010
 	add hl, bc
 	inc [hl]
@@ -4467,11 +4578,11 @@ Func_2d32:
 	and $ff
 	jp nz, AdvanceToNextCallback
 
-	ld de, $2d43
+	ld de, UpdateFinalBossCutsceneDestruction
 	jp SetCallbackAndDispatch
 
 
-InterStageCutsceneAnimate:
+UpdateFinalBossCutsceneDestruction:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld hl, $001c
@@ -4485,32 +4596,32 @@ InterStageCutsceneAnimate:
 	ld a, [hl]
 	inc [hl]
 	cp $07
-	jp z, FreeEntityAndClearStruct
+	jp z, FreeEntityAndRemoveCallback
 
 	push hl
-	ld hl, $2fc7
-	call Call_001_465d
+	ld hl, FinalBossCutsceneDestructionSmokeOffsets
+	call TriggerSmokeEffect
 	pop hl
 	ld a, [hl]
 	cp $04
 	jp nz, AdvanceToNextCallback
 
-	ld de, $2d71
+	ld de, InitializeCutscenePlayerEntity
 	call FindFreeCallbackSlot
 	jp AdvanceToNextCallback
 
 
-Func_2d71:
-	ld bc, $2faf
-	call SpawnStageEnemy
+InitializeCutscenePlayerEntity:
+	ld bc, PlayerShipCutsceneInitTemplate
+	call TryInitializeEntityInFreeSlot
 	or a
-	jp z, FreeEntitySlot
+	jp z, RemoveCurrentCallback
 
-	ld de, $2d81
+	ld de, ConfigureCutscenePlayerEntity
 	jp SetCallbackAndDispatch
 
 
-InterStageScrollerInit:
+ConfigureCutscenePlayerEntity:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld hl, $0008
@@ -4520,49 +4631,49 @@ InterStageScrollerInit:
 	ld [hl], a
 	ld hl, $0018
 	add hl, bc
-	ld bc, $2faf
+	ld bc, PlayerShipCutsceneInitTemplate
 	ld de, $606a
-	call InitEntityPositionAndVelocities
-	ld de, $2fb7
-	call SetEntityDataPointer
-	ld de, $2da5
+	call ResetEntityAttributes
+	ld de, PlayerShipCutsceneGraphics
+	call SetEntityGraphicsPointer
+	ld de, UpdateCutscenePlayerShipMovement
 	jp SetCallbackAndDispatch
 
 
-InterStageScrollerMove:
+UpdateCutscenePlayerShipMovement:
 	ld a, [bc]
 	call GetEntityStructPointer
 	inc hl
 	ld a, [hl]
 	cp $f0
-	jr nc, jr_2dbf
+	jr nc, .startTextDisplay
 
 	ld hl, $0008
 	add hl, bc
 	ld a, [hli]
 	ld e, [hl]
 	ld d, a
-	call MoveEntityByCarryVelocity
-	ld de, $2dd5
+	call MoveEntityWithFractionalVelocity
+	ld de, AccelerateCutscenePlayerShip
 	jp SetCallbackAndDispatch
 
 
-jr_2dbf:
+.startTextDisplay:
 	call ClearCurrentEntityStruct
-	ld a, [wca22]
+	ld a, [wSecondStageEventParamMask]
 	cp $0f
-	jr nz, jr_2dcf
+	jr nz, .alternatePath
 
-	ld de, $2ded
+	ld de, QueueFinalMissionText
 	jp SetCallbackAndDispatch
 
 
-jr_2dcf:
-	ld de, $2e5b
+.alternatePath:
+	ld de, QueueFinalMissionTextAlternate
 	jp SetCallbackAndDispatch
 
 
-Func_2dd5:
+AccelerateCutscenePlayerShip:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld hl, $0007
@@ -4571,67 +4682,67 @@ Func_2dd5:
 	inc a
 	and $03
 	ld [hli], a
-	jr nz, jr_2de7
+	jr nz, .setMovementCallback
 
 	dec [hl]
 	inc hl
 	dec [hl]
 
-jr_2de7:
-	ld de, $2da5
+.setMovementCallback:
+	ld de, UpdateCutscenePlayerShipMovement
 	jp SetCallbackAndDispatch
 
 
-CutsceneText1:
+QueueFinalMissionText:
 	ld hl, $0018
 	add hl, bc
 	xor a
 	ld [hl], a
 	ld a, $0e
-	ld [wCutsceneCopyLen], a
-	ld de, $2fdb
-	ld hl, wCutsceneCopySrc
+	ld [wTextCopyLength], a
+	ld de, FinalMissionText
+	ld hl, wTextCopySourcePointer
 	ld a, e
 	ld [hli], a
 	ld [hl], d
 	ld de, $9a2e
 	ld a, e
-	ld hl, wCutsceneCopyDst
+	ld hl, wTextCopyDestinationPointer
 	ld [hli], a
 	ld [hl], d
 	ld a, $01
-	ld [wCutsceneCopyFlag], a
-	ld [wcad8], a
-	ld de, $2e18
+	ld [wTextCopyPending], a
+	ld [wNextCreditsEntryIndex], a
+	ld de, QueueIsOverText
 	jp SetCallbackAndDispatch
 
 
-CutsceneText2:
-	ld a, [wCutsceneCopyFlag]
+QueueIsOverText:
+	ld a, [wTextCopyPending]
 	or a
 	jp nz, AdvanceToNextCallback
 
 	ld a, $0e
-	ld [wCutsceneCopyLen], a
-	ld de, $2fe9
-	ld hl, wCutsceneCopySrc
+	ld [wTextCopyLength], a
+	ld de, IsOverText
+	ld hl, wTextCopySourcePointer
 	ld a, e
 	ld [hli], a
 	ld [hl], d
 	ld de, $9a4e
 	ld a, e
-	ld hl, wCutsceneCopyDst
+	ld hl, wTextCopyDestinationPointer
 	ld [hli], a
 	ld [hl], d
 	ld a, $01
-	ld [wCutsceneCopyFlag], a
-	ld [wcad8], a
-	ld de, $2e44
+	ld [wTextCopyPending], a
+	ld [wNextCreditsEntryIndex], a
+	ld de, WaitThenEndStageSevenCutscene
 	jp SetCallbackAndDispatch
 
 
-Func_2e44:
-	ld a, [wCutsceneCopyFlag]
+WaitThenEndStageSevenCutscene:
+	ld a, [wTextCopyPending]
 	or a
 	jp nz, AdvanceToNextCallback
 
@@ -4642,60 +4753,60 @@ Func_2e44:
 	or a
 	jp nz, AdvanceToNextCallback
 
-	ld de, NextStage
+	ld de, RequestNextStage
 	jp SetCallbackAndDispatch
 
 
-CutsceneTextAlt1:
+QueueFinalMissionTextAlternate:
 	ld hl, $0018
 	add hl, bc
 	xor a
 	ld [hl], a
 	ld a, $0e
-	ld [wCutsceneCopyLen], a
-	ld de, $2ff7
-	ld hl, wCutsceneCopySrc
+	ld [wTextCopyLength], a
+	ld de, FinalMissionTextDuplicate
+	ld hl, wTextCopySourcePointer
 	ld a, e
 	ld [hli], a
 	ld [hl], d
 	ld de, $9a2e
 	ld a, e
-	ld hl, wCutsceneCopyDst
+	ld hl, wTextCopyDestinationPointer
 	ld [hli], a
 	ld [hl], d
 	ld a, $01
-	ld [wCutsceneCopyFlag], a
-	ld [wcad8], a
-	ld de, $2e86
+	ld [wTextCopyPending], a
+	ld [wNextCreditsEntryIndex], a
+	ld de, QueueIsOverTextAlternate
 	jp SetCallbackAndDispatch
 
 
-CutsceneTextAlt2:
-	ld a, [wCutsceneCopyFlag]
+QueueIsOverTextAlternate:
+	ld a, [wTextCopyPending]
 	or a
 	jp nz, AdvanceToNextCallback
 
 	ld a, $0e
-	ld [wCutsceneCopyLen], a
-	ld de, $3005
-	ld hl, wCutsceneCopySrc
+	ld [wTextCopyLength], a
+	ld de, IsOverTextLeftTrimmed
+	ld hl, wTextCopySourcePointer
 	ld a, e
 	ld [hli], a
 	ld [hl], d
 	ld de, $9a4e
 	ld a, e
-	ld hl, wCutsceneCopyDst
+	ld hl, wTextCopyDestinationPointer
 	ld [hli], a
 	ld [hl], d
 	ld a, $01
-	ld [wCutsceneCopyFlag], a
-	ld [wcad8], a
-	ld de, $2eb2
+	ld [wTextCopyPending], a
+	ld [wNextCreditsEntryIndex], a
+	ld de, WaitThenEndStageSevenCutsceneAlternate
 	jp SetCallbackAndDispatch
 
 
-Func_2eb2:
-	ld a, [wCutsceneCopyFlag]
+WaitThenEndStageSevenCutsceneAlternate:
+	ld a, [wTextCopyPending]
 	or a
 	jp nz, AdvanceToNextCallback
 
@@ -4706,23 +4817,23 @@ Func_2eb2:
 	or a
 	jp nz, AdvanceToNextCallback
 
-	ld de, NextStage
+	ld de, RequestNextStage
 	jp SetCallbackAndDispatch
 
 
-FinalStageCreditsTransition:
-	ld de, CreditsSetup
+InitializeStageEightCredits:
+	ld de, SetupMotherAtenaInitCallbacks
 	call FindFreeCallbackSlot
-	ld de, $2ed5
+	ld de, WaitThenScrollBackgroundLeft
 	jp SetCallbackAndDispatch
 
 
-Func_2ed5:
-	ld a, [wcac9]
+WaitThenScrollBackgroundLeft:
+	ld a, [wStageReady]
 	or a
 	jp z, AdvanceToNextCallback
 
-	ld hl, wca80
+	ld hl, wBackgroundScrollTimer
 	ld a, [hl]
 	or a
 	jp nz, AdvanceToNextCallback
@@ -4733,119 +4844,139 @@ Func_2ed5:
 	cp $11
 	jp nc, AdvanceToNextCallback
 
-	jp FreeEntitySlot
+	jp RemoveCurrentCallback
 
 
-EndScreenInit:
-	ld bc, EndScreenDef
-	call SpawnStageEnemy
+InitializeCreditsEndEntity:
+	ld bc, CreditsEndEntityInitTemplate
+	call TryInitializeEntityInFreeSlot
 	or a
-	jp z, FreeEntitySlot
+	jp z, RemoveCurrentCallback
 
-	ld de, $2f01
+	ld de, ConfigureCreditsEndEntity
 	jp SetCallbackAndDispatch
 
 
-Func_2f01:
+ConfigureCreditsEndEntity:
 	ld a, [bc]
 	call GetEntityStructPointer
-	ld bc, EndScreenDef
+	ld bc, CreditsEndEntityInitTemplate
 	ld de, $a048
-	call InitEntityPositionAndVelocities
-	ld de, $2f95
-	call SetEntityDataPointer
-	ld de, $2f1a
+	call ResetEntityAttributes
+	ld de, CreditsEndObjectGraphics
+	call SetEntityGraphicsPointer
+	ld de, UpdateCreditsEndEntityMovement
 	jp SetCallbackAndDispatch
 
 
-Func_2f1a:
+UpdateCreditsEndEntityMovement:
 	ld a, [bc]
 	call GetEntityStructPointer
 	inc hl
 	ld a, [hl]
 	cp $30
-	jr c, jr_2f37
+	jr c, .displayScore
 
 	ld d, b
 	ld e, c
 	ld a, $fc
-	call AddFixedPointToEntityX
-	ld a, [wXCarry]
+	call CalculateYMovement
+	ld a, [wCalculatedYMovement]
 	ld d, a
 	ld e, 0
 	call AddVelocityToEntityCoords
 	jp AdvanceToNextCallback
 
-jr_2f37:
-	ld de, Func_2f3d
+.displayScore:
+	ld de, QueueDisplayScoreAndFinishCredits
 	jp SetCallbackAndDispatch
 
-Func_2f3d:
-	ld hl, wcaf0
-	ld de, ScoreLabelText
+QueueDisplayScoreAndFinishCredits:
+	ld hl, wFinalScoreTextBuffer
+	ld de, FinalScoreTextPrefix
 	ld b, 6
-.asm_2f45
+.copyBytes
 	ld a, [de]
 	ld [hli], a
 	inc de
 	dec b
-	jr nz, .asm_2f45
+	jr nz, .copyBytes
 
 	ld hl, wcaf6
-	ld de, wScore
+	ld de, wPlayerScore
 	ld b, 7
-.copy_digit
+.copyPlayerScore
 	ld a, [de]
 	or $f0
 	ld [hli], a
 	inc de
 	dec b
-	jr nz, .copy_digit
+	jr nz, .copyPlayerScore
 
 	ld a, $0e
-	ld [wCutsceneCopyLen], a
-	ld de, wcaf0
-	ld hl, wCutsceneCopySrc
+	ld [wTextCopyLength], a
+	ld de, wFinalScoreTextBuffer
+	ld hl, wTextCopySourcePointer
 	ld a, e
 	ld [hli], a
 	ld [hl], d
 
 	ld de, $9a25
 	ld a, e
-	ld hl, wCutsceneCopyDst
+	ld hl, wTextCopyDestinationPointer
 	ld [hli], a
 	ld [hl], d
 
 	ld a, $01
-	ld [wCutsceneCopyFlag], a
-	ld [wcad8], a
-	ld [wcffc], a
-	ld [wEndScreen], a
+	ld [wTextCopyPending], a
+	ld [wNextCreditsEntryIndex], a
+	ld [wHardModeUnlocked], a
+	ld [wEnableQuickSoftReset], a
 
-	ld a, [wca2e]
+	ld a, [wGameMode]
 	or a
-	jp z, FreeEntitySlot
+	jp z, RemoveCurrentCallback
 
-	ld [wca2f], a
-	jp FreeEntitySlot
+	ld [wEnableAltProjectileMovement], a
+	jp RemoveCurrentCallback
 
-EndScreenDef:
-	db $13, $08, $08, $00, $00, $10, $10, $01, $bc, $00, $ce, $00, $ba, $00, $13, $08
-	db $08, $00, $00, $10, $10, $01, $80, $00, $82, $00, $84, $00, $00, $00, $00, $00
-	db $00, $00, $24, $08, $08, $00, $00, $10, $10, $01, $5a, $00, $5c, $00, $00, $00
-	db $00, $00, $00, $00, $00, $00, $5e, $00, $60, $00, $04, $04, $00, $04, $04, $00
-	db $00, $fc, $fc, $00, $00, $00, $fc, $fc, $fc, $04, $00, $04, $04, $fc, $be, $c4
-	db $ce, $b4, $ca, $bf, $cc, $c4, $d8, $d8, $c4, $d0, $ce, $bf, $bf, $bf, $bf, $c4
-	db $d8, $bf, $d0, $de, $bc, $d6, $bf, $bf, $bf, $bf, $be, $c4, $ce, $b4, $ca, $bf
-	db $cc, $c4, $d8, $d8, $c4, $d0, $ce, $bf, $c4, $d8, $bf, $d0, $de, $bc, $d6, $bf
+CreditsEndEntityInitTemplate:
+	db $13, $08, $08, $00, $00, $10, $10, $01
+CreditsEndObjectGraphics:
+	db $bc, $00, $ce, $00, $ba, $00
+FinalBossCutsceneInitTemplate:
+	db $13, $08
+	db $08, $00, $00, $10, $10, $01
+FinalBossCutsceneGraphics:
+	db $80, $00, $82, $00, $84, $00, $00, $00, $00, $00
+	db $00, $00
+PlayerShipCutsceneInitTemplate:
+	db $24, $08, $08, $00, $00, $10, $10, $01
+PlayerShipCutsceneGraphics:
+	db $5a, $00, $5c, $00, $00, $00
+	db $00, $00, $00, $00, $00, $00, $5e, $00, $60, $00
+FinalBossCutsceneDestructionSmokeOffsets:
+	db $04, $04, $00, $04, $04, $00
+	db $00, $fc, $fc, $00, $00, $00, $fc, $fc, $fc, $04, $00, $04, $04, $fc
+FinalMissionText:
+	db $be, $c4
+	db $ce, $b4, $ca, $bf, $cc, $c4, $d8, $d8, $c4, $d0, $ce, $bf
+IsOverText:
+	db $bf, $bf, $bf, $c4
+	db $d8, $bf, $d0, $de, $bc, $d6, $bf, $bf, $bf, $bf
+FinalMissionTextDuplicate:
+	db $be, $c4, $ce, $b4, $ca, $bf
+	db $cc, $c4, $d8, $d8, $c4, $d0, $ce, $bf
+IsOverTextLeftTrimmed:
+	db $c4, $d8, $bf, $d0, $de, $bc, $d6, $bf
 	db $bf, $bf, $bf, $bf, $bf, $bf
 
-ScoreLabelText:
+FinalScoreTextPrefix:
 	db $d8, $b8, $d0, $d6, $bc, $bf
 
 INCLUDE "home/credits.asm"
 
-unkData_3529:
+ProtodroidMovementScriptB:
 	db $43, $3e, $4e, $3e, $45, $3d, $a1, $3c, $6f, $3e, $7a, $3e, $3d, $3d, $91, $3c
 	db $43, $3e, $4e, $3e, $45, $3d, $a1, $3c, $6f, $3e, $7a, $3e, $3d, $3d, $05, $00
 	db $91, $3c, $43, $3e, $4e, $3e, $b1, $3c, $01, $3e, $0c, $3e, $91, $3c, $91, $3c
@@ -4859,29 +4990,53 @@ unkData_3529:
 	db $b1, $3c, $89, $3c, $a1, $3c, $b1, $3c, $89, $3c, $a1, $3c, $b1, $3c, $89, $3c
 	db $a1, $3c, $b1, $3c, $89, $3c, $a1, $3c, $b1, $3c, $89, $3c, $a1, $3c, $d1, $3c
 	db $e1, $3c, $d1, $3c, $e1, $3c, $d1, $3c, $e1, $3c, $e1, $3c, $d1, $3c, $e1, $3c
-	db $d1, $3c, $e1, $3c, $4d, $3d, $4d, $3d, $3d, $3d, $3d, $3d, $3d, $3d, $c1, $3c
-	db $c1, $3c, $c1, $3c, $c1, $3c, $c1, $3c, $c1, $3c, $4d, $3d, $4d, $3d, $45, $3d
+	db $d1, $3c, $e1, $3c
+MiditronMovementScriptA:
+	db $4d, $3d, $4d, $3d, $3d, $3d, $3d, $3d, $3d, $3d, $c1, $3c
+	db $c1, $3c, $c1, $3c, $c1, $3c, $c1, $3c, $c1, $3c
+MiditronMovementScriptB:
+	db $4d, $3d, $4d, $3d, $45, $3d
 	db $45, $3d, $45, $3d, $c1, $3c, $c1, $3c, $c1, $3c, $c1, $3c, $c1, $3c, $c1, $3c
+AnthropMovementScriptA:
 	db $4d, $3d, $5d, $3d, $6d, $3d, $5d, $3d, $6d, $3d, $c1, $3c, $c1, $3c, $c1, $3c
-	db $c1, $3c, $c1, $3c, $c1, $3c, $4d, $3d, $65, $3d, $75, $3d, $65, $3d, $75, $3d
-	db $c1, $3c, $c1, $3c, $c1, $3c, $c1, $3c, $c1, $3c, $c1, $3c, $b1, $3c, $4d, $3d
+	db $c1, $3c, $c1, $3c, $c1, $3c
+AnthropMovementScriptB:
+	db $4d, $3d, $65, $3d, $75, $3d, $65, $3d, $75, $3d
+	db $c1, $3c, $c1, $3c, $c1, $3c, $c1, $3c, $c1, $3c, $c1, $3c
+OctopodMovementScriptA:
+	db $b1, $3c, $4d, $3d
 	db $7a, $3e, $85, $3e, $90, $3e, $6f, $3e, $b1, $3c, $b1, $3c, $b1, $3c, $b1, $3c
+OctopodMovementScriptB:
 	db $b1, $3c, $4d, $3d, $4e, $3e, $59, $3e, $64, $3e, $43, $3e, $b1, $3c, $b1, $3c
-	db $b1, $3c, $b1, $3c, $b1, $3c, $b1, $3c, $b1, $3c, $b1, $3c, $b1, $3c, $4e, $3e
+	db $b1, $3c, $b1, $3c
+SkimbotMovementScript:
+	db $b1, $3c, $b1, $3c, $b1, $3c, $b1, $3c, $b1, $3c
+TwerkMovementScript:
+	db $4e, $3e
 	db $43, $3e, $64, $3e, $59, $3e, $b1, $3c, $4e, $3e, $43, $3e, $64, $3e, $59, $3e
-	db $b1, $3c, $4e, $3e, $43, $3e, $64, $3e, $59, $3e, $b1, $3c, $01, $3e, $0c, $3e
+	db $b1, $3c, $4e, $3e, $43, $3e, $64, $3e, $59, $3e, $b1, $3c
+ScarabMovementScriptA:
+	db $01, $3e, $0c, $3e
 	db $eb, $3d, $f6, $3d, $01, $3e, $0c, $3e, $eb, $3d, $f6, $3d, $01, $3e, $0c, $3e
-	db $eb, $3d, $f6, $3d, $a9, $3d, $b4, $3d, $93, $3d, $9e, $3d, $a9, $3d, $b4, $3d
-	db $93, $3d, $9e, $3d, $a9, $3d, $b4, $3d, $93, $3d, $9e, $3d, $4d, $3d, $89, $3c
+	db $eb, $3d, $f6, $3d
+ScarabMovementScriptB:
+	db $a9, $3d, $b4, $3d, $93, $3d, $9e, $3d, $a9, $3d, $b4, $3d
+	db $93, $3d, $9e, $3d, $a9, $3d, $b4, $3d, $93, $3d, $9e, $3d
+MackMovementScript:
+	db $4d, $3d, $89, $3c
 	db $4d, $3d, $89, $3c, $4d, $3d, $89, $3c, $4d, $3d, $89, $3c, $4d, $3d, $89, $3c
 	db $4d, $3d, $89, $3c, $b1, $3c, $3d, $3d, $93, $3d, $9e, $3d, $b1, $3c, $b1, $3c
 	db $b1, $3c, $b1, $3c, $b1, $3c, $45, $3d, $eb, $3d, $f6, $3d, $b1, $3c, $b1, $3c
-	db $b1, $3c, $b1, $3c, $b1, $3c, $91, $3c, $b1, $3c, $a1, $3c, $b1, $3c, $91, $3c
-	db $b1, $3c, $a1, $3c, $b1, $3c, $91, $3c, $b1, $3c, $a1, $3c, $b1, $3c, $a1, $3c
+	db $b1, $3c, $b1, $3c
+WarhawkMovementScriptA:
+	db $b1, $3c, $91, $3c, $b1, $3c, $a1, $3c, $b1, $3c, $91, $3c
+	db $b1, $3c, $a1, $3c, $b1, $3c, $91, $3c, $b1, $3c, $a1, $3c
+WarhawkMovementScriptB:
+	db $b1, $3c, $a1, $3c
 	db $b1, $3c, $91, $3c, $b1, $3c, $a1, $3c, $b1, $3c, $91, $3c, $b1, $3c, $a1, $3c
 	db $b1, $3c, $91, $3c
 
-unkData_373d::
+DestructorMovementScript::
 	db $4d, $3d, $45, $3d, $6f, $3e, $7a, $3e, $91, $3c, $43, $3e, $4e, $3e, $a1, $3c
 	db $59, $3e, $64, $3e, $91, $3c, $85, $3e, $90, $3e, $a1, $3c, $6f, $3e, $7a, $3e
 	db $91, $3c, $43, $3e, $4e, $3e, $a1, $3c, $59, $3e, $64, $3e, $91, $3c, $85, $3e
@@ -4892,7 +5047,7 @@ unkData_373d::
 	db $59, $3e, $64, $3e, $91, $3c, $85, $3e, $90, $3e, $45, $3d, $b1, $3c, $b1, $3c
 	db $b1, $3c
 
-unkData_37bf::
+UltraCrusherMovementScript::
 	db $4d, $3d, $b1, $3c, $b1, $3c, $c1, $3c, $c1, $3c, $a1, $3c, $91, $3c, $91, $3c
 	db $a1, $3c, $b1, $3c, $b1, $3c, $c1, $3c, $c1, $3c, $a1, $3c, $91, $3c, $91, $3c
 	db $a1, $3c, $b1, $3c, $b1, $3c, $c1, $3c, $c1, $3c, $a1, $3c, $91, $3c, $91, $3c
@@ -4911,7 +5066,7 @@ unkData_37bf::
 	db $a1, $3c, $b1, $3c, $b1, $3c, $c1, $3c, $c1, $3c, $a1, $3c, $91, $3c, $91, $3c
 	db $a1, $3c, $b1, $3c, $b1, $3c, $b1, $3c, $b1, $3c
 
-unkData_38c9:
+EpikhanMovementScript:
 	db $4d, $3d, $89, $3c, $a1, $3c, $89, $3c, $91, $3c, $91, $3c, $89, $3c, $a1, $3c
 	db $a1, $3c, $89, $3c, $91, $3c, $91, $3c, $89, $3c, $a1, $3c, $a1, $3c, $89, $3c
 	db $91, $3c, $91, $3c, $89, $3c, $a1, $3c, $a1, $3c, $89, $3c
@@ -4976,7 +5131,7 @@ unkData_38f5:
 	db $55, $3d, $91, $3c, $a1, $3c, $4d, $3d, $91, $3c, $55, $3d, $a1, $3c, $b1, $3c
 	db $b1, $3c, $b1, $3c
 
-unkData_3c89:
+MovementPause8Commands:
 	db $00, $00, $00, $00, $00, $00, $00, $08, $10, $10, $10, $10, $10, $10, $10, $10
 	db $10, $10, $10, $10, $10, $10, $10, $18, $20, $20, $20, $20, $20, $20, $20, $20
 	db $20, $20, $20, $20, $20, $20, $20, $28, $40, $40, $40, $40, $40, $40, $40, $40
@@ -4985,14 +5140,14 @@ unkData_3c89:
 	db $50, $50, $50, $50, $50, $50, $50, $58, $60, $60, $60, $60, $60, $60, $60, $60
 	db $60, $60, $60, $60, $60, $60, $60, $68
 
-unkData_3cf1:
+MovementUpRight16Commands:
 	db $90, $90, $90, $90, $90, $90, $90, $90, $90, $90, $90, $90, $90, $90, $90, $98
 	db $a0, $a0, $a0, $a0, $a0, $a0, $a0, $a0, $a0, $a0, $a0, $a0, $a0, $a0, $a0, $a8
 	db $10, $10, $10, $10, $10, $10, $10, $10, $10, $10, $18, $20, $20, $20, $20, $20
 	db $20, $20, $20, $20, $20, $28, $40, $40, $40, $40, $40, $40, $40, $40, $40, $40
 	db $48, $80, $80, $80, $80, $80, $80, $80, $80, $80, $80, $88
 
-unkData_3d3d:
+MovementRight8Commands:
 	db $10, $10, $10, $10, $10, $10, $10, $18, $20, $20, $20, $20, $20, $20, $20, $28
 	db $40, $40, $40, $40, $40, $40, $40, $48, $80, $80, $80, $80, $80, $80, $80, $88
 	db $50, $50, $50, $50, $50, $50, $50, $58, $60, $60, $60, $60, $60, $60, $60, $68
@@ -5011,7 +5166,7 @@ unkData_3d3d:
 	db $80, $80, $80, $a0, $80, $80, $a0, $80, $a0, $a0, $a8, $a0, $a0, $a0, $20, $a0
 	db $20, $20, $a0, $20, $20, $28
 
-unkData_3e43:
+MovementRightToDownCommands:
 	db $10, $10, $50, $10, $50, $50, $50, $40, $50, $40, $48, $40, $40, $60, $40, $60
 	db $60, $60, $20, $60, $20, $28, $20, $20, $a0, $20, $a0, $a0, $a0, $80, $a0, $80
 	db $88, $80, $80, $90, $80, $90, $90, $90, $10, $90, $10, $18, $20, $20, $60, $20

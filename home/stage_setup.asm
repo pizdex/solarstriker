@@ -1,37 +1,37 @@
-InitGameplay:
+InitializeNewGame:
 	call DisableLCD
 	di
-	call ClearBGMap0
+	call ClearTileMap9800
 
 	ld bc, $20
 	ld hl, vBGMap1
 	call ZeroFill
 
-	ld de, StageTilePointers
-	call LoadStageTileset
+	ld de, StageTileGraphicsTable
+	call CopyStageTileGraphicsToVram
 
-	ld de, StageMapPointers
-	call LoadStageMaps
+	ld de, StageBackgroundDataTable
+	call LoadStageDataToWram
 
-	ld hl, wMapSourcePtr
+	ld hl, wBackgroundRowPosition
 	ld de, $9b82
 	ld a, e
 	ld [hli], a
 	ld [hl], d
-	call BuildTilemap
+	call DrawInitialBackground
 
-	ld de, CompressedStageOverlayRLE
-	call DecompressCompressedMap
+	ld de, InitialHUDTilePackets
+	call DrawBackgroundTilePackets
 
-	ld de, wHudLabel
-	ld hl, ScoreText
+	ld de, wHUDLabelTileBuffer
+	ld hl, ScoreLabelTiles
 	ld b, 5
-.copyText
+CopyScoreLabelLoop:
 	ld a, [hli]
 	ld [de], a
 	inc de
 	dec b
-	jr nz, .copyText
+	jr nz, CopyScoreLabelLoop
 
 	ld de, $8807
 	ld hl, rWY
@@ -44,99 +44,99 @@ InitGameplay:
 	ld a, d
 	ld [hli], a
 	ld [hl], e
-	ld de, SpawnPlayerEntity
+	ld de, InitPlayerEntity
 	call FindFreeCallbackSlot
-	ld de, PowerUpDropTimer
+	ld de, HandleShotRequest
 	call FindFreeCallbackSlot
-	ld de, UpdatePlayerDeathState
+	ld de, UpdatePlayerStatus
 	call FindFreeCallbackSlot
-	ld de, StartStageScript
+	ld de, InitializeStageEventReader
 	call FindFreeCallbackSlot
 
 	ld b, 3
-.asm_05b2
+RegisterPlayerShotInitCallbacks:
 	push bc
-	ld de, SpawnPowerUpPickup
+	ld de, InitializePlayerShot
 	call FindFreeCallbackSlot
 	pop bc
 	dec b
-	jr nz, .asm_05b2
+	jr nz, RegisterPlayerShotInitCallbacks
 
 	xor a
-	ld [wPlayerJoypad], a
-	ld [wFrameReady], a
-	ld [wca54], a
+	ld [wPlayerInput], a
+	ld [wVBlankOccurred], a
+	ld [wPlayerShotAllocationIndex], a
 
 	ld a, %11100111
 	ldh [rLCDC], a
 	ld a, TAC_START + TAC_16KHZ
 	ldh [rTAC], a
 	ld a, 2
-	ld [wLives], a
+	ld [wPlayerLives], a
 	ei
 	jp StartStageMusic
 
-InitStageOrCutscene:
-	ld a, [wCurrentMusic]
-	call unk_001_4bd1
+RunStageTransition:
+	ld a, [wCurrentMusicPlaybackSlot]
+	call StopAudioPlayback
 	di
 	xor a
 	ldh [rTAC], a
 	ldh [rTMA], a
-	ld [wNextStageFlag], a
-	ld [wVBlankEnabled], a
+	ld [wNextStageRequested], a
+	ld [wOAMReady], a
 	call DisableLCD
 
 	ld a, [wCurrentStage]
 	cp 8
-	jr nz, .not_final_cutscene
+	jr nz, SetupNextStage
 
-	bankswitch BANK(unkImage_002_7950)
-	ld hl, unkImage_002_7950
+	bankswitch BANK(Stage8SpriteTileGraphics)
+	ld hl, Stage8SpriteTileGraphics
 	ld de, vTiles0
 	ld bc, $800
 	call CopyBytes
 
-.not_final_cutscene:
-	call ClearBGMap0
-	ld de, StageTilePointers
-	call LoadStageTileset
+SetupNextStage:
+	call ClearTileMap9800
+	ld de, StageTileGraphicsTable
+	call CopyStageTileGraphicsToVram
 
-	ld de, StageMapPointers
-	call LoadStageMaps
+	ld de, StageBackgroundDataTable
+	call LoadStageDataToWram
 
-	call ClearBGMap0
-	ld hl, wMapSourcePtr
+	call ClearTileMap9800
+	ld hl, wBackgroundRowPosition
 	ld de, $9b82
 	ld a, e
 	ld [hli], a
 	ld [hl], d
-	call BuildTilemap
+	call DrawInitialBackground
 
-	ld hl, wca82
+	ld hl, wStageTickCounter
 	xor a
 	ld [hli], a
 	ld [hl], a
 
-	ld hl, wca28
+	ld hl, wPendingHorizontalScrollOffset
 	ld [hli], a
 	ld [hl], a
 
-	ld [wGameOverFlag], a
-	ld [wPlayerHP], a
-	ld [wca81], a
-	ld [wFrameReady], a
-	ld [wcac5], a
-	ld [wca80], a
-	ld [wBossMusicPlaying], a
-	ld [wcad8], a
-	ld [wCutsceneCopyFlag], a
-	ld [wShakeCounter], a
-	ld [wShakeAmount], a
+	ld [wGameOverRequested], a
+	ld [wPlayerDeathRequested], a
+	ld [wDisableBackgroundScroll], a
+	ld [wVBlankOccurred], a
+	ld [wStageTransitionActive], a
+	ld [wBackgroundScrollTimer], a
+	ld [wBossMusicMode], a
+	ld [wNextCreditsEntryIndex], a
+	ld [wTextCopyPending], a
+	ld [wScreenShakeRequested], a
+	ld [wScreenShakeOffset], a
 
 	ld a, [wCurrentStage]
 	cp 7
-	jr nc, .asm_067b
+	jr nc, .postGame
 
 	ld a, $30
 	ldh [rSCX], a
@@ -150,7 +150,7 @@ InitStageOrCutscene:
 	ld a, %11100100
 	ldh [rBGP], a
 
-	ld de, StartStageScript
+	ld de, InitializeStageEventReader
 	call FindFreeCallbackSlot
 
 	ld a, TAC_START + TAC_16KHZ
@@ -159,7 +159,7 @@ InitStageOrCutscene:
 	ldh [rLCDC], a
 	jr StartStageMusic
 
-.asm_067b:
+.postGame:
 	ld a, $50
 	ldh [rSCX], a
 	ld a, $60
@@ -168,12 +168,12 @@ InitStageOrCutscene:
 	ld d, $88
 	ld a, [wCurrentStage]
 	cp 7
-	jr z, .cutscene_1
+	jr z, .setWindowPosition
 
-	call ClearBGMap1
+	call ClearTileMap9C00
 	ld d, $68
 
-.cutscene_1:
+.setWindowPosition:
 	ld hl, rWY
 	ld a, d
 	ld [hli], a
@@ -181,33 +181,33 @@ InitStageOrCutscene:
 	ld [hl], a
 	ld a, %11100100
 	ldh [rBGP], a
-	ld de, StartStageScript
+	ld de, InitializeStageEventReader
 	call FindFreeCallbackSlot
 
 	ld a, [wCurrentStage]
 	cp 8
-	jr z, .final_cutscene
+	jr z, .setupStageEight
 
-	ld de, $2d09
+	ld de, InitializeStageSevenCutscene
 	call FindFreeCallbackSlot
-	jr .asm_06c2
+	jr .finishSetup
 
-.final_cutscene:
+.setupStageEight:
 	xor a
 	ld hl, vBGMap1
 	ld b, BG_MAP_WIDTH - 1
-.loop
+.clearWindowMapBytes
 	ld [hli], a
 	dec b
-	jr nz, .loop
+	jr nz, .clearWindowMapBytes
 
-	ld de, $2ec9
+	ld de, InitializeStageEightCredits
 	call FindFreeCallbackSlot
 
-.asm_06c2:
+.finishSetup:
 	ld a, TAC_START + TAC_16KHZ
 	ldh [rTAC], a
-	ld [wca81], a
+	ld [wDisableBackgroundScroll], a
 	ld a, %11100111
 	ldh [rLCDC], a
 
@@ -218,30 +218,30 @@ StartStageMusic:
 	ld a, [wCurrentStage]
 	cp 7
 	jp z, MainLoop
-	jr c, .asm_06db
+	jr c, GetMusicIndexAndSetupAudio
 	inc b
 
-.asm_06db:
+GetMusicIndexAndSetupAudio:
 	add a
 	ld l, a
 	ld h, 0
-	ld de, StageMusicTable
+	ld de, StageMusicPointerTable
 	add hl, de
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
 	ld a, b
-	call Call_001_49aa
-	ld [wCurrentMusic], a
+	call SetupAudioPlayback
+	ld [wCurrentMusicPlaybackSlot], a
 	ei
 	jp MainLoop
 
-FadeOutScreen:
-	ld hl, wFadeoutCounter
+UpdateGameOverFadeOut:
+	ld hl, wGameOverFadeTimer
 	ld a, [hl]
 	inc [hl]
 	cp $20
-	jr nc, .asm_0705
+	jr nc, .fadeSecondPhase
 
 	ld a, $90
 	ldh [rBGP], a
@@ -249,100 +249,100 @@ FadeOutScreen:
 	ldh [rOBP1], a
 	jp AdvanceToNextCallback
 
-.asm_0705:
+.fadeSecondPhase:
 	cp $30
-	jr nc, .asm_0714
+	jr nc, .fadeLastPhase
 	ld a, %01000000
 	ldh [rBGP], a
 	ldh [rOBP0], a
 	ldh [rOBP1], a
 	jp AdvanceToNextCallback
 
-.asm_0714:
+.fadeLastPhase:
 	cp $40
-	jr nc, .asm_0722
+	jr nc, .setGameOverRequested
 	xor a
 	ldh [rBGP], a
 	ldh [rOBP0], a
 	ldh [rOBP1], a
 	jp AdvanceToNextCallback
 
-.asm_0722:
+.setGameOverRequested:
 	ld a, %11100100
 	ldh [rOBP0], a
 	ldh [rOBP1], a
 	ld a, $01
-	ld [wGameOverFlag], a
-	jp FreeEntitySlot
+	ld [wGameOverRequested], a
+	jp RemoveCurrentCallback
 
-ShowGameOverScreen:
-	ld a, [wCurrentMusic]
-	call unk_001_4bd1
+SetupGameOverScreen:
+	ld a, [wCurrentMusicPlaybackSlot]
+	call StopAudioPlayback
 
 	di
 	xor a
 	ldh [rTAC], a
 	ldh [rTMA], a
-	ld [wVBlankEnabled], a
+	ld [wOAMReady], a
 	call DisableLCD
 
-	bankswitch BANK(unkData_002_6230)
-	ld hl, unkData_002_6230
+	bankswitch BANK(GameOverBackgroundTileGraphics)
+	ld hl, GameOverBackgroundTileGraphics
 	ld de, vTiles2
 	ld bc, $360
 	call CopyBytes
 
-	bankswitch BANK(unkData_003_59c0)
-	ld hl, unkData_003_59c0
+	bankswitch BANK(GameOverBlockDefinitions)
+	ld hl, GameOverBlockDefinitions
 	ld de, wd000
 	ld bc, $200
 	call CopyBytes
 
-	ld hl, unkData_003_5a20
+	ld hl, GameOverBackgroundMap
 	ld de, wd200
 	ld bc, $90
 	call CopyBytes
 
 	bankswitch $01
-	call ClearBGMap0
+	call ClearTileMap9800
 
-	ld hl, wc000
+	ld hl, wShadowOAM
 	ld bc, $c00
 	call ZeroFill
 
-	ld hl, wMapSourcePtr
+	ld hl, wBackgroundRowPosition
 	ld a, $82
 	ld [hli], a
 	ld a, $9b
 	ld [hl], a
-	call BuildTilemap
+	call DrawInitialBackground
 
-	ld de, $2c9b
-	call DecompressCompressedMap
-	ld de, $2ca8
-	call DecompressCompressedMap
-	ld de, $2cb5
-	call DecompressCompressedMap
-	call UpdateTopScore
+	ld de, GameOverTilePackets
+	call DrawBackgroundTilePackets
+	ld de, TopScoreTilePackets
+	call DrawBackgroundTilePackets
+	ld de, ScoreTilePackets
+	call DrawBackgroundTilePackets
+	call UpdateHighScore
 
 ; Copy TopScore and Score into 
 	ld c, 7
 	ld hl, $9a30 ; 16, 17
-	ld de, wTopScore
+	ld de, wHighScore
 	call PrintNum
 	ld c, 7
 	ld hl, $9a90 ; 16, 20
-	ld de, wScore
+	ld de, wPlayerScore
 	call PrintNum
 
 ; Clear first 20 tiles in BGMap1
 	ld hl, vBGMap1
 	xor a
 	ld c, 20
-.loop
+.clearBytes
 	ld [hli], a
 	dec c
-	jr nz, .loop
+	jr nz, .clearBytes
 
 	ld a, $50
 	ldh [rSCY], a
@@ -353,15 +353,15 @@ ShowGameOverScreen:
 	ldh [rOBP0], a
 	ldh [rOBP1], a
 
-	ld de, WaitStartButton
+	ld de, WaitForGameOverStartPress
 	call FindFreeCallbackSlot
 
 	xor a
-	ld [wGameOverDelayCounter], a
-	ld [wFrameReady], a
-	ld hl, unkData_001_5541
-	call Call_001_49aa
-	ld [wCurrentMusic], a
+	ld [wGameOverExitTimer], a
+	ld [wVBlankOccurred], a
+	ld hl, GameOverMusic
+	call SetupAudioPlayback
+	ld [wCurrentMusicPlaybackSlot], a
 
 	ld a, TAC_START + TAC_16KHZ
 	ldh [rTAC], a
@@ -372,16 +372,16 @@ ShowGameOverScreen:
 	ei
 	jp WaitForGameOverDelay
 
-StageMusicTable:
-	dw unkData_001_6210 ; stage 0
-	dw unkData_001_6210 ; stage 1
-	dw unkData_001_6210 ; stage 2
-	dw unkData_001_6b60 ; stage 3
-	dw unkData_001_651d ; stage 4
-	dw unkData_001_6fcf ; stage 5
-	dw unkData_001_70f8 ; stage 6
+StageMusicPointerTable:
+	dw Stage1Music ; stage 0
+	dw Stage1Music ; stage 1
+	dw Stage1Music ; stage 2
+	dw Stage3Music ; stage 3
+	dw Stage4Music ; stage 4
+	dw Stage5Music ; stage 5
+	dw Stage6Music ; stage 6
 
-	dw unkData_001_5603
-	dw unkData_001_5603
-	dw unkData_001_5541
-	dw unkHeader_001_5eb0
+	dw Stage8Music
+	dw Stage8Music
+	dw GameOverMusic
+	dw BossMusic

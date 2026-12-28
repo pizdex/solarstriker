@@ -1,12 +1,12 @@
-unkData_001_5603::
+Stage8Music::
 ; Credits song header
 	db $04, $00
-	dwb unkData_001_5611, $00
-	dwb unkData_001_57b2, $01
-	dwb unkData_001_5931, $02
-	dwb unkData_001_5b44, $03
+	dwb Stage8MusicStream1, $00
+	dwb Stage8MusicStream2, $01
+	dwb Stage8MusicStream3, $02
+	dwb Stage8MusicStream4, $03
 
-unkData_001_5611:
+Stage8MusicStream1:
 	db $f1, $77
 	db $fe, $0e
 	db $f5, $08
@@ -222,7 +222,7 @@ unkData_001_5611:
 	note 4, A_, 4
 	db $ff
 
-unkData_001_57b2:
+Stage8MusicStream2:
 	db $f4, $40
 	db $f8, $01
 	db $fc, $0c
@@ -416,7 +416,7 @@ unkData_001_57b2:
 	note 3, A_, 4
 	db $ff
 
-unkData_001_5931:
+Stage8MusicStream3:
 	db $fe, $0f
 	db $f2, $01
 	db $fc, $0c
@@ -684,5 +684,5 @@ unkData_001_5931:
 	note 2, A_, 4
 	db $ff
 
-unkData_001_5b44:
+Stage8MusicStream4:
 	dr $5b44, $5d41

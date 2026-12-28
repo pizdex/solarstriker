@@ -1,39 +1,39 @@
-AddBCDToScore::
+AddPlayerScore::
 	ld b, a
 	and $0f
 	ld hl, wcf8f
 	dec hl
-.asm_0c5e
+.selectScoreDigit
 	dec hl
 	dec a
-	jr nz, .asm_0c5e
+	jr nz, .selectScoreDigit
 
 	swap b
 	ld a, b
 	and $0f
 
-jr_0c67:
+.addToDigit:
 	add [hl]
 	cp $0a
-	jr nc, jr_0c6e
+	jr nc, .carryToNextDigit
 	ld [hl], a
 	ret
 
-jr_0c6e:
+.carryToNextDigit:
 	sub $0a
 	ld [hld], a
 	ld a, $01
-	jr jr_0c67
+	jr .addToDigit
 
-FormatScoreAndLives:
-	call CheckExtraLifeAward
+UpdatePlayerLivesHUD:
+	call CheckPlayerScoreForExtraLife
 	ld hl, wcf8f
 	ld a, $0b
 	ld [hli], a
 	ld [hli], a
 	dec a
 	ld [hli], a
-	ld a, [wLives]
+	ld a, [wPlayerLives]
 	ld b, a
 	swap a
 	and $0f
@@ -45,38 +45,38 @@ FormatScoreAndLives:
 	ld [hl], a
 	ret
 
-CheckExtraLifeAward:
+CheckPlayerScoreForExtraLife:
 	ld hl, wcf87
 	ld de, 3
 	add hl, de
 	ld a, [hl]
 	or a
-	jr z, jr_0ca7
+	jr z, TryAwardExtraLife
 
 	cp 5
-	jr z, jr_0ca7
+	jr z, TryAwardExtraLife
 
 	ld a, 1
-	ld [wcf96], a
+	ld [wScoreExtraLifeReady], a
 	ret
 
-jr_0ca7:
-	ld a, [wcf96]
+TryAwardExtraLife:
+	ld a, [wScoreExtraLifeReady]
 	or a
 	ret z
 
-	call IncrementLivesBCD
+	call IncrementPlayerLives
 	xor a
-	ld [wcf96], a
+	ld [wScoreExtraLifeReady], a
 	inc a
-	ld hl, unkData_001_5d41
-	call Call_001_49aa
-	ld [wSFXBusyFlag], a
+	ld hl, ExtraLifeSound
+	call SetupAudioPlayback
+	ld [wSoundSuppressionTimer], a
 	ret
 
 ; Life stuff
-IncrementLivesBCD:
-	ld hl, wLives
+IncrementPlayerLives:
+	ld hl, wPlayerLives
 	ld a, [hl]
 	cp $99
 	ret z
@@ -93,8 +93,8 @@ IncrementLivesBCD:
 	ld [hl], a
 	ret
 
-DecrementLivesBCD:
-	ld hl, wLives
+DecrementPlayerLives:
+	ld hl, wPlayerLives
 	dec [hl]
 	ld a, [hl]
 	and $0f

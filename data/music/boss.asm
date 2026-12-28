@@ -1,12 +1,12 @@
-unkHeader_001_5eb0::
+BossMusic::
 ; Boss music
 	db $03, $00
 	dwb NULL, $02
-	dwb unkData_001_5ebd, $00
-	dwb unkData_001_5f02, $01
+	dwb BossMusicStream2, $00
+	dwb BossMusicStream3, $01
 	dw NULL
 
-unkData_001_5ebd:
+BossMusicStream2:
 	db $fe, $0c
 	db $f8, $01
 	db $fc, $01
@@ -43,7 +43,7 @@ unkData_001_5ebd:
 	db $a0, $e6
 	db $ff
 
-unkData_001_5f02:
+BossMusicStream3:
 	db $fe, $0f
 	db $f8, $01
 	db $fc, $0c

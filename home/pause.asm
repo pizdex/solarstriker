@@ -1,140 +1,140 @@
-PauseMenuLoop:
-	ld a, [wCurrentMusic]
-	call unk_001_4bd1
+SetupPauseScreen:
+	ld a, [wCurrentMusicPlaybackSlot]
+	call StopAudioPlayback
 	ld a, $01
-	ld hl, unkHeader_001_5d8a
-	call Call_001_49aa
-	ld [wCurrentMusic], a
+	ld hl, PauseScreenSound
+	call SetupAudioPlayback
+	ld [wCurrentMusicPlaybackSlot], a
 	xor a
-	ld [wPaused], a
-	call SetHudLabelToPause
+	ld [wPauseRequested], a
+	call CopyPauseTilesToBuffer
 
-.asm_0399
-	ld a, [wFrameReady]
+PauseScreenLoop:
+	ld a, [wVBlankOccurred]
 	or a
-	jr z, .asm_0399
+	jr z, PauseScreenLoop
 
 	xor a
-	ld [wVBlankEnabled], a
-	call UpdateHud
-	call UpdateJoypad
-	call BuildOAMFromEntities
-	call unk_001_4c97
-	call LookupMusicTableByte
+	ld [wOAMReady], a
+	call UpdateHUDTilemap
+	call ReadJoypad
+	call BuildShadowOAM
+	call UpdateAudio
+	call GetCurrentPlaybackStatus
 	or a
-	jp nz, .asm_03f6
+	jp nz, .nextLoop
 
-	call TrySoftReset
+	call CheckForSoftReset
 	or a
 	jp nz, SoftReset
 
-	ld hl, wPaused
+	ld hl, wPauseRequested
 	ld a, [hli]
 	or a
-	jr z, .asm_03d5
+	jr z, .waitForInitialStartRelease
 	ld a, [hli]
 	or a
-	jr z, .asm_03e1
+	jr z, .waitForResumePress
 	ld a, [hli]
 	or a
-	jr z, .asm_03ec
+	jr z, .waitForResumeRelease
 
-	ld a, [wJoypadDown]
+	ld a, [wJoypadHeld]
 	and $08
-	jr z, .asm_03fc
+	jr z, .resumeGame
 
-	jr .asm_03f6
+	jr .nextLoop
 
-.asm_03d5:
-	ld a, [wJoypadDown]
+.waitForInitialStartRelease:
+	ld a, [wJoypadHeld]
 	and $08
-	jr nz, .asm_03f6
+	jr nz, .nextLoop
 
 	inc a
 	dec hl
 	ld [hl], a
-	jr .asm_03f6
+	jr .nextLoop
 
-.asm_03e1:
-	ld a, [wJoypadDown]
+.waitForResumePress:
+	ld a, [wJoypadHeld]
 	and $08
-	jr z, .asm_03f6
+	jr z, .nextLoop
 
 	dec hl
 	ld [hl], a
-	jr .asm_03f6
+	jr .nextLoop
 
-.asm_03ec:
-	ld a, [wJoypadDown]
+.waitForResumeRelease:
+	ld a, [wJoypadHeld]
 	and $08
-	jr nz, .asm_03f6
+	jr nz, .nextLoop
 
 	inc a
 	dec hl
 	ld [hl], a
 
-.asm_03f6:
+.nextLoop:
 	xor a
-	ld [wFrameReady], a
-	jr .asm_0399
+	ld [wVBlankOccurred], a
+	jr PauseScreenLoop
 
-.asm_03fc:
-	ld hl, wPaused
+.resumeGame:
+	ld hl, wPauseRequested
 	ld [hli], a
 	ld [hli], a
 	ld [hl], a
-	ld [wFrameReady], a
+	ld [wVBlankOccurred], a
 	ld [wcfa2], a
-	call RestoreHudLabelToScore
+	call CopyScoreTilesToBuffer
 
-	ld a, [wBossMusicPlaying]
+	ld a, [wBossMusicMode]
 	or a
-	jr z, .asm_041f
+	jr z, .selectStageMusic
 
-	ld hl, unkHeader_001_5eb0
-	ld a, [wBossMusicPlaying]
+	ld hl, BossMusic
+	ld a, [wBossMusicMode]
 	dec a
-	jr z, .asm_042d
+	jr z, .startMusicAndResume
 
-	ld hl, unkHeader_001_5f23
-	jr .asm_042d
+	ld hl, AlternateBossMusic
+	jr .startMusicAndResume
 
-.asm_041f:
+.selectStageMusic:
 	ld a, [wCurrentStage]
 	add a
 	ld l, a
 	ld h, 0
-	ld de, StageMusicTable
+	ld de, StageMusicPointerTable
 	add hl, de
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
 
-.asm_042d:
+.startMusicAndResume:
 	xor a
-	call Call_001_49aa
-	ld [wCurrentMusic], a
+	call SetupAudioPlayback
+	ld [wCurrentMusicPlaybackSlot], a
 	jp MainLoop
 
-SetHudLabelToPause:
-	ld de, PauseText
-	ld hl, wHudLabel
+CopyPauseTilesToBuffer:
+	ld de, PauseLabelTiles
+	ld hl, wHUDLabelTileBuffer
 	ld b, 4
-.copy
+TileBufferLoop:
 	ld a, [de]
 	ld [hli], a
 	inc de
 	dec b
-	jr nz, .copy
+	jr nz, TileBufferLoop
 	ret
 
-RestoreHudLabelToScore:
-	ld hl, wHudLabel
-	ld de, ScoreText
+CopyScoreTilesToBuffer:
+	ld hl, wHUDLabelTileBuffer
+	ld de, ScoreLabelTiles
 	ld b, 6
 	ld a, [de]
 	ld [hli], a
 	inc de
 	dec b
-	jr nz, SetHudLabelToPause.copy
+	jr nz, TileBufferLoop
 	ret

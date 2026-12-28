@@ -1,11 +1,11 @@
-unkHeader_001_5d8a::
+PauseScreenSound::
 	db $02, $02
-	dwb unkData_001_5d97, $00
-	dwb unkData_001_5dba, $01
+	dwb PauseScreenSoundStream1, $00
+	dwb PauseScreenSoundStream2, $01
 	dwb NULL, $02
 	dw NULL
 
-unkData_001_5d97:
+PauseScreenSoundStream1:
 ; right ear
 	db $fe, $0f
 	db $f5, $08
@@ -26,7 +26,7 @@ unkData_001_5d97:
 	db $f0, $00
 	db $ff
 
-unkData_001_5dba:
+PauseScreenSoundStream2:
 ; left ear
 	db $fe, $0f
 	db $f4, $80

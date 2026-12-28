@@ -1,18 +1,18 @@
-StartStageScript:
+InitializeStageEventReader:
 	xor a
-	ld hl, wcab2
+	ld hl, wStageEventPointer
 	ld [hli], a
 	ld a, $d8
 	ld [hl], a
-	ld de, RunStageScript
+	ld de, ScheduleStageEvents
 	jp SetCallbackAndDispatch
 
-RunStageScript:
-	ld hl, wcab2
+ScheduleStageEvents:
+	ld hl, wStageEventPointer
 	ld a, [hli]
 	ld b, [hl]
 	ld c, a
-	ld hl, wca82
+	ld hl, wStageTickCounter
 	ld a, [bc]
 	cp [hl]
 	jp nz, AdvanceToNextCallback
@@ -26,16 +26,16 @@ RunStageScript:
 	inc bc
 	ld a, [bc]
 	or a
-	jp z, FreeEntitySlot
+	jp z, RemoveCurrentCallback
 	dec a
-	jp z, NextStage
+	jp z, RequestNextStage
 
 	inc a
 	push bc
 	add a
 	ld l, a
 	ld h, 0
-	ld de, StageScriptCommandTable
+	ld de, StageEventCallbackTable
 	add hl, de
 	ld a, [hli]
 	ld d, [hl]
@@ -46,7 +46,7 @@ RunStageScript:
 	ld hl, wScriptParamHighNibble
 	inc bc
 	ld e, $02
-.asm_0d60:
+UnpackStageEventParameters:
 	ld a, [bc]
 	ld d, a
 	swap a
@@ -57,89 +57,89 @@ RunStageScript:
 	ld [hli], a
 	inc bc
 	dec e
-	jr nz, .asm_0d60
+	jr nz, UnpackStageEventParameters
 
-	ld hl, wcab2
+	ld hl, wStageEventPointer
 	ld a, c
 	ld [hli], a
 	ld [hl], b
 	ld hl, wScriptParamLowNibble
 	ld b, [hl]
-	ld a, [wca22]
+	ld a, [wSecondStageEventParamMask]
 	and b
 	ld [hl], a
 	jp AdvanceToNextCallback
 
-ScrollUpWhileNotBossDead:
-	ld a, [wcac1]
+IncreaseScrollSpeed:
+	ld a, [wBossEncounterEnding]
 	or a
-	jp nz, FreeEntitySlot
+	jp nz, RemoveCurrentCallback
 
 	ld hl, rSCY
 	dec [hl]
 	jp AdvanceToNextCallback
 
-Func_0d8f:
+DisableBackgroundScroll:
 	ld a, $01
-	ld [wca81], a
-	jp FreeEntitySlot
+	ld [wDisableBackgroundScroll], a
+	jp RemoveCurrentCallback
 
-Func_0d97:
+EnableBackgroundScroll:
 	xor a
-	ld [wca81], a
-	jp FreeEntitySlot
+	ld [wDisableBackgroundScroll], a
+	jp RemoveCurrentCallback
 
-Func_0d9e:
+SetAlternatePlayerExitFlag:
 	ld a, $01
 	ld [wcac8], a
-	jp FreeEntitySlot
+	jp RemoveCurrentCallback
 
-Func_0da6:
+ActivateBoss:
 	ld a, $01
-	ld [wcaca], a
-	jp FreeEntitySlot
+	ld [wBossActive], a
+	jp RemoveCurrentCallback
 
-Func_0dae:
+SetStageReady:
 	ld a, $01
-	ld [wcac9], a
+	ld [wStageReady], a
 	xor a
-	ld [wcac1], a
-	jp FreeEntitySlot
+	ld [wBossEncounterEnding], a
+	jp RemoveCurrentCallback
 
-PlayStageMusic:
-	ld hl, wBossMusicPlaying
+StartAlternateBossAudio:
+	ld hl, wBossMusicMode
 	inc [hl]
-	ld hl, unkHeader_001_5f23
+	ld hl, AlternateBossMusic
 	xor a
-	call Call_001_49aa
-	ld [wCurrentMusic], a
-	jp FreeEntitySlot
+	call SetupAudioPlayback
+	ld [wCurrentMusicPlaybackSlot], a
+	jp RemoveCurrentCallback
 
-PlayBossMusic:
-	ld hl, unkHeader_001_5eb0
+StartBossAudio:
+	ld hl, BossMusic
 	xor a
-	call Call_001_49aa
-	ld [wCurrentMusic], a
+	call SetupAudioPlayback
+	ld [wCurrentMusicPlaybackSlot], a
 	ld a, $01
-	ld [wBossMusicPlaying], a
-	jp FreeEntitySlot
+	ld [wBossMusicMode], a
+	jp RemoveCurrentCallback
 
-StopCurrentMusic:
-	ld a, [wCurrentMusic]
-	call unk_001_4bd1
-	jp FreeEntitySlot
+StopStageAudio:
+	ld a, [wCurrentMusicPlaybackSlot]
+	call StopAudioPlayback
+	jp RemoveCurrentCallback
 
-NextStage:
+RequestNextStage:
 	ld a, $01
-	ld [wNextStageFlag], a
+	ld [wNextStageRequested], a
 	ld hl, wCurrentStage
 	inc [hl]
 	ld hl, wcc40
 	ld bc, $200
 	call ZeroFill
-	jp FreeEntitySlot
+	jp RemoveCurrentCallback
 
-LoadStageTileset:
+CopyStageTileGraphicsToVram:
 	bankswitch BANK("bank2")
 	ld a, [wCurrentStage]
 	add a
@@ -157,7 +157,7 @@ LoadStageTileset:
 	ld de, vTiles2
 	jp CopyBytes
 
-LoadStageMaps:
+LoadStageDataToWram:
 	bankswitch BANK("bank3")
 	ld a, [wCurrentStage]
 	add a
@@ -184,7 +184,7 @@ LoadStageMaps:
 	call CopyBytes
 
 	ld a, [wCurrentStage]
-	ld de, StageTilemapPointers
+	ld de, StageEventDataPointerTable
 	add a
 	ld l, a
 	ld h, 0
@@ -199,81 +199,81 @@ LoadStageMaps:
 	bankswitch $01
 	ret
 
-StageMapPointers:
+StageBackgroundDataTable:
 ; Stage 0
-	dw unkData_003_4000
-	dw unkData_003_41b0
+	dw BackgroundBlockDefinitions_0
+	dw BackgroundMap_0
 ; Stage 1
-	dw unkData_003_4000
-	dw unkData_003_42a0
+	dw BackgroundBlockDefinitions_0
+	dw BackgroundMap_1
 ; Stage 2
-	dw unkData_003_4000
-	dw unkData_003_4390
+	dw BackgroundBlockDefinitions_0
+	dw BackgroundMap_2
 ; Stage 3
-	dw unkData_003_4480
-	dw unkData_003_4530
+	dw BackgroundBlockDefinitions_1
+	dw BackgroundMap_3
 ; Stage 4
-	dw unkData_003_4480
-	dw unkData_003_4620
+	dw BackgroundBlockDefinitions_1
+	dw BackgroundMap_4
 ; Stage 5
-	dw unkData_003_4b70
-	dw unkData_003_4d50
+	dw BackgroundBlockDefinitions_2
+	dw BackgroundMap_5
 ; Stage 6
-	dw unkData_003_4b70
-	dw unkData_003_52a0
+	dw BackgroundBlockDefinitions_2
+	dw BackgroundMap_6
 ; Stage 7
-	dw $5ad0
-	dw $5b50
+	dw BackgroundBlockDefinitions_3
+	dw BackgroundMap_7
 ; Stage 8
-	dw $57f0
-	dw $5820
+	dw BackgroundBlockDefinitions_4
+	dw BackgroundMap_8
 
-StageTilePointers:
+StageTileGraphicsTable:
 ; Length, Address
 ; Stage 0
 	dw $350
-	dw unkImage_002_5000
+	dw Stage0To2BackgroundTileGraphics
 ; Stage 1
 	dw $350
-	dw unkImage_002_5000
+	dw Stage0To2BackgroundTileGraphics
 ; Stage 2
 	dw $350
-	dw unkImage_002_5000
+	dw Stage0To2BackgroundTileGraphics
 ; Stage 3
 	dw $640
-	dw unkImage_002_5400
+	dw Stage3And4BackgroundTileGraphics
 ; Stage 4
 	dw $640
-	dw unkImage_002_5400
+	dw Stage3And4BackgroundTileGraphics
 ; Stage 5
 	dw $6b0
-	dw unkImage_002_5a40
+	dw Stage5And6BackgroundTileGraphics
 ; Stage 6
 	dw $6b0
-	dw unkImage_002_5a40
+	dw Stage5And6BackgroundTileGraphics
 ; Stage 7
 	dw $510
-	dw unkImage_002_6d70
+	dw Stage7BackgroundTileGraphics
 ; Stage 8
 	dw $1a0
-	dw unkImage_002_6590
+	dw Stage8BackgroundTileGraphics
 
-StageTilemapPointers:
+StageEventDataPointerTable:
 ; Stage 0
-	dw unkData_003_6000
+	dw Stage0EventStream
 ; Stage 1
-	dw unkData_003_6020
+	dw Stage1EventStream
 ; Stage 2
-	dw unkData_003_6420
+	dw Stage2EventStream
 ; Stage 3
-	dw unkData_003_6820
+	dw Stage3EventStream
 ; Stage 4
-	dw unkData_003_6c20
+	dw Stage4EventStream
 ; Stage 5
-	dw unkData_003_7020
+	dw Stage5EventStream
 ; Stage 6
-	dw unkData_003_7420
+	dw Stage6EventStream
 ; Stage 7
-	dw unkData_003_7820
+	dw Stage7EventStream
 ; Stage 8
-	dw unkData_003_7840
+	dw Stage8EventStream

@@ -1,12 +1,12 @@
-unkData_001_600e::
+StageTransitionMusic::
 ; "Next stage" music
 	db $03, $03
-	dwb unkData_001_601c, $00
-	dwb unkData_001_6047, $01
-	dwb unkData_001_6070, $02
-	dwb unkData_001_60d3, $05
+	dwb StageTransitionMusicStream1, $00
+	dwb StageTransitionMusicStream2, $01
+	dwb StageTransitionMusicStream3, $02
+	dwb StageTransitionMusicStream4, $05
 
-unkData_001_601c:
+StageTransitionMusicStream1:
 	db $fe, $08
 	db $f5, $00
 	db $f4, $40
@@ -30,7 +30,7 @@ unkData_001_601c:
 	db 0, 8
 	db $ff
 
-unkData_001_6047:
+StageTransitionMusicStream2:
 	db $fe, $08
 	db $f0, $03
 	db $f4, $40
@@ -53,7 +53,7 @@ unkData_001_6047:
 	db 0, 8
 	db $ff
 
-unkData_001_6070:
+StageTransitionMusicStream3:
 	db $fe, $0f
 	db $f0, $03
 	db $fc, $0d
@@ -105,7 +105,7 @@ unkData_001_6070:
 	db 0, 8
 	db $ff
 
-unkData_001_60d3:
+StageTransitionMusicStream4:
 	db $f8, $01, $fe, $08, $fd, $00, $f0, $03, $fc, $00, $fe
 	db $06, $fb, $01, $f9, $38, $03, $02, $03, $02, $f0, $01, $fe, $09, $fb, $02, $f9
 	db $50, $02, $02, $fe, $06, $f0, $03, $fb, $01, $f9, $38, $03, $02, $f0, $02, $fe

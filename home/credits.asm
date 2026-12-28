@@ -1,63 +1,63 @@
-CreditsSetup:
-	ld de, CreditsSpawnSecondBanner
+SetupMotherAtenaInitCallbacks:
+	ld de, InitializeMotherAtenaBow
 	call FindFreeCallbackSlot
-	ld de, CreditsSpawnText
+	ld de, InitializeMotherAtenaThruster
 	call FindFreeCallbackSlot
 	ld a, $01
-	ld [wca2d], a
-	ld de, CreditsSpawnMainBanner
+	ld [wMotherAtenaSetup], a
+	ld de, InitializeMotherAtenaBody
 	jp SetCallbackAndDispatch
 
-CreditsSpawnMainBanner:
-	ld bc, CreditsBannerDef
-	call SpawnStageEnemy
+InitializeMotherAtenaBody:
+	ld bc, MotherAtenaBodyInitTemplate
+	call TryInitializeEntityInFreeSlot
 	or a
-	jp z, FreeEntitySlot
+	jp z, RemoveCurrentCallback
 
-	ld de, CreditsInitMainBanner
+	ld de, ConfigureMotherAtenaBody
 	jp SetCallbackAndDispatch
 
-CreditsSpawnSecondBanner:
-	ld bc, $31bb
-	call SpawnStageEnemy
+InitializeMotherAtenaBow:
+	ld bc, MotherAtenaBowInitTemplate
+	call TryInitializeEntityInFreeSlot
 	or a
-	jp z, FreeEntitySlot
+	jp z, RemoveCurrentCallback
 
-	ld de, CreditsInitSecondBanner
+	ld de, ConfigureMotherAtenaBow
 	jp SetCallbackAndDispatch
 
-CreditsInitMainBanner:
+ConfigureMotherAtenaBody:
 	ld a, [bc]
 	call GetEntityStructPointer
-	ld bc, CreditsBannerDef
+	ld bc, MotherAtenaBodyInitTemplate
 	ld de, $30e1
-	call InitEntityPositionAndVelocities
-	ld de, CreditsBannerAnim
-	call SetEntityDataPointer
+	call ResetEntityAttributes
+	ld de, MotherAtenaBodyGraphics
+	call SetEntityGraphicsPointer
 
-	ld de, CreditsScroll
+	ld de, MoveAtenaPartsRightDuringScroll
 	jp SetCallbackAndDispatch
 
-CreditsInitSecondBanner:
+ConfigureMotherAtenaBow:
 	ld a, [bc]
 	call GetEntityStructPointer
-	ld bc, $31bb
+	ld bc, MotherAtenaBowInitTemplate
 	ld de, $4000
-	call InitEntityPositionAndVelocities
-	ld de, $31d4
-	call SetEntityDataPointer
-	ld de, $3082
+	call ResetEntityAttributes
+	ld de, MotherAtenaBowGraphics
+	call SetEntityGraphicsPointer
+	ld de, MoveAtenaPartsRightDuringScroll
 	jp SetCallbackAndDispatch
 
-CreditsScroll:
-	ld hl, wca80
+MoveAtenaPartsRightDuringScroll:
+	ld hl, wBackgroundScrollTimer
 	ld a, [hl]
 	or a
 	jp nz, AdvanceToNextCallback
 
 	ldh a, [rSCX]
 	cp $12
-	jp c, CreditsBannerWaitForScroll
+	jp c, .setDepartureCallback
 
 	ld a, [bc]
 	call GetEntityStructPointer
@@ -65,26 +65,26 @@ CreditsScroll:
 	call AddVelocityToEntityCoords
 	jp AdvanceToNextCallback
 
-CreditsBannerWaitForScroll:
-	ld de, $30a4
+.setDepartureCallback:
+	ld de, WaitForMotherAtenaDeparture
 	jp SetCallbackAndDispatch
 
-Func_30a4:
-	ld a, [wca1c]
+WaitForMotherAtenaDeparture:
+	ld a, [wMotherAtenaDeparture]
 	or a
 	jp z, AdvanceToNextCallback
 
-	ld de, $30b1
+	ld de, UpdateMotherAtenaPartDeparture
 	jp SetCallbackAndDispatch
 
-CreditsBannerScroll:
+UpdateMotherAtenaPartDeparture:
 	ld a, [bc]
 	call GetEntityStructPointer
 	inc hl
 	inc hl
 	ld a, [hl]
 	cp $c0
-	jp nc, FreeEntityAndClearStruct
+	jp nc, FreeEntityAndRemoveCallback
 
 	ld hl, $0004
 	add hl, bc
@@ -92,44 +92,44 @@ CreditsBannerScroll:
 	inc [hl]
 	inc hl
 	and $07
-	jr nz, jr_30c9
+	jr nz, .moveAtena
 
 	inc [hl]
 
-jr_30c9:
+.moveAtena:
 	ld a, [hl]
-	call AddFixedPointToEntityY
-	ld a, [wYCarry]
+	call CalculateXMovement
+	ld a, [wCalculatedXMovement]
 	ld e, a
 	ld d, 0
 	call AddVelocityToEntityCoords
 	jp AdvanceToNextCallback
 
-CreditsSpawnText:
-	ld a, [wca1b]
+InitializeMotherAtenaThruster:
+	ld a, [wCreditsEnded]
 	or a
 	jp z, AdvanceToNextCallback
 
-	ld bc, $31dc
-	call SpawnStageEnemy
+	ld bc, MotherAtenaThrusterInitTemplate
+	call TryInitializeEntityInFreeSlot
 	or a
-	jp z, FreeEntitySlot
+	jp z, RemoveCurrentCallback
 
-	ld de, $30f0
+	ld de, ConfigureMotherAtenaThruster
 	jp SetCallbackAndDispatch
 
 
-Func_30f0:
+ConfigureMotherAtenaThruster:
 	ld a, [bc]
 	call GetEntityStructPointer
-	ld bc, $31dc
+	ld bc, MotherAtenaThrusterInitTemplate
 	ld de, $4012
-	call InitEntityPositionAndVelocities
-	ld de, $3103
+	call ResetEntityAttributes
+	ld de, AnimateThrusterStartup
 	jp SetCallbackAndDispatch
 
 
-CreditsTextCycleA:
+AnimateThrusterStartup:
 	ld a, [bc]
 	call GetEntityStructPointer
 	inc bc
@@ -145,28 +145,28 @@ CreditsTextCycleA:
 	ld a, [hl]
 	inc [hl]
 	cp $04
-	jr z, jr_312c
+	jr z, .moveToNextPhase
 
 	and $01
 	add a
 	ld l, a
 	ld h, 0
-	ld de, $31dd
+	ld de, MotherAtenaThrusterStartupFrameTable
 	add hl, de
 	ld a, [hli]
 	ld d, [hl]
 	ld e, a
-	call SetEntityDataPointer
+	call SetEntityGraphicsPointer
 	jp AdvanceToNextCallback
 
-jr_312c:
+.moveToNextPhase:
 	xor a
 	ld [bc], a
-	ld de, $3134
+	ld de, AnimateThrusterSecondPhase
 	jp SetCallbackAndDispatch
 
 
-CreditsTextCycleB:
+AnimateThrusterSecondPhase:
 	ld a, [bc]
 	call GetEntityStructPointer
 	inc bc
@@ -182,37 +182,37 @@ CreditsTextCycleB:
 	ld a, [hl]
 	inc [hl]
 	cp $03
-	jr z, jr_315b
+	jr z, .movetoDeparture
 
 	add a
 	ld l, a
 	ld h, 0
-	ld de, $31e1
+	ld de, MotherAtenaThrusterSecondPhaseFrameTable
 	add hl, de
 	ld a, [hli]
 	ld d, [hl]
 	ld e, a
-	call SetEntityDataPointer
+	call SetEntityGraphicsPointer
 	jp AdvanceToNextCallback
 
 
-jr_315b:
+.movetoDeparture:
 	xor a
 	ld [bc], a
 	inc a
-	ld [wca1c], a
-	ld de, $3167
+	ld [wMotherAtenaDeparture], a
+	ld de, UpdateMotherAtenaThrusterDeparture
 	jp SetCallbackAndDispatch
 
 
-CreditsTextScroll:
+UpdateMotherAtenaThrusterDeparture:
 	ld a, [bc]
 	call GetEntityStructPointer
 	inc hl
 	inc hl
 	ld a, [hl]
 	cp $c0
-	jp nc, CreditsTextFinish
+	jp nc, .removeAtena
 
 	ld hl, $0004
 	add hl, bc
@@ -220,14 +220,14 @@ CreditsTextScroll:
 	inc [hl]
 	inc hl
 	and $07
-	jr nz, jr_317f
+	jr nz, .moveAtena
 
 	inc [hl]
 
-jr_317f:
+.moveAtena:
 	ld a, [hl]
-	call AddFixedPointToEntityY
-	ld a, [wYCarry]
+	call CalculateXMovement
+	ld a, [wCalculatedXMovement]
 	ld e, a
 	ld d, 0
 	call AddVelocityToEntityCoords
@@ -247,30 +247,40 @@ jr_317f:
 	add a
 	ld l, a
 	ld h, 0
-	ld de, CreditsTextAnimTable
+	ld de, MotherAtenaThrusterDepartureFrameTable
 	add hl, de
 	ld a, [hli]
 	ld d, [hl]
 	ld e, a
-	call SetEntityDataPointer
+	call SetEntityGraphicsPointer
 	jp AdvanceToNextCallback
 
-CreditsTextFinish:
+.removeAtena:
 	ld a, [bc]
 	call GetEntityStructPointer
-	ld de, $2ef1
+	ld de, InitializeCreditsEndEntity
 	call FindFreeCallbackSlot
-	jp FreeEntityAndClearStruct
+	jp FreeEntityAndRemoveCallback
 
-CreditsBannerDef:
-	db $34, $14
+MotherAtenaBodyInitTemplate:
+	db $34
+MotherAtenaBowInitTemplate:
+	db $14
 
-CreditsBannerAnim:
+MotherAtenaBodyGraphics:
 	db $06, $00, $08, $00, $0a, $00, $0c, $00, $0e, $00, $10, $00, $12, $00
-	db $14, $00, $16, $00, $18, $00, $1a, $00, $1c, $00, $1e, $00, $20, $00, $22, $00
-	db $24, $00, $12, $eb, $31, $ef, $31, $f3, $31, $f7, $31, $fb, $31
+	db $14, $00, $16, $00, $18, $00, $1a, $00, $1c, $00
+MotherAtenaBowGraphics:
+	db $1e, $00, $20, $00, $22, $00
+	db $24, $00
+MotherAtenaThrusterInitTemplate:
+	db $12
+MotherAtenaThrusterStartupFrameTable:
+	db $eb, $31, $ef, $31
+MotherAtenaThrusterSecondPhaseFrameTable:
+	db $f3, $31, $f7, $31, $fb, $31
 
-CreditsTextAnimTable:
+MotherAtenaThrusterDepartureFrameTable:
 	db $ff, $31, $03
 	db $32, $00, $00, $26, $00, $00, $00, $28, $00, $00, $00, $2a, $00, $00, $00, $2c
 	db $00, $2e, $00, $30, $00
@@ -279,7 +289,7 @@ CreditsTextAnimTable:
 	db $36, $00
 	db $38, $00
 
-CreditsShowLines:
+WaitAndClearCreditIndex:
 	ld hl, 4
 	add hl, bc
 	inc [hl]
@@ -288,59 +298,59 @@ CreditsShowLines:
 	jp nz, AdvanceToNextCallback
 
 	xor a
-	ld [wcad8], a
-	ld de, CreditsNextLine
+	ld [wNextCreditsEntryIndex], a
+	ld de, StartNextCreditsGroup
 	jp SetCallbackAndDispatch
 
-CreditsNextLine:
-	call DisplayNextCreditLine
+StartNextCreditsGroup:
+	call QueueNextCreditsEntryDisplay
 	ld a, $90
 	ldh [rWX], a
-	ld de, CreditsWaitLine
+	ld de, WaitAndQueueNextCredits
 	jp SetCallbackAndDispatch
 
-CreditsWaitLine:
-	ld a, [wCutsceneCopyFlag]
+WaitAndQueueNextCredits:
+	ld a, [wTextCopyPending]
 	or a
 	jp nz, AdvanceToNextCallback
 
-	call DisplayNextCreditLine
-	ld a, [wcad8]
+	call QueueNextCreditsEntryDisplay
+	ld a, [wNextCreditsEntryIndex]
 	cp 2 ; +2
-	jr z, .asm_3264
+	jr z, .setSlideCreditsLeft
 	cp 5 ; +3
-	jr z, .asm_3264
+	jr z, .setSlideCreditsLeft
 	cp 8 ; +3
-	jr z, .asm_3264
+	jr z, .setSlideCreditsLeft
 	cp 10 ; +2
-	jr z, .asm_3264
+	jr z, .setSlideCreditsLeft
 	cp 13 ; +3
-	jr z, .asm_3264
+	jr z, .setSlideCreditsLeft
 	cp 15 ; +2
-	jr z, .asm_3264
+	jr z, .setSlideCreditsLeft
 	cp 18 ; +3
-	jr z, .asm_3264
+	jr z, .setSlideCreditsLeft
 	cp 20 ; +2
-	jr z, .asm_3264
+	jr z, .setSlideCreditsLeft
 	cp 22 ; +2
-	jr z, .asm_3264
+	jr z, .setSlideCreditsLeft
 	cp 24 ; +2
-	jr z, .asm_3264
+	jr z, .setSlideCreditsLeft
 	cp 28 ; +4
-	jr z, .asm_3264
+	jr z, .setSlideCreditsLeft
 
 	jp AdvanceToNextCallback
 
-.asm_3264
-	ld de, CreditsScrollWindow
+.setSlideCreditsLeft
+	ld de, SlideCreditsWindowLeft
 	jp SetCallbackAndDispatch
 
-CreditsScrollWindow:
-	ld a, [wCutsceneCopyFlag]
+SlideCreditsWindowLeft:
+	ld a, [wTextCopyPending]
 	or a
 	jp nz, AdvanceToNextCallback
 
-	ld hl, wcad1
+	ld hl, wCreditsWindowSlideCounter
 	ld a, [hl]
 	inc a
 	ld [hl], a
@@ -353,22 +363,22 @@ CreditsScrollWindow:
 	cp $08
 	jp nc, AdvanceToNextCallback
 
-	ld de, $328c
+	ld de, CheckCreditsEnd
 	jp SetCallbackAndDispatch
 
 
-CreditsCheckDone:
-	ld hl, wcad8
+CheckCreditsEnd:
+	ld hl, wNextCreditsEntryIndex
 	ld a, [hli]
 	cp $1c
-	jr nz, jr_329c
+	jr nz, .waitAndMoveToNextCreditsGroup
 
 	ld a, $01
-	ld [wca1b], a
-	jp FreeEntitySlot
+	ld [wCreditsEnded], a
+	jp RemoveCurrentCallback
 
 
-jr_329c:
+.waitAndMoveToNextCreditsGroup:
 	inc [hl]
 	ld a, [hl]
 	cp $e0
@@ -376,40 +386,40 @@ jr_329c:
 
 	xor a
 	ld [hl], a
-	ld de, $321b
+	ld de, StartNextCreditsGroup
 	jp SetCallbackAndDispatch
 
-DisplayNextCreditLine:
-	ld a, [wcad8]
+QueueNextCreditsEntryDisplay:
+	ld a, [wNextCreditsEntryIndex]
 	ld b, a
 	ld a, $11
-	ld [wCutsceneCopyLen], a
+	ld [wTextCopyLength], a
 	ld a, b
 	add a
 	ld l, a
 	ld h, 0
-	ld de, unkData_3315
+	ld de, CreditsTextPointerTable
 	add hl, de
 	ld a, [hli]
 	ld e, [hl]
-	ld hl, wCutsceneCopySrc
+	ld hl, wTextCopySourcePointer
 	ld [hli], a
 	ld [hl], e
 	ld a, b
 	add a
 	ld l, a
 	ld h, 0
-	ld de, unkData_32dd
+	ld de, CreditsWindowDestinationTable
 	add hl, de
 	ld a, [hli]
 	ld e, [hl]
-	ld hl, wCutsceneCopyDst
+	ld hl, wTextCopyDestinationPointer
 	ld [hli], a
 	ld [hl], e
 	ld a, b
 	inc a
-	ld [wCutsceneCopyFlag], a
-	ld [wcad8], a
+	ld [wTextCopyPending], a
+	ld [wNextCreditsEntryIndex], a
 	ret
 
 INCLUDE "data/credits.asm"

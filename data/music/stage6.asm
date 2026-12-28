@@ -1,11 +1,11 @@
-unkData_001_70f8::
+Stage6Music::
 	db $04, $00
 	dwb $0000, 3
-	dwb unkData_001_7105, 0
-	dwb unkData_001_72be, 1
+	dwb Stage6MusicStream2, 0
+	dwb Stage6MusicStream3, 1
 	dw $0000
 
-unkData_001_7105:
+Stage6MusicStream2:
 	db $f0, $03
 	db $fe, $0d
 	db $f4, $80
@@ -228,7 +228,7 @@ unkData_001_7105:
 	db $a0, $cb
 	db $ff
 
-unkData_001_72be:
+Stage6MusicStream3:
 	db $f0, $03
 	db $f2, $01
 	db $f8, $01

@@ -1,8 +1,8 @@
-_Start:
+Start:
 	bankswitch $01
 	call DisableLCD
 	di
-	call WriteOAMDMACodeToHRAM
+	call CopyDMARoutineToHRAMLoopSetup
 	call InitSound
 
 	ld bc, $10
@@ -10,78 +10,78 @@ _Start:
 	call ZeroFill
 
 	ld a, 2
-	ld [wTopScore + 2], a
+	ld [wHighScore + 2], a
 
 InitTitleScreen:
-	bankswitch BANK(unkImage_002_4000)
-	ld hl, unkImage_002_4000
+	bankswitch BANK(CommonSpriteTileGraphics)
+	ld hl, CommonSpriteTileGraphics
 	ld de, vTiles0
 	ld bc, $1000
 	call CopyBytes
 
-	ld hl, SolarstrikerLogoGraphics
+	ld hl, TitleScreenBackgroundTileGraphics
 	ld de, vTiles2
 	ld bc, $630
 	call CopyBytes
 
-	bankswitch BANK(unkData_003_58b0)
-	ld hl, unkData_003_58b0
+	bankswitch BANK(TitleScreenBlockDefinitions)
+	ld hl, TitleScreenBlockDefinitions
 	ld de, wd000
 	ld bc, $80
 	call CopyBytes
 
-	ld hl, unkData_003_5930
+	ld hl, TitleScreenBackgroundMap
 	ld de, wd200
 	ld bc, $90
 	call CopyBytes
 
 	bankswitch $01
-	call ClearBGMap0
+	call ClearTileMap9800
 
 	ld bc, $ff0
-	ld hl, wc000
+	ld hl, wShadowOAM
 	call ZeroFill
 
-	ld hl, wMapSourcePtr
+	ld hl, wBackgroundRowPosition
 	ld a, $a2
 	ld [hli], a
 	ld a, $9a
 	ld [hl], a
-	call BuildTilemap
+	call DrawInitialBackground
 
 	xor a
 	ldh [rSCY], a
 	ldh [rSB], a
 	ldh [rSC], a
-	ld [wFrameReady], a
+	ld [wVBlankOccurred], a
 	ld [wCurrentStage], a
 	ld a, $20
 	ldh [rSCX], a
 	ld a, $20
 	ldh [rSCY], a
-	ld a, [wcffc]
+	ld a, [wHardModeUnlocked]
 	or a
-	jr nz, .asm_01e7
+	jr nz, DrawPushSelectButton
 
-	ld de, TitleStartPromptTextRLE
-	call DecompressCompressedMap
-	jr .asm_01ed
+	ld de, TitleScreenStartPromptTilePackets
+	call DrawBackgroundTilePackets
+	jr DrawHighScoreSetup
 
-.asm_01e7
-	ld de, TitleSelectPromptTextRLE
-	call DecompressCompressedMap
+DrawPushSelectButton:
+	ld de, TitleScreenStartSelectPromptTilePackets
+	call DrawBackgroundTilePackets
 
-.asm_01ed:
+DrawHighScoreSetup:
 	ld hl, $9a4c
-	ld de, wTopScore
+	ld de, wHighScore
 	ld b, 7
-.copy_digit
+DrawHighScore:
 	ld a, [de]
 	or CHARVAL("０")
 	ld [hli], a
 	inc de
 	dec b
-	jr nz, .copy_digit
+	jr nz, DrawHighScore
 
 	ld a, %11100100
 	ldh [rBGP], a
@@ -96,14 +96,14 @@ InitTitleScreen:
 	xor a
 	ldh [rTMA], a
 	ldh [rIF], a
-	ld de, Func_04f5
+	ld de, HandleTitleScreenInput
 	call FindFreeCallbackSlot
 
-	ld hl, unkHeader_001_5ddb
+	ld hl, TitleScreenMusic
 	xor a
-	call Call_001_49aa
+	call SetupAudioPlayback
 
-	ld [wCurrentMusic], a
+	ld [wCurrentMusicPlaybackSlot], a
 	ld a, TAC_START + TAC_16KHZ
 	ldh [rTAC], a
 	ld a, %0111
@@ -112,29 +112,29 @@ InitTitleScreen:
 	ldh [rLCDC], a
 	ei
 
-.asm_0231
-	ld a, [wFrameReady]
+TitleScreenLoop:
+	ld a, [wVBlankOccurred]
 	and a
-	jr z, .asm_0231
+	jr z, TitleScreenLoop
 
 	ld a, %0111
 	ldh [rIE], a
 	ei
 	xor a
-	ld [wVBlankEnabled], a
-	ld a, [wStartGameFlag]
+	ld [wOAMReady], a
+	ld a, [wGameStartRequested]
 	or a
-	jp nz, InitGameplay
+	jp nz, InitializeNewGame
 
-	call UpdateJoypad
+	call ReadJoypad
 	call ProcessCallbacks
-	call BuildOAMFromEntities
+	call BuildShadowOAM
 	xor a
-	ld [wFrameReady], a
+	ld [wVBlankOccurred], a
 	inc a
-	ld [wVBlankEnabled], a
-	call TrySoftReset
+	ld [wOAMReady], a
+	call CheckForSoftReset
 	or a
 	jp nz, SoftReset
 
-	jr .asm_0231
+	jr TitleScreenLoop

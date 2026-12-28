@@ -1,4 +1,4 @@
-FrequencyTable_Octave2:
+AudioFrequencyTable:
 	dw $02c ; C2
 	dw $09d ; C#2
 	dw $107 ; D2
@@ -103,8 +103,8 @@ FrequencyTable_Octave9:
 	dw $7f3
 	dw $7f4
 
-OctaveTable:
-	dw FrequencyTable_Octave2
+AudioOctaveFrequencyPointerTable:
+	dw AudioFrequencyTable
 	dw FrequencyTable_Octave3
 	dw FrequencyTable_Octave4
 	dw FrequencyTable_Octave5

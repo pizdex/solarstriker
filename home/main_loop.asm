@@ -1,76 +1,76 @@
 MainLoop:
-.loop
-	ld a, [wFrameReady]
+GameLoop:
+	ld a, [wVBlankOccurred]
 	or a
-	jr z, .loop
+	jr z, GameLoop
 
 	xor a
-	ld [wVBlankEnabled], a
+	ld [wOAMReady], a
 	ld a, %0111
 	ldh [rIE], a
 
 	ei
-	call UpdateVerticalScroll
-	call UpdateJoypad
+	call ScrollBackground
+	call ReadJoypad
 	call ProcessCallbacks
-	call BuildOAMFromEntities
+	call BuildShadowOAM
 
-	ld hl, wNextStageFlag
+	ld hl, wNextStageRequested
 	ld a, [hli]
 	or a
-	jp nz, InitStageOrCutscene
+	jp nz, RunStageTransition
 	ld a, [hli]
 	or a
-	jp nz, ShowGameOverScreen
+	jp nz, SetupGameOverScreen
 	ld a, [hli]
 	or a
-	jp nz, PauseMenuLoop
+	jp nz, SetupPauseScreen
 
-	call TrySoftReset
+	call CheckForSoftReset
 	or a
 	jp nz, SoftReset
 
-	ld a, [wShakeCounter]
+	ld a, [wScreenShakeRequested]
 	or a
 	call nz, ShakeScreen
 	xor a
-	ld [wFrameReady], a
-	jr .loop
+	ld [wVBlankOccurred], a
+	jr GameLoop
 
 WaitForGameOverDelay:
-.asm_02a2
-	ld a, [wFrameReady]
+GameOverScreenLoop:
+	ld a, [wVBlankOccurred]
 	or a
-	jr z, .asm_02a2
+	jr z, GameOverScreenLoop
 
 	ld a, %0111
 	ldh [rIE], a
 	ei
-	call UpdateJoypad
+	call ReadJoypad
 	call ProcessCallbacks
 	ld a, $01
-	ld [wVBlankEnabled], a
+	ld [wOAMReady], a
 	xor a
-	ld [wFrameReady], a
-	ld hl, wGameOverDelayCounter
+	ld [wVBlankOccurred], a
+	ld hl, wGameOverExitTimer
 	ld a, [hl]
 	or a
-	jr z, .asm_02a2
+	jr z, GameOverScreenLoop
 
 	inc [hl]
 	cp $04
-	jr c, .asm_02a2
+	jr c, GameOverScreenLoop
 
-	ld a, [wCurrentMusic]
-	call unk_001_4bd1
+	ld a, [wCurrentMusicPlaybackSlot]
+	call StopAudioPlayback
 
 SoftReset:
-.asm_02ce
+ReturnToTitleScreen:
 	ldh a, [rLY]
 	cp 144
-	jr c, .asm_02ce
+	jr c, ReturnToTitleScreen
 	cp 150
-	jr nc, .asm_02ce
+	jr nc, ReturnToTitleScreen
 
 	ldh a, [rLCDC]
 	and $7f
@@ -79,7 +79,7 @@ SoftReset:
 	ld sp, hl
 	jp InitTitleScreen
 
-VBlank:
+HandleVBlank:
 	di
 	push af
 	push bc
@@ -88,23 +88,23 @@ VBlank:
 	di
 	ld a, %0011
 	ldh [rIE], a
-	ld a, [wVBlankEnabled]
+	ld a, [wOAMReady]
 	and a
 	call nz, $FF80
 	ld a, $01
-	ld [wFrameReady], a
+	ld [wVBlankOccurred], a
 	ldh a, [rLCDC]
 	or $02
 	ldh [rLCDC], a
-	call CopyTileRow
-	call UpdateHud
+	call DrawMapBlock
+	call UpdateHUDTilemap
 	pop hl
 	pop de
 	pop bc
 	pop af
 	reti
 
-LCD:
+HandleLCDInterrupt:
 	push af
 	ldh a, [rLCDC]
 	and $fd
@@ -112,13 +112,13 @@ LCD:
 	pop af
 	reti
 
-Timer:
+HandleTimerOverflow:
 	push af
 	di
 	ld a, %0011
 	ldh [rIE], a
 	ei
-	call unk_001_4c97
+	call UpdateAudio
 	ld a, %0111
 	ldh [rIE], a
 	pop af

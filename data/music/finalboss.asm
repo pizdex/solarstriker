@@ -1,11 +1,11 @@
-unkHeader_001_5f23::
+AlternateBossMusic::
 	db $03, $00
 	dwb $0000, $00
-	dwb unkData_001_5f31, $01
-	dwb unkData_001_5f8e, $02
-	dwb unkData_001_5fe7, $03
+	dwb AlternateBossMusicStream2, $01
+	dwb AlternateBossMusicStream3, $02
+	dwb AlternateBossMusicStream4, $03
 
-unkData_001_5f31:
+AlternateBossMusicStream2:
 	db $fe, $0a
 	db $f5, $08
 	db $f4, $00
@@ -54,7 +54,7 @@ unkData_001_5f31:
 	db $a0, $dc
 	db $ff
 
-unkData_001_5f8e:
+AlternateBossMusicStream3:
 	db $fe, $0b
 	db $fc, $0f
 	db $fa, $03
@@ -101,5 +101,5 @@ unkData_001_5f8e:
 	db $a0, $dc
 	db $ff
 
-unkData_001_5fe7:
+AlternateBossMusicStream4:
 	dr $5fe7, $600e

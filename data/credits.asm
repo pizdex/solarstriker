@@ -1,31 +1,23 @@
-unkData_32dd:
-; Credits_Producer
+CreditsWindowDestinationTable:
+; CreditsProducerText
 	dw $9c02
 	dw $9c02 + $20
 
-; Credits_Director
-	dw $9c02
-	dw $9c02 + $20
-	dw $9c02 + $40
-
-; Credits_Programmer
+; CreditsDirectorText
 	dw $9c02
 	dw $9c02 + $20
 	dw $9c02 + $40
 
-; Credits_MusicSound
-	dw $9c02
-	dw $9c02 + $20
-
-; Credits_Design
+; CreditsProgrammerText
 	dw $9c02
 	dw $9c02 + $20
 	dw $9c02 + $40
 
+; CreditsMusicSoundText
+	dw $9c02
 	dw $9c02 + $20
-	dw $9c02 + $40
 
-; Credits_SpecialThanks
+; CreditsDesignText
 	dw $9c02
 	dw $9c02 + $20
 	dw $9c02 + $40
@@ -33,91 +25,99 @@ unkData_32dd:
 	dw $9c02 + $20
 	dw $9c02 + $40
 
+; CreditsSpecialThanksText
+	dw $9c02
 	dw $9c02 + $20
 	dw $9c02 + $40
 
 	dw $9c02 + $20
 	dw $9c02 + $40
 
-; Credits_Solarstriker
+	dw $9c02 + $20
+	dw $9c02 + $40
+
+	dw $9c02 + $20
+	dw $9c02 + $40
+
+; CreditsSolarStrikerText
 	dw $9c02
 	dw $9c02 + $20
 	dw $9c02 + $40
 	dw $9c02 + $60
 
-unkData_3315:
-	dw Credits_Producer
-	dw Credits_GunpeiYokoi
-	dw Credits_Director
-	dw Credits_SatoruOkada
-	dw Credits_KeisukeTerasaki
-	dw Credits_Programmer
-	dw Credits_KenSugimoto
-	dw Credits_Blank1
-	dw Credits_MusicSound
-	dw Credits_TohruOsada
-	dw Credits_Design
-	dw Credits_AkiHigashiya
-	dw Credits_KYamagami
-	dw Credits_KKatsuyama
-	dw Credits_KHayashi
-	dw Credits_SpecialThanks
-	dw Credits_HHirayama
-	dw Credits_YFujii
-	dw Credits_KTakeuchi
-	dw Credits_HiroshiWada
-	dw Credits_YKawakami
-	dw Credits_MNakatani
-	dw Credits_HNakazawa
-	dw Credits_YArashiba
-	dw Credits_Solarstriker
-	dw Credits_Blank2
-	dw Credits_Blank3
-	dw Credits_Copyright
+CreditsTextPointerTable:
+	dw CreditsProducerText
+	dw CreditsGYokoiText
+	dw CreditsDirectorText
+	dw CreditsSOkadaText
+	dw CreditsKTerasakiText
+	dw CreditsProgrammerText
+	dw CreditsKSugimotoText
+	dw CreditsProgrammerBlankText
+	dw CreditsMusicSoundText
+	dw CreditsTOsadaText
+	dw CreditsDesignText
+	dw CreditsAHigashiyaText
+	dw CreditsKYamagamiText
+	dw CreditsKKatsuyamaText
+	dw CreditsKHayashiText
+	dw CreditsSpecialThanksText
+	dw CreditsHHirayamaText
+	dw CreditsYFujiiText
+	dw CreditsKTakeuchiText
+	dw CreditsHAyrtonWadaText
+	dw CreditsYKawakamiText
+	dw CreditsMNakataniText
+	dw CreditsHNakazawaText
+	dw CreditsYArashibaText
+	dw CreditsSolarStrikerText
+	dw CreditsCopyrightBlankText0
+	dw CreditsCopyrightBlankText1
+	dw CreditsCopyrightText
 
-Credits_Producer:		db "PRODUCER@@@@@@@@@"
-Credits_GunpeiYokoi:		db "G.YOKOI@@@@@@@@@@"
-
-
-Credits_Director:		db "DIRECTOR@@@@@@@@@"
-Credits_SatoruOkada:		db "S.OKADA@@@@@@@@@@"
-Credits_KeisukeTerasaki:	db "K.TERASAKI@@@@@@@"
+CreditsProducerText:		db "PRODUCER@@@@@@@@@"
+CreditsGYokoiText:		db "G.YOKOI@@@@@@@@@@"
 
 
-Credits_Programmer:		db "PROGRAMMER@@@@@@@"
-Credits_KenSugimoto:		db "K.SUGIMOTO@@@@@@@"
-Credits_Blank1:			db "@@@@@@@@@@@@@@@@@"
+CreditsDirectorText:		db "DIRECTOR@@@@@@@@@"
+CreditsSOkadaText:		db "S.OKADA@@@@@@@@@@"
+CreditsKTerasakiText:	db "K.TERASAKI@@@@@@@"
 
 
-Credits_MusicSound:		db "MUSIC@SOUND@@@@@@"
-Credits_TohruOsada:		db "T.OSADA@@@@@@@@@@"
+CreditsProgrammerText:		db "PROGRAMMER@@@@@@@"
+CreditsKSugimotoText:		db "K.SUGIMOTO@@@@@@@"
+CreditsProgrammerBlankText:			db "@@@@@@@@@@@@@@@@@"
 
 
-Credits_Design:			db "DESIGN@@@@@@@@@@@"
-Credits_AkiHigashiya:		db "A.HIGASHIYA@@@@@@"
-Credits_KYamagami:		db "K.YAMAGAMI@@@@@@@"
-
-Credits_KKatsuyama:		db "K.KATSUYAMA@@@@@@"
-Credits_KHayashi:		db "K.HAYASHI@@@@@@@@"
+CreditsMusicSoundText:		db "MUSIC@SOUND@@@@@@"
+CreditsTOsadaText:		db "T.OSADA@@@@@@@@@@"
 
 
-Credits_SpecialThanks:		db "SPECIAL THANKS TO"
-Credits_HHirayama:		db "H.HIRAYAMA@@@@@@@"
-Credits_YFujii:			db "Y.FUJII@@@@@@@@@@"
+CreditsDesignText:			db "DESIGN@@@@@@@@@@@"
+CreditsAHigashiyaText:		db "A.HIGASHIYA@@@@@@"
+CreditsKYamagamiText:		db "K.YAMAGAMI@@@@@@@"
 
-Credits_KTakeuchi:		db "K.TAKEUCHI@@@@@@@"
-Credits_HiroshiWada:		db "H.AYRTON.WADA@@@@"
-
-Credits_YKawakami:		db "Y.KAWAKAMI@@@@@@@"
-Credits_MNakatani:		db "M.NAKATANI@@@@@@@"
-
-Credits_HNakazawa:		db "H.NAKAZAWA@@@@@@@"
-Credits_YArashiba:		db "Y.ARASHIBA@@@@@@@"
+CreditsKKatsuyamaText:		db "K.KATSUYAMA@@@@@@"
+CreditsKHayashiText:		db "K.HAYASHI@@@@@@@@"
 
 
-Credits_Solarstriker:		db "@SOLARSTRIKER@@@@"
-Credits_Blank2:			db "@@@@@@@@@@@@@@@@@"
-Credits_Blank3:			db "@@@@@@@@@@@@@@@@@"
-Credits_Copyright:
+CreditsSpecialThanksText:		db "SPECIAL THANKS TO"
+CreditsHHirayamaText:		db "H.HIRAYAMA@@@@@@@"
+CreditsYFujiiText:			db "Y.FUJII@@@@@@@@@@"
+
+CreditsKTakeuchiText:		db "K.TAKEUCHI@@@@@@@"
+CreditsHAyrtonWadaText:		db "H.AYRTON.WADA@@@@"
+
+CreditsYKawakamiText:		db "Y.KAWAKAMI@@@@@@@"
+CreditsMNakataniText:		db "M.NAKATANI@@@@@@@"
+
+CreditsHNakazawaText:		db "H.NAKAZAWA@@@@@@@"
+CreditsYArashibaText:		db "Y.ARASHIBA@@@@@@@"
+
+
+CreditsSolarStrikerText:		db "@SOLARSTRIKER@@@@"
+CreditsCopyrightBlankText0:			db "@@@@@@@@@@@@@@@@@"
+CreditsCopyrightBlankText1:			db "@@@@@@@@@@@@@@@@@"
+CreditsCopyrightText:
 	;	     (©)  1    9    8    9           N  i  n  t  e  n  d  o
 	db	$bf, $fc, $a2, $b2, $b0, $b2, $bf, $ea, $eb, $ec, $ed, $ee, $ef, $bf, $bf, $bf, $bf

@@ -1,4 +1,4 @@
-LoadIndexedWordPair:
+InitializeMovementScriptFromTable:
 	ld hl, $11
 	add hl, bc
 	ld a, [hl]
@@ -10,7 +10,7 @@ LoadIndexedWordPair:
 	ld d, [hl]
 	ld e, a
 
-CopyIndexedEntryToEntityState::
+InitializeMovementScript::
 	ld hl, $000a
 	add hl, bc
 	ld a, e
@@ -24,16 +24,16 @@ CopyIndexedEntryToEntityState::
 	ld [hli], a
 	ret
 
-SpawnStageEnemy::
+TryInitializeEntityInFreeSlot::
 ; Spawn enemy?
 	ld a, [wScriptParamHighNibble]
-	ld hl, EnemySpawnYOffsetTable
-	call GetTableEntryPlusScrollOffset
+	ld hl, EnemySpawnXCoords
+	call GetStartingXCoord
 
 	xor a
-	ld [wEntitySpawnFlag], a
-	call AllocateEnemyPoolSlot
-	jp c, .asm_097b
+	ld [wInitialObjCollisionFlag], a
+	call FindFreeEntitySlot
+	jp c, EntityInitializationFailed
 
 	ld hl, wCurrentCallbackStatePtr
 	ld a, [hli]
@@ -42,35 +42,35 @@ SpawnStageEnemy::
 	ld a, [wAllocatedEntityIndex]
 	ld [hl], a
 	push hl
-	call SetEntityTileFromAnimIndex
+	call InitializeCallbackDataPair
 	pop hl
 	ld de, $10
 	add hl, de
 	ld b, 4
 	ld de, wScriptParamLowNibble
 
-.asm_0972
+CopyStageEventParamsToCallbackData:
 	ld a, [de]
 	ld [hli], a
 	inc de
 	dec b
-	jr nz, .asm_0972
+	jr nz, CopyStageEventParamsToCallbackData
 
 	ld a, b
 	dec a
 	ret
 
-.asm_097b
+EntityInitializationFailed:
 	xor a
 	ret
 
-MoveEntityByXVelocity:
+UpdateScriptedEnemyMovement:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld a, $04
-	call AddFixedPointToEntityX
-	call DecodeEnemyMovementBits
-	ld a, [wXCarry]
+	call CalculateYMovement
+	call ReadMovementScriptCommand
+	ld a, [wCalculatedYMovement]
 	add d
 	ld d, a
 	call AddVelocityToEntityCoords
@@ -83,30 +83,30 @@ MoveEntityByXVelocity:
 	ld a, [hli]
 	ret
 
-TrySpawnChildEnemyIfDue:
+TryScheduleEnemyShot:
 	ld a, [bc]
 	call GetEntityStructPointer
-	call IncrementCounterToLimit
+	call CheckEnemyShotTimer
 	or a
 	ret nz
 
-	ld de, wSpawnPos
+	ld de, wEnemyShotSpawnY
 	ld a, [de]
 	or a
 	ret nz
 
 	ld bc, $0804
-	call ComputeOffsetPosition
-	ld de, Func_1083
+	call StoreOffsetEntityPosition
+	ld de, TrySpawnEnemyProjectile
 	jp FindFreeCallbackSlot
 
-IncrementCounterToLimit::
+CheckEnemyShotTimer::
 	ld hl, $0007
 	add hl, bc
 	inc [hl]
 	ld a, [hli]
 	cp [hl]
-	jr z, .asm_09cb
+	jr z, .returnZero
 	ret c
 
 	inc hl
@@ -120,39 +120,39 @@ IncrementCounterToLimit::
 	dec a
 	ret
 
-.asm_09cb
+.returnZero
 	xor a
 	ret
 
-CheckRegularEnemyCollision::
+CheckEnemyCollisionWithPlayer::
 ; Regular enemy collision
 ; Called every frame an enemy is on-screen
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld de, 6
 	add hl, de
-	ld de, wCollisionX
+	ld de, wCollisionPointY
 	ld a, [hli]
 	ld [de], a
 	inc de
 	ld a, [hl]
 	ld [de], a
-	ld hl, wc780 + 8
-	call CheckCollision
+	ld hl, wEntityTable + 8
+	call CheckPointInHitbox
 	ld a, c
 	or a
 	ret z
 
 	ld a, 1
-	ld [wPlayerHP], a
+	ld [wPlayerDeathRequested], a
 	ret
 
-CheckBossCollision::
+CheckPlayerCenterInEnemyHitbox::
 ; Boss collision
 	ld a, [bc]
 	call GetEntityStructPointer
-	ld bc, wc780 + 6
-	ld de, wCollisionX
+	ld bc, wEntityTable + 6
+	ld de, wCollisionPointY
 	ld a, [bc]
 	ld [de], a
 	inc de
@@ -161,16 +161,16 @@ CheckBossCollision::
 	ld [de], a
 	ld de, 8
 	add hl, de
-	call CheckCollision
+	call CheckPointInHitbox
 	ld a, c
 	or a
 	ret z
 
 	ld a, 1
-	ld [wPlayerHP], a
+	ld [wPlayerDeathRequested], a
 	ret
 
-PlaySFXIfStateChanged::
+CheckForNewEnemyDamage::
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld de, $0d
@@ -184,17 +184,17 @@ PlaySFXIfStateChanged::
 	or a
 	ret z
 
-	ld a, [wSFXBusyFlag]
+	ld a, [wSoundSuppressionTimer]
 	or a
 	ret nz
 
-	ld hl, unkData_001_7311
+	ld hl, BossDamageSound
 	ld a, $01
-	call Call_001_49aa
+	call SetupAudioPlayback
 	ld a, $01
 	ret
 
-ComputeOffsetPosition::
+StoreOffsetEntityPosition::
 	ld hl, wEntityStructPtr
 	ld a, [hli]
 	ld h, [hl]
@@ -213,7 +213,7 @@ ComputeOffsetPosition::
 FindFreeCallbackSlot::
 	ld b, 0
 	ld hl, wCallbackTable
-.empty_slot
+FindFreeTwoByteSlotInWram:
 	inc b
 	ld a, $20 - 1
 	cp b
@@ -223,7 +223,7 @@ FindFreeCallbackSlot::
 	ld c, a
 	ld a, [hli]
 	or c
-	jr nz, .empty_slot
+	jr nz, FindFreeTwoByteSlotInWram
 ; Store them into slot
 	dec hl
 	ld a, d
@@ -243,10 +243,10 @@ SetCallbackAndDispatch::
 	ld [hl], d
 	jp AdvanceToNextCallback
 
-FreeEntityAndClearStruct::
+FreeEntityAndRemoveCallback::
 	call ClearCurrentEntityStruct
 
-FreeEntitySlot::
+RemoveCurrentCallback::
 	ld a, [wCallbackIndex]
 	rlca
 	ld l, a
@@ -256,10 +256,10 @@ FreeEntitySlot::
 	xor a
 	ld [hli], a
 	ld [hl], a
-	call .asm_0a7b
+	call ClearCurrentCallbackData
 	jp AdvanceToNextCallback
 
-.asm_0a7b:
+ClearCurrentCallbackData:
 	ld hl, wCurrentCallbackStatePtr
 	ld a, [hli]
 	ld h, [hl]
@@ -269,16 +269,16 @@ FreeEntitySlot::
 
 ZeroFill:
 ; fill bc bytes with 0, starting at hl
-.loop
+ZeroMemory:
 	xor a
 	ld [hli], a
 	dec bc
 	ld a, b
 	or c
-	jr nz, .loop
+	jr nz, ZeroMemory
 	ret
 
-AllocateEntitySlot:
+TryInitializeEntityAtIndex:
 	ld [wAllocatedEntityIndex], a
 	push de
 	push bc
@@ -286,66 +286,66 @@ AllocateEntitySlot:
 	swap a
 	ld l, a
 	ld h, 0
-	ld de, wc780
+	ld de, wEntityTable
 	add hl, de
 	ld a, [hli]
 	or [hl]
-	jp z, InitializeAllocatedEntity
+	jp z, InitializeEntityHeader
 
 	pop bc
 	pop de
 	scf
 	ret
 
-AllocateEnemyPoolSlot:
+FindFreeEntitySlot:
 	ld hl, wc7c0
 	push de
 	push bc
 	ld c, $04
 
-.asm_0aae:
+CheckCurrentEntitySlot:
 	ld a, [hli]
 	or [hl]
-	jr z, jr_0ad9
+	jr z, RecordEntityIndex
 
 	ld de, $0f
 	add hl, de
 	inc c
 	ld a, $10
 	cp c
-	jr nz, .asm_0aae
+	jr nz, CheckCurrentEntitySlot
 
 	pop bc
 	pop de
 	scf
 	ret
 
-AllocateSecondaryPoolSlot:
+TryInitializeEnemyProjectile:
 	ld hl, wc880
 	push de
 	push bc
 	ld c, $10
-.asm_0ac7:
+FindOpenProjectileSlot:
 	ld a, [hli]
 	or [hl]
-	jr z, jr_0ad9
+	jr z, RecordEntityIndex
 	ld de, $0f
 	add hl, de
 	inc c
 	ld a, $26
 	cp c
-	jr nz, .asm_0ac7
+	jr nz, FindOpenProjectileSlot
 
 	pop bc
 	pop de
 	scf
 	ret
 
-jr_0ad9:
+RecordEntityIndex:
 	ld a, c
 	ld [wAllocatedEntityIndex], a
 
-InitializeAllocatedEntity:
+InitializeEntityHeader:
 	dec hl
 	pop bc
 	ld a, [bc]
@@ -358,19 +358,19 @@ InitializeAllocatedEntity:
 	ld [hli], a
 	inc hl
 	inc hl
-	ld a, [wEntitySpawnFlag]
+	ld a, [wInitialObjCollisionFlag]
 	ld [hli], a
 
-WriteThreeVelocityPairs:
-	call .asm_0afa
-	call .asm_0afa
-	call .asm_0afa
+InitializeEntityAttributes:
+	call CopyCoordinatePairWithOffset
+	call CopyCoordinatePairWithOffset
+	call CopyCoordinatePairWithOffset
 	ld a, [bc]
 	ld [hl], a
 	xor a
 	ret
 
-.asm_0afa:
+CopyCoordinatePairWithOffset:
 	ld a, [bc]
 	add d
 	ld [hli], a
@@ -381,7 +381,7 @@ WriteThreeVelocityPairs:
 	inc bc
 	ret
 
-SetEntityDataPointer::
+SetEntityGraphicsPointer::
 	ld hl, wEntityStructPtr
 	ld a, [hli]
 	ld h, [hl]
@@ -401,10 +401,10 @@ ClearCurrentEntityStruct:
 	ld l, a
 	ld b, $10
 	xor a
-.clear
+.clearBytes
 	ld [hli], a
 	dec b
-	jr nz, .clear
+	jr nz, .clearBytes
 	ret
 
 AddVelocityToEntityCoords::
@@ -413,14 +413,14 @@ AddVelocityToEntityCoords::
 	ld h, [hl]
 	ld l, a
 	inc hl
-	call .asm_0b31
+	call ApplyMovementOffsets
 	inc hl
 	inc hl
 	inc hl
-	call .asm_0b31
-	call .asm_0b31
+	call ApplyMovementOffsets
+	call ApplyMovementOffsets
 
-.asm_0b31:
+ApplyMovementOffsets:
 	ld a, d
 	add [hl]
 	ld [hli], a
@@ -429,7 +429,7 @@ AddVelocityToEntityCoords::
 	ld [hli], a
 	ret
 
-InitEntityPositionAndVelocities::
+ResetEntityAttributes::
 	ld hl, wEntityStructPtr
 	ld a, [hli]
 	ld h, [hl]
@@ -443,7 +443,7 @@ InitEntityPositionAndVelocities::
 	inc hl
 	inc hl
 	inc bc
-	jp WriteThreeVelocityPairs
+	jp InitializeEntityAttributes
 
 GetEntityStructPointer::
 ; Multiply 'a' by $10
@@ -454,7 +454,7 @@ GetEntityStructPointer::
 	ld a, l
 	and $f0
 	ld l, a
-	ld de, wc780
+	ld de, wEntityTable
 	add hl, de
 ; Save pointer
 	ld de, wEntityStructPtr
@@ -465,51 +465,51 @@ GetEntityStructPointer::
 	ld [de], a
 	ret
 
-AddFixedPointToEntityX:
+CalculateYMovement:
 	bit 7, a
-	jr z, .asm_0b72
+	jr z, .positiveSign
 
 	ld hl, $0003
 	add hl, bc
 	cpl
 	inc a
-	call AddNibbleFixedPoint
+	call AccumulateFractionalMovement
 	cpl
 	inc a
-	jr .asm_0b79
+	jr .return
 
-.asm_0b72:
+.positiveSign:
 	ld hl, $0004
 	add hl, bc
-	call AddNibbleFixedPoint
+	call AccumulateFractionalMovement
 
-.asm_0b79:
-	ld [wXCarry], a
+.return:
+	ld [wCalculatedYMovement], a
 	ret
 
-AddFixedPointToEntityY:
+CalculateXMovement:
 	bit 7, a
-	jr z, .asm_0b8e
+	jr z, .positiveSign
 
 	ld hl, $0005
 	add hl, bc
 	cpl
 	inc a
-	call AddNibbleFixedPoint
+	call AccumulateFractionalMovement
 	cpl
 	inc a
-	jr .asm_0b95
+	jr .return
 
-.asm_0b8e:
+.positiveSign:
 	ld hl, $0006
 	add hl, bc
-	call AddNibbleFixedPoint
+	call AccumulateFractionalMovement
 
-.asm_0b95:
-	ld [wYCarry], a
+.return:
+	ld [wCalculatedXMovement], a
 	ret
 
-AddNibbleFixedPoint:
+AccumulateFractionalMovement:
 	add [hl]
 	ld d, a
 	and $0f
