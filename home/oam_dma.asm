@@ -1,5 +1,5 @@
 WriteOAMDMACodeToHRAM:
-	ld c, LOW(_HRAM) ; $ff80
+	ld c, LOW($FF80) ; $ff80
 	ld b, OAMDMACodeEnd - OAMDMACode
 	ld hl, OAMDMACode
 .copy

@@ -2,8 +2,8 @@ INCLUDE "charmap.asm"
 
 INCLUDE "macros.asm"
 
-NULL EQU $0000
-INCLUDE "constants/hardware_constants.asm"
+DEF NULL EQU $0000
+INCLUDE "constants/hardware.inc"
 INCLUDE "constants/input_constants.asm"
 INCLUDE "constants/audio_constants.asm"
 INCLUDE "constants/misc_constants.asm"

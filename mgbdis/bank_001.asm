@@ -1699,7 +1699,7 @@ Call_001_510f:
 	ld a, 0
 	adc h
 	ld h, a
-	ld de, _AUD3WAVERAM
+	ld de, AUD3WAVERAM
 	ld bc, $10
 	jp CopyBytesAF
 

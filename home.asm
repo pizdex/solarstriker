@@ -83,7 +83,7 @@ Jump_000_016d:
 	ld b, 7
 .copy_digit
 	ld a, [de]
-	or "０"
+	or CHARVAL("０")
 	ld [hli], a
 	inc de
 	dec b
@@ -110,7 +110,7 @@ Jump_000_016d:
 	call Call_001_49aa
 
 	ld [wcf9a], a
-	ld a, TACF_START + TACF_16KHZ
+	ld a, TAC_START + TAC_16KHZ
 	ldh [rTAC], a
 	ld a, %0111
 	ldh [rIE], a
@@ -237,7 +237,7 @@ VBlank:
 	ldh [rIE], a
 	ld a, [wca18]
 	and a
-	call nz, _HRAM
+	call nz, $FF80
 	ld a, $01
 	ld [wcf86], a
 	ldh a, [rLCDC]
@@ -477,7 +477,7 @@ Call_000_048d:
 PrintNum:
 .copy_digit
 	ld a, [de]
-	or "０" ; Convert digit into tile
+	or CHARVAL("０") ; Convert digit into tile
 	ld [hli], a
 	inc de
 	dec c
@@ -678,7 +678,7 @@ Jump_000_054a:
 
 	ld a, %11100111
 	ldh [rLCDC], a
-	ld a, TACF_START + TACF_16KHZ
+	ld a, TAC_START + TAC_16KHZ
 	ldh [rTAC], a
 	ld a, 2
 	ld [wLives], a
@@ -762,7 +762,7 @@ Jump_000_05d8:
 	ld de, unk_000_0d1c
 	call Func_000_0a3e
 
-	ld a, TACF_START + TACF_16KHZ
+	ld a, TAC_START + TAC_16KHZ
 	ldh [rTAC], a
 	ld a, %11100111
 	ldh [rLCDC], a
@@ -814,7 +814,7 @@ Jump_000_05d8:
 	call Func_000_0a3e
 
 .asm_06c2:
-	ld a, TACF_START + TACF_16KHZ
+	ld a, TAC_START + TAC_16KHZ
 	ldh [rTAC], a
 	ld [wca81], a
 	ld a, %11100111
@@ -972,7 +972,7 @@ Jump_000_0730:
 	call Call_001_49aa
 	ld [wcf9a], a
 
-	ld a, TACF_START + TACF_16KHZ
+	ld a, TAC_START + TAC_16KHZ
 	ldh [rTAC], a
 	ld a, %0101
 	ldh [rIE], a
@@ -1013,7 +1013,7 @@ DisableLCD:
 	jr nc, .wait
 
 	ldh a, [rLCDC]
-	and LOW(~LCDCF_ON) ; could use "res 7, a" or "xor a"
+	and LOW(~LCDC_ON) ; could use "res 7, a" or "xor a"
 	ldh [rLCDC], a
 	ret
 
@@ -5396,16 +5396,16 @@ jr_000_2439:
 	db $10
 	db $10
 	db $10
-	ldh a, [$f0]
+	ldh a, [$fff0]
 
 jr_000_2450:
 	db $10
-	ldh a, [$f0]
+	ldh a, [$fff0]
 	nop
 	jr nz, jr_000_2456
 
 jr_000_2456:
-	ldh [$af], a
+	ldh [$ffaf], a
 	ld hl, wcac0
 	ld b, $10
 
