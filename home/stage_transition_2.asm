@@ -47,11 +47,11 @@ ConfigureNextStageObj:
 
 	inc a
 	ld [wPlayerExitAllowed], a
-	ld de, .waitAndSetRequestNextStageCallback
+	ld de, .setRequestCallback
 	jp SetCallbackAndDispatch
 
 
-.waitAndSetRequestNextStageCallback:
+.setRequestCallback:
 	ld a, [wPlayerTransitionComplete]
 	or a
 	jp z, AdvanceToNextCallback
@@ -96,7 +96,7 @@ StartGameOverSequence:
 	ld de, MovePlayerBackToStage
 	jp SetCallbackAndDispatch
 
-.setupForFade:
+.setupForFade
 	xor a
 	ld [wGameOverFadeTimer], a
 	ld de, UpdateGameOverFadeOut
@@ -129,7 +129,7 @@ UpdateHighScore:
 	jr nz, .checkNextDigit
 	ret
 
-.copyPlayerScore:
+.copyPlayerScore
 	ld c, 8
 	ld hl, wPlayerScore
 	ld de, wHighScore

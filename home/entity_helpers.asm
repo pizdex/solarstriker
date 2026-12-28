@@ -433,15 +433,15 @@ InitializeEntityHeader:
 	ld [hli], a
 
 InitializeEntityAttributes:
-	call .copyCoordinatePairWithOffset
-	call .copyCoordinatePairWithOffset
-	call .copyCoordinatePairWithOffset
+	call .copyPairWithOffset
+	call .copyPairWithOffset
+	call .copyPairWithOffset
 	ld a, [bc]
 	ld [hl], a
 	xor a
 	ret
 
-.copyCoordinatePairWithOffset:
+.copyPairWithOffset:
 	ld a, [bc]
 	add d
 	ld [hli], a
@@ -549,12 +549,12 @@ CalculateYMovement:
 	inc a
 	jr .return
 
-.positiveSign:
+.positiveSign
 	ld hl, $0004
 	add hl, bc
 	call AccumulateFractionalMovement
 
-.return:
+.return
 	ld [wCalculatedYMovement], a
 	ret
 
@@ -571,12 +571,12 @@ CalculateXMovement:
 	inc a
 	jr .return
 
-.positiveSign:
+.positiveSign
 	ld hl, $0006
 	add hl, bc
 	call AccumulateFractionalMovement
 
-.return:
+.return
 	ld [wCalculatedXMovement], a
 	ret
 

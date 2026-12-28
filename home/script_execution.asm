@@ -11,22 +11,22 @@ ReadMovementScriptCommand::
 	jr nc, .checkBit6
 	ld d, $fd
 
-.checkBit6:
+.checkBit6
 	rlca
 	jr nc, .checkBit5
 	ld d, $03
 
-.checkBit5:
+.checkBit5
 	rlca
 	jr nc, .checkBit4
 	ld e, $fd
 
-.checkBit4:
+.checkBit4
 	rlca
 	jr nc, .checkBit3
 	ld e, $03
 
-.checkBit3:
+.checkBit3
 	rlca
 	jr c, AdvanceToNextMovementSequence
 	ld a, b

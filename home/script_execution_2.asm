@@ -84,7 +84,7 @@ InitializeCallbackDataPair:
 	ld [de], a
 	ret
 
-.firingTimingTable:
+.firingTimingTable
 	db $e0, $f0
 	db $1c, $40, $1c, $38, $18, $38, $18, $30, $16, $30, $16, $2c, $14, $2c
 	db $14, $28, $12, $28, $10, $24, $0c, $24, $0a, $20, $08, $1c, $04, $18, $04, $10
@@ -155,15 +155,15 @@ UpdateSmokeMovement:
 	ld [bc], a
 	jp z, FreeEntityAndRemoveCallback
 
-.scheduleSmokeMovement:
+.scheduleSmokeMovement
 	ld de, .resumeSmokeMovement
 	jp SetCallbackAndDispatch
 
-.resumeSmokeMovement:
+.resumeSmokeMovement
 	ld de, UpdateSmokeMovement
 	jp SetCallbackAndDispatch
 
-.smokePuffAnimationTable:
+.smokePuffAnimationTable
 	db $77, $10
 	db $7b, $10
 	db $7f, $10

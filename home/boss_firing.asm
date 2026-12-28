@@ -54,7 +54,7 @@ TryFireUltraCrusherLaser:
 	ld de, TrySpawnAlternateEnemyProjectile
 	call FindFreeCallbackSlot
 
-.setFireCallback:
+.setFireCallback
 	ld de, UpdateUltraCrusherShotTimer
 	jp SetCallbackAndDispatch
 
@@ -148,11 +148,11 @@ UpdateDestructorOrbMovement:
 	ld e, [hl]
 	ld d, a
 	call AddVelocityToEntityCoords
-	ld de, .updateDestructorOrbStatus
+	ld de, .updateStatus
 	jp SetCallbackAndDispatch
 
 
-.updateDestructorOrbStatus:
+.updateStatus:
 	call CheckEntityOutOfBounds
 	or a
 	jp nz, FreeEntityAndRemoveCallback
@@ -168,11 +168,11 @@ UpdateDestructorOrbMovement:
 	cp [hl]
 	jp c, HandleEnemyDefeat
 
-	ld de, .checkDestructorOrbCollision
+	ld de, .checkCollision
 	jp SetCallbackAndDispatch
 
 
-.checkDestructorOrbCollision:
+.checkCollision
 	call CheckEnemyCollisionWithPlayer
 	ld de, UpdateDestructorOrbMovement
 	jp SetCallbackAndDispatch
@@ -209,7 +209,7 @@ UpdateBossFiringTimer:
 	jp SetCallbackAndDispatch
 
 
-.firingTimerComplete:
+.firingTimerComplete
 	xor a
 	ld b, a
 	ld a, [wCurrentStage]
@@ -218,7 +218,7 @@ UpdateBossFiringTimer:
 
 	ld b, $03
 
-.updateTimer:
+.updateTimer
 	ld a, b
 	ld [hl], a
 	ld de, .tryFireBossShot
@@ -239,17 +239,17 @@ UpdateBossFiringTimer:
 
 	ld bc, $0f80
 
-.scheduleProjectile:
+.scheduleProjectile
 	call PrepareBossProjectileSpawn
 	ld de, TrySpawnEnemyProjectile
 	call FindFreeCallbackSlot
 
-.setFiringActiveCallback:
+.setFiringActiveCallback
 	ld de, .checkBossFiringActive
 	jp SetCallbackAndDispatch
 
 
-.checkBossFiringActive:
+.checkBossFiringActive
 	ld a, [wBossEncounterEnding]
 	or a
 	jp nz, RemoveCurrentCallback
@@ -330,18 +330,18 @@ UpdateBossAlternateFiringTimer:
 	cp $0d
 	jr z, .firingTimerComplete
 
-	ld de, .checkBossAlternateFiringActive
+	ld de, .checkActive
 	jp SetCallbackAndDispatch
 
 
-.firingTimerComplete:
+.firingTimerComplete
 	xor a
 	ld [hl], a
-	ld de, .tryFireBossAlternateShot
+	ld de, .tryFireAlternate
 	jp SetCallbackAndDispatch
 
 
-.tryFireBossAlternateShot:
+.tryFireAlternate:
 	ld de, wEnemyShotSpawnY
 	ld a, [de]
 	or a
@@ -351,7 +351,7 @@ UpdateBossAlternateFiringTimer:
 	ld a, [hl]
 	and $03
 	inc [hl]
-	ld de, .bossAlternateShotCoordinateIndices
+	ld de, .bossShotCoordinateIndices
 	ld l, a
 	ld h, 0
 	add hl, de
@@ -366,12 +366,12 @@ UpdateBossAlternateFiringTimer:
 	ld de, TrySpawnAlternateEnemyProjectile
 	call FindFreeCallbackSlot
 
-.setFiringActiveCallback:
-	ld de, .checkBossAlternateFiringActive
+.setFiringActiveCallback
+	ld de, .checkActive
 	jp SetCallbackAndDispatch
 
 
-.checkBossAlternateFiringActive:
+.checkActive
 	ld a, [wBossEncounterEnding]
 	or a
 	jp nz, RemoveCurrentCallback
@@ -380,7 +380,7 @@ UpdateBossAlternateFiringTimer:
 	jp SetCallbackAndDispatch
 
 
-.bossAlternateShotCoordinateIndices:
+.bossShotCoordinateIndices
 	ld bc, $0102
 	nop
 WaitForFinalBossFiringStart:
@@ -406,33 +406,33 @@ UpdateFinalBossFiringTimer:
 	ld [hl], a
 	jr z, .tryShot
 
-	ld de, .checkFinalBossFiringActive
+	ld de, .checkActive
 	jp SetCallbackAndDispatch
 
 
-.tryShot:
-	ld de, .tryFireFinalBossAimedShot
+.tryShot
+	ld de, .tryFireAimedShot
 	jp SetCallbackAndDispatch
 
 
-.tryFireFinalBossAimedShot:
+.tryFireAimedShot:
 	ld de, wEnemyShotSpawnY
 	ld a, [de]
 	or a
 	jr nz, .setFiringCallback
 
-	ld de, .finalBossFiringPositionSequence
+	ld de, .finalPositionSequence
 	ld bc, $0fa2
 	call PrepareBossProjectileSpawn
 	ld de, TrySpawnEnemyProjectile
 	call FindFreeCallbackSlot
 
-.setFiringCallback:
-	ld de, .checkFinalBossFiringActive
+.setFiringCallback
+	ld de, .checkActive
 	jp SetCallbackAndDispatch
 
 
-.checkFinalBossFiringActive:
+.checkActive
 	ld a, [wBossEncounterEnding]
 	or a
 	jp nz, RemoveCurrentCallback
@@ -441,7 +441,7 @@ UpdateFinalBossFiringTimer:
 	jp SetCallbackAndDispatch
 
 
-.finalBossFiringPositionSequence:
+.finalPositionSequence:
 	inc bc
 	ld bc, $0002
 	ld bc, $0302

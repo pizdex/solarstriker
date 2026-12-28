@@ -54,13 +54,13 @@ InitializeNewGame:
 	call FindFreeCallbackSlot
 
 	ld b, 3
-.registerPlayerShotInitCallbacks:
+.registerShotCallbacks:
 	push bc
 	ld de, InitializePlayerShot
 	call FindFreeCallbackSlot
 	pop bc
 	dec b
-	jr nz, .registerPlayerShotInitCallbacks
+	jr nz, .registerShotCallbacks
 
 	xor a
 	ld [wPlayerInput], a
@@ -192,7 +192,7 @@ RunStageTransition:
 	call FindFreeCallbackSlot
 	jr .finishSetup
 
-.setupStageEight:
+.setupStageEight
 	xor a
 	ld hl, vBGMap1
 	ld b, BG_MAP_WIDTH - 1
@@ -204,7 +204,7 @@ RunStageTransition:
 	ld de, InitializeStageEightCredits
 	call FindFreeCallbackSlot
 
-.finishSetup:
+.finishSetup
 	ld a, TAC_START + TAC_16KHZ
 	ldh [rTAC], a
 	ld [wDisableBackgroundScroll], a
@@ -218,10 +218,10 @@ StartStageMusic:
 	ld a, [wCurrentStage]
 	cp 7
 	jp z, MainLoop
-	jr c, .getMusicIndexAndSetupAudio
+	jr c, .setupAudioFromIndex
 	inc b
 
-.getMusicIndexAndSetupAudio:
+.setupAudioFromIndex:
 	add a
 	ld l, a
 	ld h, 0
@@ -267,7 +267,7 @@ UpdateGameOverFadeOut:
 	ldh [rOBP1], a
 	jp AdvanceToNextCallback
 
-.setGameOverRequested:
+.setGameOverRequested
 	ld a, %11100100
 	ldh [rOBP0], a
 	ldh [rOBP1], a
@@ -339,7 +339,7 @@ SetupGameOverScreen:
 	ld hl, vBGMap1
 	xor a
 	ld c, 20
-.clearBytes
+.clearBytes:
 	ld [hli], a
 	dec c
 	jr nz, .clearBytes

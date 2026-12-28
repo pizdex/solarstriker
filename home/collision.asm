@@ -56,7 +56,7 @@ HandleEnemyDefeat::
 	ld a, $01
 	call SetupAudioPlayback
 
-.setSmokeGraphics:
+.setSmokeGraphics
 	ld de, AssignSmokeGraphics
 	jp SetCallbackAndDispatch
 
@@ -98,35 +98,35 @@ UpdatePlayerStatus:
 	and $3f
 	ld [hl], a
 
-.updateInvincibility:
+.updateInvincibility
 	ld a, [wca2a]
 	or a
-	jr z, .updatePlayerInvincibilityTimer
+	jr z, .invincibilityTimer
 
 	ld [wPlayerInvincible], a
 	jp AdvanceToNextCallback
 
-.updatePlayerInvincibilityTimer:
+.invincibilityTimer:
 	ld hl, wPlayerInvincibilityTimer
 	ld de, wPlayerDeathRequested
 	ld a, [hl]
 	or a
-	jr nz, .updateInvincibilityTimer
+	jr nz, .decrementTimer
 
 	dec hl
 	ld a, [de]
 	or a
-	jr z, .checkPendingInvincibility
+	jr z, .checkPending
 
 	ld [hl], a
 	jp AdvanceToNextCallback
 
-.checkPendingInvincibility:
+.checkPending
 	ld a, [hli]
 	or a
 	jp z, AdvanceToNextCallback
 
-.updateInvincibilityTimer:
+.decrementTimer:
 	inc [hl]
 	ld a, [hli]
 	and $7f

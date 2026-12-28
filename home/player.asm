@@ -7,12 +7,12 @@ ClampPlayerMovement:
 	res D_UP_F, b
 	jr .clampRightwardMovement
 
-.clampDownwardMovement:
+.clampDownwardMovement
 	cp 133
 	jr c, .clampRightwardMovement
 	res D_DOWN_F, b
 
-.clampRightwardMovement:
+.clampRightwardMovement
 ; Check if player's x-coord is below maximum
 	ld a, [hl]
 	cp 148
@@ -20,11 +20,11 @@ ClampPlayerMovement:
 	res D_RIGHT_F, b
 	jr .finishMovementClamp
 
-.clampLeftwardMovement:
+.clampLeftwardMovement
 	cp 13
 	jr nc, .finishMovementClamp
 	res D_LEFT_F, b
-.finishMovementClamp:
+.finishMovementClamp
 	ld hl, wPlayerInput
 	ld a, [hl]
 	and BUTTONS
@@ -38,10 +38,10 @@ StartPlayerDeathSequence:
 	call SetupAudioPlayback
 	xor a
 	ld [wPlayerShotCooldown], a
-	ld de, .initializePlayerDeathSmoke
+	ld de, .initializeSmoke
 	jp SetCallbackAndDispatch
 
-.initializePlayerDeathSmoke:
+.initializeSmoke:
 	ld a, [bc]
 	call GetEntityStructPointer
 	inc hl
@@ -55,10 +55,10 @@ StartPlayerDeathSequence:
 	ld [hl], c
 	ld de, InitializeSmokeEntity
 	call FindFreeCallbackSlot
-	ld de, .waitAndConfigurePlayerRespawn
+	ld de, .waitAndRespawn
 	jp SetCallbackAndDispatch
 
-.waitAndConfigurePlayerRespawn:
+.waitAndRespawn:
 	ld hl, $000e
 	add hl, bc
 	inc [hl]
@@ -96,7 +96,7 @@ StartPlayerDeathSequence:
 	ld de, MovePlayerBackToStage
 	jp SetCallbackAndDispatch
 
-.startGameOver:
+.startGameOver
 	ld de, StartGameOverSequence
 	jp SetCallbackAndDispatch
 
@@ -106,13 +106,13 @@ MovePlayerBackToStage:
 	inc hl
 	ld a, [hl]
 	cp $60
-	jp c, .finishPlayerDeathSequence
+	jp c, .finishDeathSequence
 
 	ld de, $ff00
 	call AddVelocityToEntityCoords
 	jp AdvanceToNextCallback
 
-.finishPlayerDeathSequence:
+.finishDeathSequence
 	xor a
 	ld [wPlayerDeathRequested], a
 	ld de, PlayerMovementCallback
@@ -166,7 +166,7 @@ PlayerMovementCallback:
 	ld a, [wJoypadHeld]
 	ld [wPlayerInput], a
 	and D_PAD
-	jp z, .schedulePlayerStateUpdate
+	jp z, .scheduleStateUpdate
 
 	push bc
 	ld b, a
@@ -181,7 +181,7 @@ PlayerMovementCallback:
 	ld [wPlayerDirectionIndex], a
 	pop bc
 	cp $ff
-	jr z, .schedulePlayerStateUpdate
+	jr z, .scheduleStateUpdate
 
 	add a
 	ld e, a
@@ -205,7 +205,7 @@ PlayerMovementCallback:
 	ld d, a
 	call AddVelocityToEntityCoords
 
-.schedulePlayerStateUpdate:
+.scheduleStateUpdate
 	ld de, .updatePlayerState
 	jp SetCallbackAndDispatch
 
@@ -214,7 +214,7 @@ PlayerMovementCallback:
 	call GetEntityStructPointer
 	ld a, [wStageTransitionActive]
 	or a
-	jr nz, .startMovePlayerToNextStage
+	jr nz, .startMoveToNext
 
 	ld a, [wPlayerInvincible]
 	or a
@@ -244,37 +244,37 @@ PlayerMovementCallback:
 .setPlayerSpriteGraphics:
 	ld a, [wPlayerInvincible]
 	or a
-	jr z, .setNormalPlayerSpriteGraphics
+	jr z, .setNormalSprite
 
 	ld hl, wcfa3
 	ld a, [hl]
 	xor $01
 	ld [hl], a
-	jr nz, .setNormalPlayerSpriteGraphics
+	jr nz, .setNormalSprite
 
 	ld a, [wPauseRequested]
 	or a
-	jr nz, .setNormalPlayerSpriteGraphics
+	jr nz, .setNormalSprite
 
 	ld de, PlayerBlinkSpriteData
 	call SetEntityGraphicsPointer
-	jr .setPlayerMovementCallback
+	jr .setMovementCallback
 
-.setNormalPlayerSpriteGraphics:
+.setNormalSprite
 	ld de, PlayerSpriteData
 	call SetEntityGraphicsPointer
 
-.setPlayerMovementCallback:
+.setMovementCallback
 	ld de, PlayerMovementCallback
 	jp SetCallbackAndDispatch
 
-.startMovePlayerToNextStage:
+.startMoveToNext
 	ld de, PlayerSpriteData
 	call SetEntityGraphicsPointer
-	ld de, .playStageTransitionAudio
+	ld de, .playTransitionAudio
 	jp SetCallbackAndDispatch
 
-.playStageTransitionAudio:
+.playTransitionAudio:
 	ld a, [wCurrentStage]
 	cp $06
 	jr z, .startMoveToExit
@@ -284,7 +284,7 @@ PlayerMovementCallback:
 	call SetupAudioPlayback
 	ld [wCurrentMusicPlaybackSlot], a
 
-.startMoveToExit:
+.startMoveToExit
 	ld de, .moveToExitPosition
 	jp SetCallbackAndDispatch
 
@@ -303,7 +303,7 @@ PlayerMovementCallback:
 
 	ld d, $f8
 
-.checkXPos:
+.checkXPos
 	ld a, [hl]
 	cp $28
 	jr z, .checkFinalPos
@@ -313,7 +313,7 @@ PlayerMovementCallback:
 
 	ld e, $f8
 
-.checkFinalPos:
+.checkFinalPos
 	ld a, d
 	or e
 	jr z, .positionReached
@@ -322,14 +322,14 @@ PlayerMovementCallback:
 	jp AdvanceToNextCallback
 
 
-.positionReached:
+.positionReached
 	ld a, $01
 	ld [wPlayerExitPositionReached], a
-	ld de, .waitForPlayerExitPermission
+	ld de, .waitForExit
 	jp SetCallbackAndDispatch
 
 
-.waitForPlayerExitPermission:
+.waitForExit:
 	ld a, [wPlayerExitAllowed]
 	or a
 	jp z, AdvanceToNextCallback

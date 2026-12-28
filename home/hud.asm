@@ -9,13 +9,13 @@ UpdateHUDTilemap:
 	ld de, wPlayerScore
 
 PrintNum:
-.copyHUDScoreDigitsAndLabels:
+.copyDigitsAndLabels:
 	ld a, [de]
 	or CHARVAL("０") ; Convert digit into tile
 	ld [hli], a
 	inc de
 	dec c
-	jr nz, .copyHUDScoreDigitsAndLabels
+	jr nz, .copyDigitsAndLabels
 
 ; Copy "SCORE" or "PAUSE" into BGMap
 	ld c, 6
@@ -45,7 +45,7 @@ CopyQueuedTextToTilemap:
 	ld h, [hl]
 	ld l, a
 
-.copyBytes
+.copyBytes:
 	ld a, [hli]
 	ld [de], a
 	inc de
@@ -114,7 +114,7 @@ HandleTitleScreenInput:
 	ld [wSecondStageEventParamMask], a
 	jp RemoveCurrentCallback
 
-.checkSelectButtonHeld:
+.checkSelectButtonHeld
 	ld [wStartAlreadyHeld], a
 	ld a, b
 	and $04

@@ -8,7 +8,7 @@ InitializeProtodroid:
 	jp SetCallbackAndDispatch
 
 
-.configureProtodroid:
+.configureProtodroid
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld de, ProtodroidMovementScriptTable
@@ -38,11 +38,11 @@ UpdateScriptedEnemyMovementCallback:
 	cp [hl]
 	jp c, HandleEnemyDefeat
 
-	ld de, .tryFireScriptedEnemyShot
+	ld de, .tryFireShot
 	jp SetCallbackAndDispatch
 
 
-.tryFireScriptedEnemyShot:
+.tryFireShot
 	call TryScheduleEnemyShot
 	ld de, CheckScriptedEnemyCollision
 	jp SetCallbackAndDispatch
@@ -71,7 +71,7 @@ InitializeCruiser:
 	jp SetCallbackAndDispatch
 
 
-.configureCruiser:
+.configureCruiser
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld de, .cruiserMovementScriptTable
@@ -80,11 +80,11 @@ InitializeCruiser:
 	jp SetEnemyGraphicsAndStartUpdateCycle
 
 
-.cruiserMovementScriptTable:
+.cruiserMovementScriptTable
 	db $4f, $35, $61, $35
-.cruiserInitTemplate:
+.cruiserInitTemplate
 	db $12, $08, $08, $00, $fe, $10, $12, $00
-.cruiserGraphics:
+.cruiserGraphics
 	db $30, $00, $30, $20
 
 InitializeRotomech:
@@ -106,13 +106,13 @@ InitializeRotomech:
 	call SetEntityGraphicsPointer
 	ld a, [wCallbackIndex]
 	and $01
-	jr z, .setRotomechMovementCallback
+	jr z, .setMovementCallback
 
 	ld de, UpdateRotomechState
 	jp SetCallbackAndDispatch
 
 
-.setRotomechMovementCallback:
+.setMovementCallback
 	ld de, UpdateRotomechMovement
 	jp SetCallbackAndDispatch
 
@@ -136,7 +136,7 @@ UpdateRotomechMovement:
 	jp SetCallbackAndDispatch
 
 
-.tryFireRotomechShot:
+.tryFireRotomechShot
 	call TryScheduleEnemyShot
 	ld de, UpdateRotomechState
 	jp SetCallbackAndDispatch
@@ -195,7 +195,7 @@ ConfigureBatwing:
 	jp SetEnemyGraphicsAndStartUpdateCycle
 
 
-.batwingMovementScriptTable:
+.batwingMovementScriptTable
 	db $8b, $35
 
 	sub l
@@ -216,7 +216,7 @@ InitializePincher:
 	jp SetCallbackAndDispatch
 
 
-.configurePincher:
+.configurePincher
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld de, .pincherMovementScriptTable
@@ -225,9 +225,9 @@ InitializePincher:
 	jp SetEnemyGraphicsAndStartUpdateCycle
 
 
-.pincherMovementScriptTable:
+.pincherMovementScriptTable
 	db $9f, $35, $c3, $35
-.pincherInitTemplate:
+.pincherInitTemplate
 	db $12, $08, $08, $00, $fe, $10, $12, $01
 .pincherGraphics:
 	db $38, $00, $38, $20
@@ -241,7 +241,7 @@ InitializePincher:
 	jp SetCallbackAndDispatch
 
 
-.configureZigzag:
+.configureZigzag
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld de, .zigzagMovementTable
@@ -250,9 +250,9 @@ InitializePincher:
 	jp SetEnemyGraphicsAndStartUpdateCycle
 
 
-.zigzagMovementTable:
+.zigzagMovementTable
 	db $e7, $35, $e9, $35
-.zigzagInitTemplate:
+.zigzagInitTemplate
 	db $12, $08, $08, $00, $fe, $10, $12, $01
 .zigzagGraphics:
 	db $4a, $00, $4a, $20
@@ -284,7 +284,7 @@ InitializePincher:
 	jp SetCallbackAndDispatch
 
 
-.setStatusCallback:
+.setStatusCallback
 	ld de, UpdateBlazerStatus
 	jp SetCallbackAndDispatch
 
@@ -351,13 +351,13 @@ InitializeArrowhead:
 	call SetEntityGraphicsPointer
 	ld a, [wCallbackIndex]
 	and $01
-	jr z, .arrowheadMovementCallback
+	jr z, .movementCallback
 
 	ld de, CheckArrowheadCollision
 	jp SetCallbackAndDispatch
 
 
-.arrowheadMovementCallback:
+.movementCallback
 	ld de, UpdateArrowheadMovement
 	jp SetCallbackAndDispatch
 
@@ -400,7 +400,7 @@ UpdateArrowheadMovement:
 	jp SetCallbackAndDispatch
 
 
-.tryFireArrowheadShot:
+.tryFireArrowheadShot
 	call TryScheduleEnemyShot
 	ld de, CheckArrowheadCollision
 	jp SetCallbackAndDispatch
@@ -487,7 +487,7 @@ UpdateAlternateFireEnemyMovement:
 	ld de, TrySpawnAlternateEnemyProjectile
 	call FindFreeCallbackSlot
 
-.setCollisionCallback:
+.setCollisionCallback
 	ld de, CheckAlternateFireEnemyCollision
 	jp SetCallbackAndDispatch
 
@@ -526,13 +526,13 @@ InitializeHarrier:
 	call SetEntityGraphicsPointer
 	ld a, [wCallbackIndex]
 	and $01
-	jr z, .setUpdateHarrierMovementCallback
+	jr z, .setMovementCallback
 
 	ld de, CheckHarrierCollision
 	jp SetCallbackAndDispatch
 
 
-.setUpdateHarrierMovementCallback:
+.setMovementCallback
 	ld de, UpdateHarrierVerticalMovement
 	jp SetCallbackAndDispatch
 
@@ -562,17 +562,17 @@ UpdateHarrierVerticalMovement:
 	ld a, [de]
 	sub $04
 	cp [hl]
-	jr nc, .setUpdateHarrierStatusCallback
+	jr nc, .setStatusCallback
 
 	inc de
 	inc hl
 	ld a, [de]
 	cp [hl]
-	jr c, .activateHarrierHorizontalMovement
+	jr c, .activateHorizontal
 
 	xor a
 
-.activateHarrierHorizontalMovement:
+.activateHorizontal
 	ld hl, $000f
 	add hl, bc
 	inc [hl]
@@ -580,7 +580,7 @@ UpdateHarrierVerticalMovement:
 	add hl, bc
 	ld [hl], a
 
-.setUpdateHarrierStatusCallback:
+.setStatusCallback
 	ld de, UpdateHarrierStatus
 	jp SetCallbackAndDispatch
 
@@ -651,7 +651,7 @@ CheckHarrierCollision:
 	jp SetCallbackAndDispatch
 
 
-.skipHorizontalMovement:
+.skipHorizontalMovement
 	ld de, UpdateHarrierVerticalMovement
 	jp SetCallbackAndDispatch
 

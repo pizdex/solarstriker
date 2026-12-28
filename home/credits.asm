@@ -5,10 +5,10 @@ SetupMotherAtenaInitCallbacks:
 	call FindFreeCallbackSlot
 	ld a, $01
 	ld [wMotherAtenaSetup], a
-	ld de, .initializeMotherAtenaBody
+	ld de, .initializeBody
 	jp SetCallbackAndDispatch
 
-.initializeMotherAtenaBody:
+.initializeBody
 	ld bc, MotherAtenaBodyInitTemplate
 	call TryInitializeEntityInFreeSlot
 	or a
@@ -65,19 +65,19 @@ MoveAtenaPartsRightDuringScroll:
 	call AddVelocityToEntityCoords
 	jp AdvanceToNextCallback
 
-.setDepartureCallback:
-	ld de, .waitForMotherAtenaDeparture
+.setDepartureCallback
+	ld de, .waitForDeparture
 	jp SetCallbackAndDispatch
 
-.waitForMotherAtenaDeparture:
+.waitForDeparture
 	ld a, [wMotherAtenaDeparture]
 	or a
 	jp z, AdvanceToNextCallback
 
-	ld de, .updateMotherAtenaPartDeparture
+	ld de, .updatePartDeparture
 	jp SetCallbackAndDispatch
 
-.updateMotherAtenaPartDeparture:
+.updatePartDeparture:
 	ld a, [bc]
 	call GetEntityStructPointer
 	inc hl
@@ -115,11 +115,11 @@ InitializeMotherAtenaThruster:
 	or a
 	jp z, RemoveCurrentCallback
 
-	ld de, .configureMotherAtenaThruster
+	ld de, .configureThruster
 	jp SetCallbackAndDispatch
 
 
-.configureMotherAtenaThruster:
+.configureThruster:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld bc, MotherAtenaThrusterInitTemplate
@@ -159,14 +159,14 @@ InitializeMotherAtenaThruster:
 	call SetEntityGraphicsPointer
 	jp AdvanceToNextCallback
 
-.moveToNextPhase:
+.moveToNextPhase
 	xor a
 	ld [bc], a
-	ld de, .animateThrusterSecondPhase
+	ld de, .animateSecondPhase
 	jp SetCallbackAndDispatch
 
 
-.animateThrusterSecondPhase:
+.animateSecondPhase:
 	ld a, [bc]
 	call GetEntityStructPointer
 	inc bc
@@ -196,16 +196,16 @@ InitializeMotherAtenaThruster:
 	jp AdvanceToNextCallback
 
 
-.movetoDeparture:
+.movetoDeparture
 	xor a
 	ld [bc], a
 	inc a
 	ld [wMotherAtenaDeparture], a
-	ld de, .updateMotherAtenaThrusterDeparture
+	ld de, .updateDeparture
 	jp SetCallbackAndDispatch
 
 
-.updateMotherAtenaThrusterDeparture:
+.updateDeparture:
 	ld a, [bc]
 	call GetEntityStructPointer
 	inc hl
@@ -255,7 +255,7 @@ InitializeMotherAtenaThruster:
 	call SetEntityGraphicsPointer
 	jp AdvanceToNextCallback
 
-.removeAtena:
+.removeAtena
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld de, InitializeCreditsEndEntity
@@ -303,7 +303,7 @@ WaitAndClearCreditIndex:
 	jp SetCallbackAndDispatch
 
 StartNextCreditsGroup:
-	call .queueNextCreditsEntryDisplay
+	call .queueEntryDisplay
 	ld a, $90
 	ldh [rWX], a
 	ld de, .waitAndQueueNextCredits
@@ -314,7 +314,7 @@ StartNextCreditsGroup:
 	or a
 	jp nz, AdvanceToNextCallback
 
-	call .queueNextCreditsEntryDisplay
+	call .queueEntryDisplay
 	ld a, [wNextCreditsEntryIndex]
 	cp 2 ; +2
 	jr z, .setSlideCreditsLeft
@@ -371,14 +371,14 @@ StartNextCreditsGroup:
 	ld hl, wNextCreditsEntryIndex
 	ld a, [hli]
 	cp $1c
-	jr nz, .waitAndMoveToNextCreditsGroup
+	jr nz, .waitAndMoveNext
 
 	ld a, $01
 	ld [wCreditsEnded], a
 	jp RemoveCurrentCallback
 
 
-.waitAndMoveToNextCreditsGroup:
+.waitAndMoveNext:
 	inc [hl]
 	ld a, [hl]
 	cp $e0
@@ -389,7 +389,7 @@ StartNextCreditsGroup:
 	ld de, StartNextCreditsGroup
 	jp SetCallbackAndDispatch
 
-.queueNextCreditsEntryDisplay:
+.queueEntryDisplay:
 	ld a, [wNextCreditsEntryIndex]
 	ld b, a
 	ld a, $11

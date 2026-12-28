@@ -12,21 +12,21 @@ AddPlayerScore::
 	ld a, b
 	and $0f
 
-.addToDigit:
+.addToDigit
 	add [hl]
 	cp $0a
 	jr nc, .carryToNextDigit
 	ld [hl], a
 	ret
 
-.carryToNextDigit:
+.carryToNextDigit
 	sub $0a
 	ld [hld], a
 	ld a, $01
 	jr .addToDigit
 
 UpdatePlayerLivesHUD:
-	call .checkPlayerScoreForExtraLife
+	call .checkExtraLife
 	ld hl, wcf8f
 	ld a, $0b
 	ld [hli], a
@@ -45,7 +45,7 @@ UpdatePlayerLivesHUD:
 	ld [hl], a
 	ret
 
-.checkPlayerScoreForExtraLife:
+.checkExtraLife:
 	ld hl, wcf87
 	ld de, 3
 	add hl, de

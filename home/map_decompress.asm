@@ -1,6 +1,6 @@
 CopyBytes:
 ; copy bc bytes from hl to de
-.loop
+.loop:
 	ld a, [hli]
 	ld [de], a
 	inc de
@@ -41,7 +41,7 @@ WriteTilePacket:
 	jr z, .copyBytesDown
 	jr .copyOneByteDown
 
-.copyBytesAcross:
+.copyBytesAcross
 	ld a, [de]
 	ld [hli], a
 	inc de
@@ -49,10 +49,10 @@ WriteTilePacket:
 	jr nz, .copyBytesAcross
 	ret
 
-.copyOneByteAcrossSetup:
+.copyOneByteAcrossSetup
 	ld a, [de]
 	inc de
-.copyOneByteAcross:
+.copyOneByteAcross
 	ld [hli], a
 	dec b
 	jr nz, .copyOneByteAcross

@@ -2,7 +2,7 @@ WriteOAMDMACodeToHRAM:
 	ld c, LOW($FF80) ; $ff80
 	ld b, .oAMDMACodeEnd - .oAMDMACode
 	ld hl, .oAMDMACode
-.copyDMARoutineToHRAM:
+.copyDMARoutineToHRAM
 	ld a, [hli]
 	ldh [c], a
 	inc c
@@ -10,7 +10,7 @@ WriteOAMDMACodeToHRAM:
 	jr nz, .copyDMARoutineToHRAM
 	ret
 
-.oAMDMACode:
+.oAMDMACode
 	ld a, $c0
 	ldh [rDMA], a
 	ld a, 40
@@ -18,7 +18,7 @@ WriteOAMDMACodeToHRAM:
 	dec a
 	jr nz, .wait
 	ret
-.oAMDMACodeEnd:
+.oAMDMACodeEnd
 
 DisableLCD:
 	ldh a, [rLY]

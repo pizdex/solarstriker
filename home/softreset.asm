@@ -11,22 +11,22 @@ TrySoftReset:
 	xor a
 	ret
 
-.stopAudioForSoftReset:
+.stopAudioForSoftReset
 	ld a, [wCurrentMusicPlaybackSlot]
 	call StopAudioPlayback
 
-.waitForSRButtonsRelease:
+.waitForSRRelease:
 ; Pause game until reset buttons are released
 	ld a, [wVBlankOccurred]
 	or a
-	jr z, .waitForSRButtonsRelease
+	jr z, .waitForSRRelease
 
 	call UpdateJoypad
 	xor a
 	ld [wVBlankOccurred], a
 	ld a, [wJoypadHeld]
 	and A_BUTTON | B_BUTTON | SELECT | START
-	jr nz, .waitForSRButtonsRelease
+	jr nz, .waitForSRRelease
 
 	xor a
 	ldh [rTAC], a
@@ -34,29 +34,29 @@ TrySoftReset:
 	inc a
 	ret
 
-.checkQuickSoftReset:
+.checkQuickSoftReset
 	ld a, [wJoypadHeld]
 	and START
-	jr nz, .stopAudioForQuickSoftReset
+	jr nz, .stopAudioQuick
 	xor a
 	ret
 
-.stopAudioForQuickSoftReset:
+.stopAudioQuick
 	ld a, [wCurrentMusicPlaybackSlot]
 	call StopAudioPlayback
 
-.waitForStartButtonRelease:
+.waitForStartRelease:
 ; Pause game until start button is released
 	ld a, [wVBlankOccurred]
 	or a
-	jr z, .waitForStartButtonRelease
+	jr z, .waitForStartRelease
 
 	call UpdateJoypad
 	xor a
 	ld [wVBlankOccurred], a
 	ld a, [wJoypadHeld]
 	and START
-	jr nz, .waitForStartButtonRelease
+	jr nz, .waitForStartRelease
 
 	xor a
 	ldh [rTAC], a

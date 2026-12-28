@@ -13,7 +13,7 @@ ConfigureAnthrop:
 	jp SetCallbackAndDispatch
 
 
-.setMovementCallback:
+.setMovementCallback
 	ld de, UpdateAnthropMovement
 	jp SetCallbackAndDispatch
 
@@ -53,7 +53,7 @@ UpdateAnthropMovement:
 	call StoreOffsetEntityPosition
 	call RegisterAnthropMissileCallback
 
-.setCollisionCallback:
+.setCollisionCallback
 	ld de, CheckAnthropCollision
 	jp SetCallbackAndDispatch
 
@@ -100,7 +100,7 @@ InitializeTerraCannon:
 	jp SetCallbackAndDispatch
 
 
-.setPositionCallback:
+.setPositionCallback
 	ld de, UpdateTerraCannonPosition
 	jp SetCallbackAndDispatch
 
@@ -117,10 +117,10 @@ UpdateTerraCannonPosition:
 	ld a, [wCalculatedYMovement]
 	jr .applyMovement
 
-.stopMovement:
+.stopMovement
 	xor a
 
-.applyMovement:
+.applyMovement
 	ld d, a
 	ld e, 0
 	call AddVelocityToEntityCoords
@@ -144,7 +144,7 @@ UpdateTerraCannonPosition:
 	ld de, TrySpawnEnemyProjectile
 	call FindFreeCallbackSlot
 
-.setStatusUpdateCallback:
+.setStatusUpdateCallback
 	ld de, UpdateTerraCannonStatus
 	jp SetCallbackAndDispatch
 
@@ -191,7 +191,7 @@ ConfigureOctopod:
 	jp SetEnemyGraphicsAndStartUpdateCycle
 
 
-.octopodMovementScriptTable:
+.octopodMovementScriptTable
 	dw OctopodMovementScriptA
 	dw OctopodMovementScriptB
 OctopodInitTemplate:
@@ -214,7 +214,7 @@ InitializeSkimbot:
 	jp SetCallbackAndDispatch
 
 
-.configureSkimbot:
+.configureSkimbot
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld de, SkimbotMovementScript
@@ -223,7 +223,7 @@ InitializeSkimbot:
 	jp SetEnemyGraphicsAndStartUpdateCycle
 
 
-.skimbotInitTemplate:
+.skimbotInitTemplate
 	dw $0812
 	dw $0008
 	dw $10fe
@@ -241,7 +241,7 @@ InitializeSkimbot:
 	jp SetCallbackAndDispatch
 
 
-.configureTwerk:
+.configureTwerk
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld de, TwerkMovementScript
@@ -250,16 +250,16 @@ InitializeSkimbot:
 	jp SetEnemyGraphicsAndStartUpdateCycle
 
 
-.twerkInitTemplate:
+.twerkInitTemplate
 	dw $0812
 	dw $0008
 	dw $10fe
 	dw $0112
-.twerkGraphics:
+.twerkGraphics
 	dw $0040
 	dw $2040
 
-.initializeScarab:
+.initializeScarab
 	ld bc, .scarabInitTemplate
 	call TryInitializeEntityInFreeSlot
 	or a
@@ -269,7 +269,7 @@ InitializeSkimbot:
 	jp SetCallbackAndDispatch
 
 
-.configureScarab:
+.configureScarab
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld de, .scarabMovementScriptTable
@@ -278,19 +278,19 @@ InitializeSkimbot:
 	jp SetEnemyGraphicsAndStartUpdateCycle
 
 
-.scarabMovementScriptTable:
+.scarabMovementScriptTable
 	dw ScarabMovementScriptA
 	dw ScarabMovementScriptB
-.scarabInitTemplate:
+.scarabInitTemplate
 	dw $0812
 	dw $0008
 	dw $10fe
 	dw $0112
-.scarabGraphics:
+.scarabGraphics
 	dw $004c
 	dw $204c
 
-.initializeMack:
+.initializeMack
 
 	ld bc, .mackInitTemplate
 	call TryInitializeEntityInFreeSlot
@@ -311,7 +311,7 @@ InitializeSkimbot:
 	jp Func_1cd6
 
 
-.mackInitTemplate:
+.mackInitTemplate
 	dw $1022
 	dw $0008
 	dw $20fe
@@ -346,7 +346,7 @@ InitializeSkimbot:
 	jp SetCallbackAndDispatch
 
 
-.setMovementCallback:
+.setMovementCallback
 	ld de, UpdateVexorMovement
 	jp SetCallbackAndDispatch
 
@@ -392,7 +392,7 @@ UpdateVexorMovement:
 	ld de, UpdateEnemyFiringSequence
 	call FindFreeCallbackSlot
 
-.setCollisionCallback:
+.setCollisionCallback
 	ld de, CheckVexorCollision
 	jp SetCallbackAndDispatch
 
@@ -434,12 +434,12 @@ ConfigureWarhawk:
 	jp SetCallbackAndDispatch
 
 
-.setMovementCallback:
+.setMovementCallback
 	ld de, UpdateAlternateFireEnemyMovement
 	jp SetCallbackAndDispatch
 
 
-.warhawkMovementScriptTable:
+.warhawkMovementScriptTable
 	dw WarhawkMovementScriptA
 	dw WarhawkMovementScriptB
 WarhawkInitTemplate:
@@ -452,12 +452,12 @@ WarhawkGraphics:
 	dw $2058
 
 RegisterAnthropMissileCallback:
-	ld de, .initializeAnthropMissile
+	ld de, .initializeMissile
 	call FindFreeCallbackSlot
 	ret
 
 
-.initializeAnthropMissile:
+.initializeMissile:
 	ld bc, AnthropMissileInitTemplate
 	ld hl, wEnemyShotSpawnY
 	ld a, [hli]
@@ -495,10 +495,10 @@ RegisterAnthropMissileCallback:
 	jp SetCallbackAndDispatch
 
 
-.setMovementCallback:
+.setMovementCallback
 	ld de, UpdateAnthropMissileMovement
 
-.jr_22d2:
+.jr_22d2
 	jp SetCallbackAndDispatch
 
 
@@ -517,20 +517,20 @@ UpdateAnthropMissileMovement:
 	cp [hl]
 	jp c, HandleEnemyDefeat
 
-	ld de, .checkAnthropMissileOutOfBounds
+	ld de, .checkOutOfBounds
 	jp SetCallbackAndDispatch
 
 
-.checkAnthropMissileOutOfBounds:
+.checkOutOfBounds
 	call CheckEntityOutOfBounds
 	or a
 	jp nz, FreeEntityAndRemoveCallback
 
-	ld de, .tryFireAnthropMissileShot
+	ld de, .tryFireShot
 	jp SetCallbackAndDispatch
 
 
-.tryFireAnthropMissileShot:
+.tryFireShot
 	call TryScheduleEnemyShot
 	or a
 	jp z, FreeEntityAndRemoveCallback

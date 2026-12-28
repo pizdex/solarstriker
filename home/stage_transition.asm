@@ -79,11 +79,11 @@ UpdatePlayerStageExitMovement:
 	cp $06
 	jr z, .stageSevenNext
 
-.setWaitForStageReady:
+.setWaitForStageReady
 	ld de, WaitForStageReady
 	jp SetCallbackAndDispatch
 
-.stageSevenNext:
+.stageSevenNext
 	ld a, [wSecondStageEventParamMask]
 	cp $0f
 	jr nz, .setWaitForStageReady
@@ -96,11 +96,11 @@ WaitForStageReady:
 	or a
 	jp z, AdvanceToNextCallback
 
-	ld de, .configurePlayerForNextStage
+	ld de, .configurePlayerNext
 	jp SetCallbackAndDispatch
 
 
-.configurePlayerForNextStage:
+.configurePlayerNext:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld de, $0f
@@ -112,11 +112,11 @@ WaitForStageReady:
 	call ResetEntityAttributes
 	ld de, PlayerSpriteData
 	call SetEntityGraphicsPointer
-	ld de, .movePlayerToStageStartPosition
+	ld de, .movePlayerToStart
 	jp SetCallbackAndDispatch
 
 
-.movePlayerToStageStartPosition:
+.movePlayerToStart:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld de, $ff00
@@ -159,7 +159,7 @@ WaitForMotherAtenaSetup:
 	jp SetCallbackAndDispatch
 
 
-.waitForStage8Ready:
+.waitForStage8Ready
 	ld a, [wStageReady]
 	or a
 	jp z, AdvanceToNextCallback
@@ -168,16 +168,16 @@ WaitForMotherAtenaSetup:
 	jp SetCallbackAndDispatch
 
 
-.waitForStage8LeftScroll:
+.waitForStage8LeftScroll
 	ldh a, [rSCX]
 	cp $11
 	jp nc, AdvanceToNextCallback
 
-	ld de, .movePlayerShipsStage8Left
+	ld de, .moveShipsLeft
 	jp SetCallbackAndDispatch
 
 
-.movePlayerShipsStage8Left:
+.moveShipsLeft:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld a, $f8
@@ -206,11 +206,11 @@ InitializeStageAnnouncement:
 	or a
 	jp z, RemoveCurrentCallback
 
-	ld de, .configureStageAnnouncement
+	ld de, .configureAnnouncement
 	jp SetCallbackAndDispatch
 
 
-.configureStageAnnouncement:
+.configureAnnouncement:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld bc, StageAnnouncementEntityTemplate
@@ -227,10 +227,10 @@ InitializeStageAnnouncement:
 	ld d, [hl]
 	ld e, a
 	call SetEntityGraphicsPointer
-	ld de, .waitForStageAnnouncementDismissal
+	ld de, .waitForDismissal
 	jp SetCallbackAndDispatch
 
-.waitForStageAnnouncementDismissal:
+.waitForDismissal
 	ld a, [wStageReady]
 	or a
 	jp z, AdvanceToNextCallback

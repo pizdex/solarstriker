@@ -12,7 +12,7 @@ HandleShotRequest:
 	ld [bc], a
 	jp AdvanceToNextCallback
 
-.tryFirePlayerShot:
+.tryFirePlayerShot
 	inc a
 	ld [bc], a
 	ld a, [wWeaponPowerLevel]
@@ -50,7 +50,7 @@ InitializePlayerShotAttributes:
 	ld bc, PlayerShotWideInitTemplate
 	jr .resetAttributes
 
-.setNarrowTemplate:
+.setNarrowTemplate
 	ld a, [hli]
 	ld d, a
 	ld a, [hl]
@@ -58,7 +58,7 @@ InitializePlayerShotAttributes:
 	ld e, a
 	ld bc, PlayerShotNarrowInitTemplate
 
-.resetAttributes:
+.resetAttributes
 	jp ResetEntityAttributes
 
 CheckEntityOutOfBounds:
@@ -77,7 +77,7 @@ CheckEntityOutOfBounds:
 	xor a
 	ret
 
-.markForRemoval:
+.markForRemoval
 	ld a, $ff
 	ret
 
@@ -131,7 +131,7 @@ CheckActiveEntitiesForShotCollision:
 	ld hl, wc7c0
 	ld b, 12
 
-.checkCurrentEntityForCollision:
+.checkCurrentEntity:
 	push hl
 	ld a, [hl]
 	or a
@@ -166,7 +166,7 @@ CheckActiveEntitiesForShotCollision:
 	ld de, $10
 	add hl, de
 	dec b
-	jp nz, .checkCurrentEntityForCollision
+	jp nz, .checkCurrentEntity
 	ld a, b
 	ret
 
@@ -197,9 +197,9 @@ FindEmptyShotSlot:
 	ld a, [bc]
 	or a
 	jr z, .queuePlayerShot
-	jr .scheduleShotRequestCallback
+	jr .scheduleRequest
 
-.queuePlayerShot:
+.queuePlayerShot
 	ld a, [wWeaponPowerLevel]
 	inc a
 	ld [bc], a
@@ -207,18 +207,18 @@ FindEmptyShotSlot:
 	or a
 	call z, .choosePlayerFiringSound
 
-.scheduleShotRequestCallback:
+.scheduleRequest
 	ld de, HandleShotRequest
 	jp SetCallbackAndDispatch
 
-.choosePlayerFiringSound:
+.choosePlayerFiringSound
 	ld hl, PlayerFiringSound
 	ld a, [wWeaponPowerLevel]
 	cp 5
 	jr nz, .playPlayerFiringSound
 
 	ld hl, MaxPowerFiringSound
-.playPlayerFiringSound:
+.playPlayerFiringSound
 	ld a, $01
 	jp SetupAudioPlayback
 
@@ -273,15 +273,15 @@ UpdateShotPosition:
 	ld d, $f8
 	ld e, $00
 	call AddVelocityToEntityCoords
-	ld de, .checkPlayerShotCollision
+	ld de, .checkCollision
 	jp SetCallbackAndDispatch
 
-.deactivateShot:
+.deactivateShot
 	ld de, .deactivatePlayerShot
 	jp SetCallbackAndDispatch
 
 
-.checkPlayerShotCollision:
+.checkCollision:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld a, [wWeaponPowerLevel]
@@ -300,21 +300,21 @@ UpdateShotPosition:
 	jr nz, .deactivateShot2
 
 	call CheckWideShotCollisionRight
-	jr z, .setUpdatePositionCallback
+	jr z, .setCallback
 
 	jr .deactivateShot2
 
-.narrowShot:
+.narrowShot
 	call CheckNarrowShotCollision
 	or a
-	jr z, .setUpdatePositionCallback
+	jr z, .setCallback
 
-.deactivateShot2:
+.deactivateShot2
 	ld de, .deactivatePlayerShot
 	jp SetCallbackAndDispatch
 
 
-.setUpdatePositionCallback:
+.setCallback
 	ld de, UpdateShotPosition
 	jp SetCallbackAndDispatch
 

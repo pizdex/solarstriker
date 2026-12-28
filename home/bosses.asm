@@ -2,7 +2,7 @@ InitializeStageFourBoss:
 	xor a
 	ld hl, wNextBossPartIndex
 	ld b, $10
-.clearStateBytes:
+.clearStateBytes
 	ld [hli], a
 	dec b
 	jr nz, .clearStateBytes
@@ -33,29 +33,29 @@ InitializeStageFourBoss:
 	jp SetCallbackAndDispatch
 
 
-.center:
+.center
 	ld bc, StageFourBossCenterInitTemplate
 	call TryInitializeEntityInFreeSlot
 	or a
 	jp z, RemoveCurrentCallback
 
-	jr .registerStageFourBossPart
+	jr .registerPart
 
-.verticalPart:
+.verticalPart
 	ld bc, StageFourBossVerticalInitTemplate
 	call TryInitializeEntityInFreeSlot
 	or a
 	jp z, RemoveCurrentCallback
 
-	jr .registerStageFourBossPart
+	jr .registerPart
 
-.horizontalPart:
+.horizontalPart
 	ld bc, StageFourBossHorizontalInitTemplate
 	call TryInitializeEntityInFreeSlot
 	or a
 	jp z, RemoveCurrentCallback
 
-.registerStageFourBossPart:
+.registerPart
 	call AssignBossPartIndex
 	ld de, .configureStageFourBoss
 	jp SetCallbackAndDispatch
@@ -81,13 +81,13 @@ InitializeStageFourBoss:
 
 	ld bc, StageFourBossHorizontalInitTemplate
 
-.applyTemplate:
+.applyTemplate
 	call ResetEntityAttributes
-	ld de, .checkStageFourBossPartAndSetupCallback
+	ld de, .checkPartAndSetup
 	jp SetCallbackAndDispatch
 
 
-.checkStageFourBossPartAndSetupCallback:
+.checkPartAndSetup:
 	ld a, [wBossActive]
 	or a
 	jp z, AdvanceToNextCallback
@@ -107,7 +107,7 @@ InitializeStageFourBoss:
 	ld de, UpdateStageFourBossStatus
 	jp SetCallbackAndDispatch
 
-.setPartCallback:
+.setPartCallback
 	ld de, UpdateStageFourBossPartStatus
 	jp SetCallbackAndDispatch
 
@@ -140,18 +140,18 @@ HandleStationaryBossDefeat:
 
 CheckStageFourBossCollision:
 	call CheckPlayerCenterInEnemyHitbox
-	ld de, .checkForStageFourBossHit
+	ld de, .checkForHit
 	jp SetCallbackAndDispatch
 
 
-.checkForStageFourBossHit:
+.checkForHit
 	call CheckForNewEnemyDamage
 	or a
 	jr z, .setStatusCallback
 
 	ld [wScreenShakeRequested], a
 
-.setStatusCallback:
+.setStatusCallback
 	ld de, UpdateStageFourBossStatus
 	jp SetCallbackAndDispatch
 
@@ -196,17 +196,17 @@ SmokeSpawnOffsetTable:
 	dw $2000
 	db $00
 
-InitBossB:
+InitializeStageFiveBoss:
 	ldh [$ffaf], a
 	ld hl, wNextBossPartIndex
 	ld b, $10
 
-InitializeStageFiveBoss.clearStateBytes:
+.clearStateBytes:
 	ld [hli], a
 	dec b
-	jr nz, InitializeStageFiveBoss.clearStateBytes
+	jr nz, .clearStateBytes
 
-	ld de, .initializeStageFiveBossCenter
+	ld de, .initializeCenter
 	call FindFreeCallbackSlot
 	ld de, WaitForBossFiringStart
 	call FindFreeCallbackSlot
@@ -214,18 +214,18 @@ InitializeStageFiveBoss.clearStateBytes:
 	jp SetCallbackAndDispatch
 
 
-.initializeStageFiveBossCenter:
+.initializeCenter:
 	ld bc, StageFiveBossCenterInitTemplate
 	call TryInitializeEntityInFreeSlot
 	or a
 	jp z, RemoveCurrentCallback
 
 	call AssignBossPartIndex
-	ld de, .configureStageFiveBossCenter
+	ld de, .configureCenter
 	jp SetCallbackAndDispatch
 
 
-.configureStageFiveBossCenter:
+.configureCenter:
 	ld a, [bc]
 	call GetEntityStructPointer
 	xor a
@@ -233,11 +233,11 @@ InitializeStageFiveBoss.clearStateBytes:
 	call ApplyHorizontalScrollOffsetToCoordinatePair
 	ld bc, StageFiveBossCenterInitTemplate
 	call ResetEntityAttributes
-	ld de, .handleStageFiveBossActivation
+	ld de, .handleActivation
 	jp SetCallbackAndDispatch
 
 
-.handleStageFiveBossActivation:
+.handleActivation:
 	ld a, [wBossActive]
 	or a
 	jp z, AdvanceToNextCallback
@@ -265,24 +265,24 @@ UpdateStageFiveBossStatus:
 	call AddVelocityToEntityCoords
 	ld a, $05
 	ld [wEnemyShotSpeedLevel], a
-	ld de, .checkStageFiveBossCollision
+	ld de, .checkCollision
 	jp SetCallbackAndDispatch
 
 
-.checkStageFiveBossCollision:
+.checkCollision
 	call CheckPlayerCenterInEnemyHitbox
-	ld de, .checkForStageFiveBossHit
+	ld de, .checkForHit
 	jp SetCallbackAndDispatch
 
 
-.checkForStageFiveBossHit:
+.checkForHit
 	call CheckForNewEnemyDamage
 	or a
-	jr z, .checkPlayerAboveBossBoundary
+	jr z, .checkPlayerAbove
 
 	ld [wScreenShakeRequested], a
 
-.checkPlayerAboveBossBoundary:
+.checkPlayerAbove
 	ld hl, wEntityTable + 1
 	ld a, [hl]
 	cp $34
@@ -291,7 +291,7 @@ UpdateStageFiveBossStatus:
 	ld a, 1
 	ld [wPlayerDeathRequested], a
 
-.setStatusCallback:
+.setStatusCallback
 	ld de, UpdateStageFiveBossStatus
 	jp SetCallbackAndDispatch
 
@@ -305,7 +305,7 @@ InitializeFinalBoss:
 	xor a
 	ld hl, wNextBossPartIndex
 	ld b, $10
-.clearStateBytes
+.clearStateBytes:
 	ld [hli], a
 	dec b
 	jr nz, .clearStateBytes
@@ -324,10 +324,10 @@ InitializeFinalBoss:
 	jp z, RemoveCurrentCallback
 
 	call AssignBossPartIndex
-	ld de, .configureFinalBossCenter
+	ld de, .configureCenter
 	jp SetCallbackAndDispatch
 
-.configureFinalBossCenter:
+.configureCenter:
 	ld a, [bc]
 	call GetEntityStructPointer
 	xor a
@@ -335,11 +335,11 @@ InitializeFinalBoss:
 	call ApplyHorizontalScrollOffsetToCoordinatePair
 	ld bc, FinalBossCenterInitTemplate
 	call ResetEntityAttributes
-	ld de, .handleFinalBossActivation
+	ld de, .handleActivation
 	jp SetCallbackAndDispatch
 
 
-.handleFinalBossActivation:
+.handleActivation:
 	ld a, [wBossActive]
 	or a
 	jp z, AdvanceToNextCallback
@@ -391,7 +391,7 @@ UpdateFinalBossStatus:
 
 	ld [wScreenShakeRequested], a
 
-.tryShot:
+.tryShot
 	ld de, .tryFireFinalBossSpread
 	jp SetCallbackAndDispatch
 
@@ -414,7 +414,7 @@ UpdateFinalBossStatus:
 	ld de, UpdateEnemyFiringSequence
 	call FindFreeCallbackSlot
 
-.setStatusCallback:
+.setStatusCallback
 	ld de, UpdateFinalBossStatus
 	jp SetCallbackAndDispatch
 

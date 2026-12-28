@@ -31,7 +31,7 @@ SetupPauseScreen:
 	ld hl, wPauseRequested
 	ld a, [hli]
 	or a
-	jr z, .waitForInitialStartRelease
+	jr z, .waitForStartRelease
 	ld a, [hli]
 	or a
 	jr z, .waitForResumePress
@@ -45,7 +45,7 @@ SetupPauseScreen:
 
 	jr .nextLoop
 
-.waitForInitialStartRelease:
+.waitForStartRelease:
 	ld a, [wJoypadHeld]
 	and $08
 	jr nz, .nextLoop
@@ -55,7 +55,7 @@ SetupPauseScreen:
 	ld [hl], a
 	jr .nextLoop
 
-.waitForResumePress:
+.waitForResumePress
 	ld a, [wJoypadHeld]
 	and $08
 	jr z, .nextLoop
@@ -64,7 +64,7 @@ SetupPauseScreen:
 	ld [hl], a
 	jr .nextLoop
 
-.waitForResumeRelease:
+.waitForResumeRelease
 	ld a, [wJoypadHeld]
 	and $08
 	jr nz, .nextLoop
@@ -73,7 +73,7 @@ SetupPauseScreen:
 	dec hl
 	ld [hl], a
 
-.nextLoop:
+.nextLoop
 	xor a
 	ld [wVBlankOccurred], a
 	jr .pauseScreenLoop
@@ -110,13 +110,13 @@ SetupPauseScreen:
 	ld h, [hl]
 	ld l, a
 
-.startMusicAndResume:
+.startMusicAndResume
 	xor a
 	call SetupAudioPlayback
 	ld [wCurrentMusicPlaybackSlot], a
 	jp MainLoop
 
-.copyPauseTilesToBuffer:
+.copyPauseTilesToBuffer
 	ld de, PauseText
 	ld hl, wHUDLabelTileBuffer
 	ld b, 4

@@ -67,11 +67,11 @@ InitTitleScreen:
 	call DrawBackgroundTilePackets
 	jr .drawHighScoreSetup
 
-.drawPushSelectButton:
+.drawPushSelectButton
 	ld de, TitleScreenStartSelectPromptTilePackets
 	call DrawBackgroundTilePackets
 
-.drawHighScoreSetup:
+.drawHighScoreSetup
 	ld hl, $9a4c
 	ld de, wHighScore
 	ld b, 7

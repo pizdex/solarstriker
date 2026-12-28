@@ -203,7 +203,7 @@ MoveMapPositionUpOneBlockRow:
 	jr nz, .storeMapRowPosition
 	ld a, $9b
 
-.storeMapRowPosition:
+.storeMapRowPosition
 	ld hl, wca8b
 	inc de
 	ld [de], a
@@ -243,7 +243,7 @@ ApplyScrollOffsetLoop:
 	ld [hli], a
 	jr .moveToNextEntity
 
-.skipEntityBytes:
+.skipEntityBytes
 	ld de, $0b
 	add hl, de
 
@@ -366,7 +366,7 @@ BuildShadowOAM:
 	jp .nextEntity
 
 
-.finishEntities:
+.finishEntities
 	pop hl
 	ld a, [wOAMWriteOffset]
 	ld l, a
@@ -389,7 +389,7 @@ BuildShadowOAM:
 	xor a
 	ld [hl], a
 
-.setOAMFlag:
+.setOAMFlag
 	ld a, $01
 	ld [wOAMReady], a
 	ret
@@ -401,7 +401,7 @@ ScrollBackgroundHorizontal:
 
 	ld a, [hli]
 	cp $04
-	jr c, .accumulateRightwardScroll
+	jr c, .accumulateRightward
 
 	ld a, [wCalculatedXMovement]
 	cpl
@@ -418,7 +418,7 @@ ScrollBackgroundHorizontal:
 	inc hl
 	jr .applyHorizontalScroll
 
-.accumulateRightwardScroll:
+.accumulateRightward:
 	inc hl
 	ld a, [wCalculatedXMovement]
 	add [hl]

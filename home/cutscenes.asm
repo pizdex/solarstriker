@@ -23,11 +23,11 @@ WaitForStageSixTransition:
 	jp z, AdvanceToNextCallback
 
 	ld [wPlayerExitAllowed], a
-	ld de, .waitStageSixAndSetRequestNextStageCallback
+	ld de, .setNextStageCallback
 	jp SetCallbackAndDispatch
 
 
-.waitStageSixAndSetRequestNextStageCallback:
+.setNextStageCallback:
 	ld a, [wPlayerTransitionComplete]
 	or a
 	jp z, AdvanceToNextCallback
@@ -49,11 +49,11 @@ InitializeStageSevenCutscene:
 	or a
 	jp z, RemoveCurrentCallback
 
-	ld de, .configureFinalBossCutsceneEntity
+	ld de, .configureFinalBossEntity
 	jp SetCallbackAndDispatch
 
 
-.configureFinalBossCutsceneEntity:
+.configureFinalBossEntity:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld bc, FinalBossCutsceneInitTemplate
@@ -61,11 +61,11 @@ InitializeStageSevenCutscene:
 	call ResetEntityAttributes
 	ld de, FinalBossCutsceneGraphics
 	call SetEntityGraphicsPointer
-	ld de, .waitForFinalBossCutsceneDelay
+	ld de, .waitForBossDelay
 	jp SetCallbackAndDispatch
 
 
-.waitForFinalBossCutsceneDelay:
+.waitForBossDelay:
 	ld hl, $0010
 	add hl, bc
 	inc [hl]
@@ -73,11 +73,11 @@ InitializeStageSevenCutscene:
 	and $ff
 	jp nz, AdvanceToNextCallback
 
-	ld de, .updateFinalBossCutsceneDestruction
+	ld de, .updateDestruction
 	jp SetCallbackAndDispatch
 
 
-.updateFinalBossCutsceneDestruction:
+.updateDestruction:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld hl, $001c
@@ -101,22 +101,22 @@ InitializeStageSevenCutscene:
 	cp $04
 	jp nz, AdvanceToNextCallback
 
-	ld de, .initializeCutscenePlayerEntity
+	ld de, .initializePlayer
 	call FindFreeCallbackSlot
 	jp AdvanceToNextCallback
 
 
-.initializeCutscenePlayerEntity:
+.initializePlayer
 	ld bc, PlayerShipCutsceneInitTemplate
 	call TryInitializeEntityInFreeSlot
 	or a
 	jp z, RemoveCurrentCallback
 
-	ld de, .configureCutscenePlayerEntity
+	ld de, .configurePlayerEntity
 	jp SetCallbackAndDispatch
 
 
-.configureCutscenePlayerEntity:
+.configurePlayerEntity:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld hl, $0008
@@ -149,26 +149,26 @@ UpdateCutscenePlayerShipMovement:
 	ld e, [hl]
 	ld d, a
 	call MoveEntityWithFractionalVelocity
-	ld de, .accelerateCutscenePlayerShip
+	ld de, .accelerate
 	jp SetCallbackAndDispatch
 
 
-.startTextDisplay:
+.startTextDisplay
 	call ClearCurrentEntityStruct
 	ld a, [wSecondStageEventParamMask]
 	cp $0f
 	jr nz, .alternatePath
 
-	ld de, .queueFinalMissionText
+	ld de, .queueMissionText
 	jp SetCallbackAndDispatch
 
 
-.alternatePath:
-	ld de, .queueFinalMissionTextAlternate
+.alternatePath
+	ld de, .queueMissionAlternate
 	jp SetCallbackAndDispatch
 
 
-.accelerateCutscenePlayerShip:
+.accelerate:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld hl, $0007
@@ -183,12 +183,12 @@ UpdateCutscenePlayerShipMovement:
 	inc hl
 	dec [hl]
 
-.setMovementCallback:
+.setMovementCallback
 	ld de, UpdateCutscenePlayerShipMovement
 	jp SetCallbackAndDispatch
 
 
-.queueFinalMissionText:
+.queueMissionText:
 	ld hl, $0018
 	add hl, bc
 	xor a
@@ -208,11 +208,11 @@ UpdateCutscenePlayerShipMovement:
 	ld a, $01
 	ld [wTextCopyPending], a
 	ld [wNextCreditsEntryIndex], a
-	ld de, .queueIsOverText
+	ld de, .queueIsOver
 	jp SetCallbackAndDispatch
 
 
-.queueIsOverText:
+.queueIsOver:
 	ld a, [wTextCopyPending]
 	or a
 	jp nz, AdvanceToNextCallback
@@ -232,11 +232,11 @@ UpdateCutscenePlayerShipMovement:
 	ld a, $01
 	ld [wTextCopyPending], a
 	ld [wNextCreditsEntryIndex], a
-	ld de, .waitThenEndStageSevenCutscene
+	ld de, .endStageSeven
 	jp SetCallbackAndDispatch
 
 
-.waitThenEndStageSevenCutscene:
+.endStageSeven:
 	ld a, [wTextCopyPending]
 	or a
 	jp nz, AdvanceToNextCallback
@@ -252,7 +252,7 @@ UpdateCutscenePlayerShipMovement:
 	jp SetCallbackAndDispatch
 
 
-.queueFinalMissionTextAlternate:
+.queueMissionAlternate:
 	ld hl, $0018
 	add hl, bc
 	xor a
@@ -272,11 +272,11 @@ UpdateCutscenePlayerShipMovement:
 	ld a, $01
 	ld [wTextCopyPending], a
 	ld [wNextCreditsEntryIndex], a
-	ld de, .queueIsOverTextAlternate
+	ld de, .queueIsOverAlternate
 	jp SetCallbackAndDispatch
 
 
-.queueIsOverTextAlternate:
+.queueIsOverAlternate:
 	ld a, [wTextCopyPending]
 	or a
 	jp nz, AdvanceToNextCallback
@@ -296,11 +296,11 @@ UpdateCutscenePlayerShipMovement:
 	ld a, $01
 	ld [wTextCopyPending], a
 	ld [wNextCreditsEntryIndex], a
-	ld de, .waitThenEndStageSevenCutsceneAlternate
+	ld de, .endStageSevenAlternate
 	jp SetCallbackAndDispatch
 
 
-.waitThenEndStageSevenCutsceneAlternate:
+.endStageSevenAlternate:
 	ld a, [wTextCopyPending]
 	or a
 	jp nz, AdvanceToNextCallback
@@ -319,11 +319,11 @@ UpdateCutscenePlayerShipMovement:
 InitializeStageEightCredits:
 	ld de, SetupMotherAtenaInitCallbacks
 	call FindFreeCallbackSlot
-	ld de, .waitThenScrollBackgroundLeft
+	ld de, .scrollLeft
 	jp SetCallbackAndDispatch
 
 
-.waitThenScrollBackgroundLeft:
+.scrollLeft:
 	ld a, [wStageReady]
 	or a
 	jp z, AdvanceToNextCallback
@@ -348,11 +348,11 @@ InitializeCreditsEndEntity:
 	or a
 	jp z, RemoveCurrentCallback
 
-	ld de, .configureCreditsEndEntity
+	ld de, .configureEntity
 	jp SetCallbackAndDispatch
 
 
-.configureCreditsEndEntity:
+.configureEntity:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld bc, CreditsEndEntityInitTemplate
@@ -360,11 +360,11 @@ InitializeCreditsEndEntity:
 	call ResetEntityAttributes
 	ld de, CreditsEndObjectGraphics
 	call SetEntityGraphicsPointer
-	ld de, .updateCreditsEndEntityMovement
+	ld de, .updateMovement
 	jp SetCallbackAndDispatch
 
 
-.updateCreditsEndEntityMovement:
+.updateMovement:
 	ld a, [bc]
 	call GetEntityStructPointer
 	inc hl
@@ -382,15 +382,15 @@ InitializeCreditsEndEntity:
 	call AddVelocityToEntityCoords
 	jp AdvanceToNextCallback
 
-.displayScore:
-	ld de, .queueDisplayScoreAndFinishCredits
+.displayScore
+	ld de, .finishCredits
 	jp SetCallbackAndDispatch
 
-.queueDisplayScoreAndFinishCredits:
+.finishCredits
 	ld hl, wFinalScoreTextBuffer
 	ld de, FinalScoreTextPrefix
 	ld b, 6
-.copyBytes
+.copyBytes:
 	ld a, [de]
 	ld [hli], a
 	inc de
@@ -400,7 +400,7 @@ InitializeCreditsEndEntity:
 	ld hl, wcaf6
 	ld de, wPlayerScore
 	ld b, 7
-.copyPlayerScore
+.copyPlayerScore:
 	ld a, [de]
 	or $f0
 	ld [hli], a

@@ -4,11 +4,11 @@ InitializePowerUpContainer:
 	or a
 	jp z, RemoveCurrentCallback
 
-	ld de, .configurePowerUpContainer
+	ld de, .configureContainer
 	jp SetCallbackAndDispatch
 
 
-.configurePowerUpContainer:
+.configureContainer
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld de, PowerUpContainerGraphics
@@ -23,11 +23,11 @@ UpdatePowerUpContainerMovement:
 	ld d, $02
 	ld e, $00
 	call AddVelocityToEntityCoords
-	ld de, .updatePowerUpContainerStatus
+	ld de, .updateStatus
 	jp SetCallbackAndDispatch
 
 
-.updatePowerUpContainerStatus:
+.updateStatus:
 	ld a, [bc]
 	call GetEntityStructPointer
 	inc hl
@@ -39,23 +39,23 @@ UpdatePowerUpContainerMovement:
 	add hl, de
 	ld a, [hl]
 	or a
-	jr nz, .schedulePowerUpContainerHit
+	jr nz, .scheduleHit
 
-	ld de, .checkPowerUpContainerCollision
+	ld de, .checkCollision
 	jp SetCallbackAndDispatch
 
-.schedulePowerUpContainerHit:
-	ld de, .handlePowerUpContainerHit
+.scheduleHit
+	ld de, .handleContainerHit
 	jp SetCallbackAndDispatch
 
 
-.checkPowerUpContainerCollision:
+.checkCollision
 	call CheckEnemyCollisionWithPlayer
 	ld de, UpdatePowerUpContainerMovement
 	jp SetCallbackAndDispatch
 
 
-.handlePowerUpContainerHit:
+.handleContainerHit:
 	ld a, [bc]
 	call GetEntityStructPointer
 	inc hl
@@ -121,7 +121,7 @@ CheckPowerUpCollection:
 	ld de, .updatePowerUpStatus
 	jp SetCallbackAndDispatch
 
-.schedulePowerUpAward:
+.schedulePowerUpAward
 	ld de, .awardPowerUp
 	jp SetCallbackAndDispatch
 
@@ -138,24 +138,24 @@ CheckPowerUpCollection:
 	add hl, bc
 	ld a, [hli]
 	or a
-	jr nz, .schedulePowerUpMovementAndAnimation
+	jr nz, .scheduleMovement
 
 	inc [hl]
 	ld a, [hl]
 	and $03
-	jr nz, .schedulePowerUpMovementAndAnimation
+	jr nz, .scheduleMovement
 
 	dec hl
 	inc [hl]
 	ld de, PowerUpGraphicsFrame0
 	call SetEntityGraphicsPointer
 
-.schedulePowerUpMovementAndAnimation:
-	ld de, .updatePowerUpMovementAndAnimation
+.scheduleMovement
+	ld de, .updateMovement
 	jp SetCallbackAndDispatch
 
 
-.updatePowerUpMovementAndAnimation:
+.updateMovement:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld a, $08
@@ -170,20 +170,20 @@ CheckPowerUpCollection:
 	inc a
 	and $0f
 	ld [hl], a
-	jr z, .setPowerUpGraphicsFrame0
+	jr z, .setGraphics0
 
 	cp $08
-	jr nz, .schedulePowerUpCollection
+	jr nz, .scheduleCollection
 
 	ld de, PowerUpGraphicsFrame1
 	call SetEntityGraphicsPointer
-	jr .schedulePowerUpCollection
+	jr .scheduleCollection
 
-.setPowerUpGraphicsFrame0:
+.setGraphics0
 	ld de, PowerUpGraphicsFrame0
 	call SetEntityGraphicsPointer
 
-.schedulePowerUpCollection:
+.scheduleCollection
 	ld de, CheckPowerUpCollection
 	jp SetCallbackAndDispatch
 
@@ -213,7 +213,7 @@ CheckPowerUpCollection:
 	jp FreeEntityAndRemoveCallback
 
 
-.awardMaxPowerBonus:
+.awardMaxPowerBonus
 	ld a, $82
 	call AddPlayerScore
 	jp FreeEntityAndRemoveCallback
