@@ -277,12 +277,7 @@ wcade:: ds 1 ; cade
 wcadf:: ds 1 ; cadf
 
 ; "SCORE " or "PAUSE "
-wHudLabel:: ds 1 ; cae0
-wcae1:: ds 1 ; cae1
-wcae2:: ds 1 ; cae2
-wcae3:: ds 1 ; cae3
-wcae4:: ds 1 ; cae4
-wcae5:: ds 1 ; cae5
+wHudLabel:: ds 6 ; cae0
 
 wcae6:: ds 1 ; cae6
 wcae7:: ds 1 ; cae7

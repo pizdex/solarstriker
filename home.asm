@@ -4,21 +4,7 @@ SECTION "Home", ROM0
 
 INCLUDE "home/header.asm"
 
-_Start:
-	bankswitch $01
-	call DisableLCD
-	di
-	call WriteOAMDMACodeToHRAM
-	call InitSound
-
-	ld bc, $10
-	ld hl, wcff0
-	call ZeroFill
-
-	ld a, 2
-	ld [wTopScore + 2], a
-
-INCLUDE "home/title_init.asm"
+INCLUDE "home/init.asm"
 
 INCLUDE "home/main_loop.asm"
 
@@ -26,35 +12,12 @@ INCLUDE "home/softreset.asm"
 
 INCLUDE "home/pause.asm"
 
-Func_0437:
-	ld de, PauseText
-	ld hl, wHudLabel
-	ld b, 4
-asm_043f:
-	ld a, [de]
-	ld [hli], a
-	inc de
-	dec b
-	jr nz, asm_043f
-	ret
-
-Func_0446:
-	ld hl, wHudLabel
-	ld de, ScoreText
-	ld b, 6
-	ld a, [de]
-	ld [hli], a
-	inc de
-	dec b
-	jr nz, asm_043f
-	ret
-
 INCLUDE "home/callbacks.asm"
 
 Func_048d:
 	ld a, [wCurrentStage]
 	cp 7
-	jr nc, jr_04b3
+	jr nc, Func_04b3
 
 ; Copy player's score, and lives into BGMap
 	ld c, 13
@@ -70,7 +33,7 @@ PrintNum:
 	dec c
 	jr nz, .copy_digit
 
-; Copy "SCORE" into BGMap
+; Copy "SCORE" or "PAUSE" into BGMap
 	ld c, 6
 	ld hl, vBGMap1
 	ld de, wHudLabel
@@ -82,7 +45,7 @@ PrintNum:
 	jr nz, .copy_char
 	ret
 
-jr_04b3:
+Func_04b3:
 	ld a, [wCutsceneCopyFlag]
 	or a
 	ret z

@@ -1,3 +1,17 @@
+_Start:
+	bankswitch $01
+	call DisableLCD
+	di
+	call WriteOAMDMACodeToHRAM
+	call InitSound
+
+	ld bc, $10
+	ld hl, wcff0
+	call ZeroFill
+
+	ld a, 2
+	ld [wTopScore + 2], a
+
 InitTitleScreen:
 	bankswitch BANK(unkImage_002_4000)
 	ld hl, unkImage_002_4000

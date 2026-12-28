@@ -115,3 +115,26 @@ PauseMenuLoop:
 	call Call_001_49aa
 	ld [wCurrentMusic], a
 	jp MainLoop
+
+Func_0437:
+	ld de, PauseText
+	ld hl, wHudLabel
+	ld b, 4
+.copy
+	ld a, [de]
+	ld [hli], a
+	inc de
+	dec b
+	jr nz, .copy
+	ret
+
+Func_0446:
+	ld hl, wHudLabel
+	ld de, ScoreText
+	ld b, 6
+	ld a, [de]
+	ld [hli], a
+	inc de
+	dec b
+	jr nz, Func_0437.copy
+	ret
