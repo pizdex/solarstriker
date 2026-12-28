@@ -11,7 +11,7 @@ unk_001_4000:
 	jr nz, .asm_4006
 
 	ld bc, unkData_001_40d5
-	call Func_0947
+	call SpawnStageEnemy
 	or a
 	jp z, FreeEntitySlot
 
@@ -24,9 +24,9 @@ unk_001_401f:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld de, unkData_373d
-	call Func_0939
+	call CopyIndexedEntryToEntityState
 	ld de, $40dd
-	call Func_0b03
+	call SetEntityDataPointer
 	ld de, $2630
 	call FindFreeCallbackSlot
 	ld de, unk_001_403b
@@ -42,7 +42,7 @@ unk_001_403b:
 
 jr_001_4047:
 	ld de, $40dd
-	call Func_0b03
+	call SetEntityDataPointer
 	jp Jump_001_4089
 
 unk_001_4050:
@@ -53,7 +53,7 @@ unk_001_4050:
 	cp $a0
 	jp nc, Jump_001_40a2
 
-	ld de, wca63
+	ld de, wChildSpawnPos
 	add $10
 	ld [de], a
 	inc de
@@ -61,7 +61,7 @@ unk_001_4050:
 	add $0c
 	ld [de], a
 	ld de, $40dd
-	call Func_0b03
+	call SetEntityDataPointer
 	ld de, unk_001_4072
 	jp SetCallbackAndDispatch
 
@@ -69,12 +69,12 @@ unk_001_4072:
 	push bc
 	call CheckBossCollision
 	pop bc
-	call Func_0a0c
+	call PlaySFXIfStateChanged
 	or a
 	jr z, jr_001_4083
 
 	ld de, $40ed
-	call Func_0b03
+	call SetEntityDataPointer
 
 jr_001_4083:
 	ld de, $403b
@@ -136,11 +136,11 @@ unk_001_40fd:
 	jr nz, .asm_4103
 
 	ld bc, unkData_001_41b8
-	call Func_0947
+	call SpawnStageEnemy
 	or a
 	jp z, FreeEntitySlot
 
-	ld de, Func_25d9
+	ld de, BossTimerFireOnProximity
 	call FindFreeCallbackSlot
 	ld de, unk_001_411d
 	jp SetCallbackAndDispatch
@@ -151,9 +151,9 @@ unk_001_411d:
 	call GetEntityStructPointer
 
 	ld de, unkData_37bf
-	call Func_0939
+	call CopyIndexedEntryToEntityState
 	ld de, $41c0
-	call Func_0b03
+	call SetEntityDataPointer
 	ld de, unk_001_4136
 	jp SetCallbackAndDispatch
 
@@ -169,7 +169,7 @@ unk_001_4136:
 
 jr_001_4147:
 	ld de, $41c0
-	call Func_0b03
+	call SetEntityDataPointer
 	jp Jump_001_4089
 
 unk_001_4150:
@@ -180,13 +180,13 @@ unk_001_4150:
 	cp $a0
 	jp nc, Jump_001_41a7
 
-	call Func_09b8
+	call IncrementCounterToLimit
 	or a
 	jr nz, jr_001_4184
 
-	ld de, wca63
+	ld de, wChildSpawnPos
 	ld bc, $100c
-	call Func_0a2e
+	call ComputeOffsetPosition
 
 	ld a, $06
 	ld [de], a
@@ -210,7 +210,7 @@ jr_001_417b:
 
 jr_001_4184:
 	ld de, $41c0
-	call Func_0b03
+	call SetEntityDataPointer
 	ld de, $4190
 	jp SetCallbackAndDispatch
 
@@ -218,12 +218,12 @@ unk_001_4190:
 	push bc
 	call CheckBossCollision
 	pop bc
-	call Func_0a0c
+	call PlaySFXIfStateChanged
 	or a
 	jr z, .asm_41a1
 
 	ld de, $41d0
-	call Func_0b03
+	call SetEntityDataPointer
 
 .asm_41a1
 	ld de, $4136
@@ -252,7 +252,7 @@ unk_001_41e0:
 	jr nz, .asm_41e6
 	ld [wcf99], a
 	ld bc, unkData_001_428d
-	call Func_0947
+	call SpawnStageEnemy
 	or a
 	jp z, FreeEntitySlot
 	ld de, unk_001_41fd
@@ -262,9 +262,9 @@ unk_001_41fd:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld de, $38c9
-	call Func_0939
+	call CopyIndexedEntryToEntityState
 	ld de, $4295
-	call Func_0b03
+	call SetEntityDataPointer
 	ld de, $4213
 	jp SetCallbackAndDispatch
 
@@ -280,7 +280,7 @@ unk_001_41fd:
 
 Jump_001_4225:
 	ld de, $4295
-	call Func_0b03
+	call SetEntityDataPointer
 	jp Jump_001_4089
 
 
@@ -299,9 +299,9 @@ Jump_001_4225:
 
 	xor a
 	ld [hl], a
-	ld de, wca63
+	ld de, wChildSpawnPos
 	ld bc, $100c
-	call Func_0a2e
+	call ComputeOffsetPosition
 
 	ld a, $03
 	ld [de], a
@@ -313,7 +313,7 @@ Jump_001_4225:
 
 jr_001_4259:
 	ld de, $4295
-	call Func_0b03
+	call SetEntityDataPointer
 	ld de, $4265
 	jp SetCallbackAndDispatch
 
@@ -321,12 +321,12 @@ jr_001_4259:
 	push bc
 	call CheckBossCollision
 	pop bc
-	call Func_0a0c
+	call PlaySFXIfStateChanged
 	or a
 	jr z, jr_001_4276
 
 	ld de, $42a5
-	call Func_0b03
+	call SetEntityDataPointer
 
 jr_001_4276:
 	ld de, $4213
@@ -363,11 +363,11 @@ jr_001_42bd:
 
 unk_001_42cb:
 	ld bc, $43b7
-	call Func_0947
+	call SpawnStageEnemy
 	or a
 	jp z, FreeEntitySlot
 
-	ld hl, wca12
+	ld hl, wCurrentCallbackStatePtr
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
@@ -396,16 +396,16 @@ unk_001_42ec:
 	ld a, [hli]
 	ld d, [hl]
 	ld e, a
-	call Func_0939
+	call CopyIndexedEntryToEntityState
 	pop bc
 	ld hl, $0011
 	add hl, bc
 	ld a, [hl]
 	push af
 	ld hl, $0f3c
-	call Func_0f2f
+	call LookupPairAndAddScroll
 	ld bc, $43b7
-	call Func_0b38
+	call InitEntityPositionAndVelocities
 	pop af
 	ld de, $43bf
 	or a
@@ -414,7 +414,7 @@ unk_001_42ec:
 	ld de, $43c3
 
 jr_001_4321:
-	call Func_0b03
+	call SetEntityDataPointer
 	ld de, unk_001_432a
 	jp SetCallbackAndDispatch
 
@@ -425,13 +425,13 @@ unk_001_432a:
 
 	ld a, [wcac1]
 	or a
-	jp nz, Func_0bbb
+	jp nz, ScoreEnemyKill
 
 	ld de, $4355
 	jp SetCallbackAndDispatch
 
 jr_001_433d:
-	ld hl, wca12
+	ld hl, wCurrentCallbackStatePtr
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
@@ -440,15 +440,15 @@ jr_001_433d:
 	ld d, $23
 	ld a, [hl]
 	or a
-	jp nz, Func_0bbb
+	jp nz, ScoreEnemyKill
 
 	inc a
 	ld [wcac1], a
-	jp Func_0bbb
+	jp ScoreEnemyKill
 
 
 	call CheckBossCollision
-	ld hl, wca12
+	ld hl, wCurrentCallbackStatePtr
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
@@ -459,12 +459,12 @@ jr_001_433d:
 	jr nz, jr_001_436e
 
 	ld de, $43c3
-	call Func_0b03
+	call SetEntityDataPointer
 	jr jr_001_4374
 
 jr_001_436e:
 	ld de, $43bf
-	call Func_0b03
+	call SetEntityDataPointer
 
 jr_001_4374:
 	ld de, $437a
@@ -478,13 +478,13 @@ jr_001_4374:
 jr_001_437f:
 	ld a, [hl]
 	cp $a0
-	jp nc, Func_0a64
+	jp nc, FreeEntityAndClearStruct
 
-	call Func_0a0c
+	call PlaySFXIfStateChanged
 	or a
 	jr z, jr_001_43a7
 
-	ld hl, wca12
+	ld hl, wCurrentCallbackStatePtr
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
@@ -495,12 +495,12 @@ jr_001_437f:
 	jr nz, jr_001_43a1
 
 	ld de, $43cb
-	call Func_0b03
+	call SetEntityDataPointer
 	jr jr_001_43a7
 
 jr_001_43a1:
 	ld de, $43c7
-	call Func_0b03
+	call SetEntityDataPointer
 
 jr_001_43a7:
 	ld de, $432a
@@ -558,13 +558,13 @@ jr_001_43d7:
 	ld a, [de]
 	xor $07
 	add $02
-	ld [wcab6], a
+	ld [wScriptParamLowNibble], a
 	ld bc, $44d6
-	call Func_0947
+	call SpawnStageEnemy
 	or a
 	jp z, FreeEntitySlot
 
-	ld hl, wca12
+	ld hl, wCurrentCallbackStatePtr
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
@@ -593,21 +593,21 @@ jr_001_43d7:
 	ld a, [hli]
 	ld d, [hl]
 	ld e, a
-	call Func_0939
+	call CopyIndexedEntryToEntityState
 	pop bc
 	ld hl, $0011
 	add hl, bc
 	ld a, [hl]
 	ld hl, $0f29
-	call Func_0f0f
+	call GetTableEntryPlusScrollOffset
 	ld bc, $44d6
 
 jr_001_4438:
-	call Func_0b38
+	call InitEntityPositionAndVelocities
 	ld de, unkData_001_44de
 
 jr_001_443e:
-	call Func_0b03
+	call SetEntityDataPointer
 	ld de, $4447
 	jp SetCallbackAndDispatch
 
@@ -622,7 +622,7 @@ jr_001_443e:
 
 jr_001_4453:
 	ld de, unkData_001_44de
-	call Func_0b03
+	call SetEntityDataPointer
 	ld de, unk_001_44ac
 	jp SetCallbackAndDispatch
 
@@ -632,29 +632,29 @@ jr_001_4453:
 	inc hl
 	ld a, [hl]
 	cp $a0
-	jp nc, Func_0a64
+	jp nc, FreeEntityAndClearStruct
 
 	ld de, $0004
 	add hl, de
 	xor a
 	ld [hl], a
-	call Func_09b8
+	call IncrementCounterToLimit
 	or a
 	jr nz, jr_001_4489
 
-	ld de, wca60
+	ld de, wSpawnPos
 	ld a, [de]
 	or a
 	jr nz, jr_001_4489
 
 	ld bc, $1c00
-	call Func_0a2e
+	call ComputeOffsetPosition
 	ld de, $1141
 	call FindFreeCallbackSlot
 
 jr_001_4489:
 	ld de, unkData_001_44de
-	call Func_0b03
+	call SetEntityDataPointer
 	ld de, unk_001_4495
 	jp SetCallbackAndDispatch
 
@@ -662,12 +662,12 @@ unk_001_4495:
 	push bc
 	call CheckRegularEnemyCollision
 	pop bc
-	call Func_0a0c
+	call PlaySFXIfStateChanged
 	or a
 	jr z, jr_001_44a6
 
 	ld de, $44e2
-	call Func_0b03
+	call SetEntityDataPointer
 
 jr_001_44a6:
 	ld de, $4447
@@ -677,20 +677,20 @@ unk_001_44ac:
 	ld a, [bc]
 	call GetEntityStructPointer
 	inc hl
-	ld de, wca34
+	ld de, wSavedEntityPos
 	ld a, [hli]
 	add $10
 	ld [de], a
 	inc de
 	ld a, [hl]
 	ld [de], a
-	ld de, Func_0ff5
+	ld de, SpawnPickup
 	call FindFreeCallbackSlot
 	ld hl, unkData_001_734c
 	ld a, $01
 	call Call_001_49aa
 	ld d, $33
-	jp Func_0bbb
+	jp ScoreEnemyKill
 
 unkData_001_44ce:
 	dr $44ce, $44de
@@ -717,13 +717,13 @@ unk_001_44fc:
 	ld de, wcac0
 	ld a, [de]
 	xor 7
-	ld [wcab6], a
+	ld [wScriptParamLowNibble], a
 	ld bc, unkData_001_45ff
-	call Func_0947
+	call SpawnStageEnemy
 	or a
 	jp z, FreeEntitySlot
 
-	ld hl, wca12
+	ld hl, wCurrentCallbackStatePtr
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
@@ -751,16 +751,16 @@ unk_001_44fc:
 	ld de, $3c67
 
 jr_001_4539:
-	call Func_0939
+	call CopyIndexedEntryToEntityState
 	pop bc
 	ld hl, $0011
 	add hl, bc
 	ld a, [hl]
 	push af
 	ld hl, $0f2d
-	call Func_0f0f
+	call GetTableEntryPlusScrollOffset
 	ld bc, unkData_001_45ff
-	call Func_0b38
+	call InitEntityPositionAndVelocities
 	pop af
 	ld de, $4607
 	or a
@@ -769,7 +769,7 @@ jr_001_4539:
 	ld de, $460f
 
 jr_001_4559:
-	call Func_0b03
+	call SetEntityDataPointer
 	ld de, unk_001_4562
 	jp SetCallbackAndDispatch
 
@@ -782,7 +782,7 @@ unk_001_4562:
 	jp SetCallbackAndDispatch
 
 .asm_456e:
-	ld hl, wca12
+	ld hl, wCurrentCallbackStatePtr
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
@@ -795,7 +795,7 @@ unk_001_4562:
 
 	ld de, $4607
 .asm_4582:
-	call Func_0b03
+	call SetEntityDataPointer
 	ld a, $14
 	call AddBCDToScore
 	ld de, unk_001_463d
@@ -807,15 +807,15 @@ unk_001_4562:
 	inc hl
 	ld a, [hl]
 	cp $a0
-	jp nc, Func_0a64
+	jp nc, FreeEntityAndClearStruct
 
-	call Func_09b8
+	call IncrementCounterToLimit
 	or a
 	jr nz, jr_001_45b6
 
-	ld de, wca63
+	ld de, wChildSpawnPos
 	ld bc, $1008
-	call Func_0a2e
+	call ComputeOffsetPosition
 
 	ld a, $02
 	ld [de], a
@@ -831,7 +831,7 @@ jr_001_45b6:
 
 
 	call CheckBossCollision
-	ld hl, wca12
+	ld hl, wCurrentCallbackStatePtr
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
@@ -845,16 +845,16 @@ jr_001_45b6:
 	ld de, $4607
 
 jr_001_45d3:
-	call Func_0b03
+	call SetEntityDataPointer
 	ld de, $45dc
 	jp SetCallbackAndDispatch
 
 
-	call Func_0a0c
+	call PlaySFXIfStateChanged
 	or a
 	jr z, jr_001_45f9
 
-	ld hl, wca12
+	ld hl, wCurrentCallbackStatePtr
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
@@ -868,7 +868,7 @@ jr_001_45d3:
 	ld de, $4617
 
 jr_001_45f6:
-	call Func_0b03
+	call SetEntityDataPointer
 
 jr_001_45f9:
 	ld de, unk_001_4562
@@ -880,7 +880,7 @@ unkData_001_45ff:
 Call_001_4627:
 	ld a, [bc]
 	call GetEntityStructPointer
-	call Func_0ce4
+	call DecodeEnemyMovementBits
 	call AddVelocityToEntityCoords
 	ld hl, wEntityStructPtr
 	ld a, [hli]
@@ -905,7 +905,7 @@ unk_001_463d:
 	ld a, [hl]
 	inc [hl]
 	cp $05
-	jp z, Func_0a64
+	jp z, FreeEntityAndClearStruct
 
 	ld hl, unkData_001_4686
 	call Call_001_465d
@@ -923,7 +923,7 @@ Call_001_465d::
 	ld l, a
 	inc hl
 	pop bc
-	ld de, wca34
+	ld de, wSavedEntityPos
 	ld a, [bc]
 	add [hl]
 	ld [de], a
@@ -933,7 +933,7 @@ Call_001_465d::
 	ld a, [bc]
 	add [hl]
 	ld [de], a
-	ld de, Func_0ff5
+	ld de, SpawnPickup
 	call FindFreeCallbackSlot
 	ld hl, unkData_001_734c
 	ld a, $01
@@ -943,7 +943,7 @@ Call_001_465d::
 unkData_001_4686:
 	db $08, $08, $10, $10, $10, $00, $00, $10, $00, $00
 
-	ld hl, wca12
+	ld hl, wCurrentCallbackStatePtr
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
@@ -972,7 +972,7 @@ unk_001_46ad::
 	call GetEntityStructPointer
 	ld a, [wcac1]
 	or a
-	jp nz, Func_0a64
+	jp nz, FreeEntityAndClearStruct
 
 	ld de, $46be
 	jp SetCallbackAndDispatch
@@ -1007,14 +1007,14 @@ Jump_001_46ea::
 	cp 6
 	jr nz, .not_final_stage
 
-	ld de, Func_2cbe
+	ld de, FinalStageClearWait
 	call FindFreeCallbackSlot
-	jp Func_0a64
+	jp FreeEntityAndClearStruct
 
 .not_final_stage
-	ld de, Func_2af4
+	ld de, StageClearWait
 	call FindFreeCallbackSlot
-	jp Func_0a64
+	jp FreeEntityAndClearStruct
 
 unkData_001_4703:
 	dr $4703, $4803

@@ -9,7 +9,7 @@ TitleSelectPromptTextRLE:
 	db $bf, $b6, $dc, $da, $da, $d0, $ce, $9a, $48, $03, $da, $d0, $d2, $9a, $88, $0c
 	db $fc, $a2, $b2, $b0, $b2, $ff, $ea, $eb, $ec, $ed, $ee, $ef, $00
 
-unkData_3ef4:
+CompressedStageOverlayRLE:
 	db $9c, $00, $13, $d8, $b8, $d0, $d6, $bc, $00, $f0, $f0, $f0, $f0, $f0, $f0, $f0
 	db $f0, $00, $00, $fa, $f0, $f3, $00, $f0, $f0, $f0, $f0, $f0, $f0, $f0, $00, $00
 	db $fa, $f0, $f3, $00, $00, $00, $54, $01, $00, $00, $00, $10, $10, $00, $10, $04

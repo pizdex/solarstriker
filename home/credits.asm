@@ -1,51 +1,51 @@
 CreditsSetup:
-	ld de, Func_3040
+	ld de, CreditsSpawnSecondBanner
 	call FindFreeCallbackSlot
-	ld de, Func_30d9
+	ld de, CreditsSpawnText
 	call FindFreeCallbackSlot
 	ld a, $01
 	ld [wca2d], a
-	ld de, Func_3030
+	ld de, CreditsSpawnMainBanner
 	jp SetCallbackAndDispatch
 
-Func_3030:
-	ld bc, unkData_31ba
-	call Func_0947
+CreditsSpawnMainBanner:
+	ld bc, CreditsBannerDef
+	call SpawnStageEnemy
 	or a
 	jp z, FreeEntitySlot
 
-	ld de, Func_3050
+	ld de, CreditsInitMainBanner
 	jp SetCallbackAndDispatch
 
-Func_3040:
+CreditsSpawnSecondBanner:
 	ld bc, $31bb
-	call Func_0947
+	call SpawnStageEnemy
 	or a
 	jp z, FreeEntitySlot
 
-	ld de, Func_3069
+	ld de, CreditsInitSecondBanner
 	jp SetCallbackAndDispatch
 
-Func_3050:
+CreditsInitMainBanner:
 	ld a, [bc]
 	call GetEntityStructPointer
-	ld bc, unkData_31ba
+	ld bc, CreditsBannerDef
 	ld de, $30e1
-	call Func_0b38
-	ld de, unkData_31bc
-	call Func_0b03
+	call InitEntityPositionAndVelocities
+	ld de, CreditsBannerAnim
+	call SetEntityDataPointer
 
 	ld de, CreditsScroll
 	jp SetCallbackAndDispatch
 
-Func_3069:
+CreditsInitSecondBanner:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld bc, $31bb
 	ld de, $4000
-	call Func_0b38
+	call InitEntityPositionAndVelocities
 	ld de, $31d4
-	call Func_0b03
+	call SetEntityDataPointer
 	ld de, $3082
 	jp SetCallbackAndDispatch
 
@@ -57,7 +57,7 @@ CreditsScroll:
 
 	ldh a, [rSCX]
 	cp $12
-	jp c, Func_309e
+	jp c, CreditsBannerWaitForScroll
 
 	ld a, [bc]
 	call GetEntityStructPointer
@@ -65,7 +65,7 @@ CreditsScroll:
 	call AddVelocityToEntityCoords
 	jp AdvanceToNextCallback
 
-Func_309e:
+CreditsBannerWaitForScroll:
 	ld de, $30a4
 	jp SetCallbackAndDispatch
 
@@ -77,14 +77,14 @@ Func_30a4:
 	ld de, $30b1
 	jp SetCallbackAndDispatch
 
-Func_30b1:
+CreditsBannerScroll:
 	ld a, [bc]
 	call GetEntityStructPointer
 	inc hl
 	inc hl
 	ld a, [hl]
 	cp $c0
-	jp nc, Func_0a64
+	jp nc, FreeEntityAndClearStruct
 
 	ld hl, $0004
 	add hl, bc
@@ -98,20 +98,20 @@ Func_30b1:
 
 jr_30c9:
 	ld a, [hl]
-	call Func_0b7d
+	call AddFixedPointToEntityY
 	ld a, [wYCarry]
 	ld e, a
 	ld d, 0
 	call AddVelocityToEntityCoords
 	jp AdvanceToNextCallback
 
-Func_30d9:
+CreditsSpawnText:
 	ld a, [wca1b]
 	or a
 	jp z, AdvanceToNextCallback
 
 	ld bc, $31dc
-	call Func_0947
+	call SpawnStageEnemy
 	or a
 	jp z, FreeEntitySlot
 
@@ -124,12 +124,12 @@ Func_30f0:
 	call GetEntityStructPointer
 	ld bc, $31dc
 	ld de, $4012
-	call Func_0b38
+	call InitEntityPositionAndVelocities
 	ld de, $3103
 	jp SetCallbackAndDispatch
 
 
-Func_3103:
+CreditsTextCycleA:
 	ld a, [bc]
 	call GetEntityStructPointer
 	inc bc
@@ -156,7 +156,7 @@ Func_3103:
 	ld a, [hli]
 	ld d, [hl]
 	ld e, a
-	call Func_0b03
+	call SetEntityDataPointer
 	jp AdvanceToNextCallback
 
 jr_312c:
@@ -166,7 +166,7 @@ jr_312c:
 	jp SetCallbackAndDispatch
 
 
-Func_3134:
+CreditsTextCycleB:
 	ld a, [bc]
 	call GetEntityStructPointer
 	inc bc
@@ -192,7 +192,7 @@ Func_3134:
 	ld a, [hli]
 	ld d, [hl]
 	ld e, a
-	call Func_0b03
+	call SetEntityDataPointer
 	jp AdvanceToNextCallback
 
 
@@ -205,14 +205,14 @@ jr_315b:
 	jp SetCallbackAndDispatch
 
 
-Func_3167:
+CreditsTextScroll:
 	ld a, [bc]
 	call GetEntityStructPointer
 	inc hl
 	inc hl
 	ld a, [hl]
 	cp $c0
-	jp nc, Func_31ad
+	jp nc, CreditsTextFinish
 
 	ld hl, $0004
 	add hl, bc
@@ -226,7 +226,7 @@ Func_3167:
 
 jr_317f:
 	ld a, [hl]
-	call Func_0b7d
+	call AddFixedPointToEntityY
 	ld a, [wYCarry]
 	ld e, a
 	ld d, 0
@@ -247,30 +247,30 @@ jr_317f:
 	add a
 	ld l, a
 	ld h, 0
-	ld de, unkData_31e7
+	ld de, CreditsTextAnimTable
 	add hl, de
 	ld a, [hli]
 	ld d, [hl]
 	ld e, a
-	call Func_0b03
+	call SetEntityDataPointer
 	jp AdvanceToNextCallback
 
-Func_31ad:
+CreditsTextFinish:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld de, $2ef1
 	call FindFreeCallbackSlot
-	jp Func_0a64
+	jp FreeEntityAndClearStruct
 
-unkData_31ba:
+CreditsBannerDef:
 	db $34, $14
 
-unkData_31bc:
+CreditsBannerAnim:
 	db $06, $00, $08, $00, $0a, $00, $0c, $00, $0e, $00, $10, $00, $12, $00
 	db $14, $00, $16, $00, $18, $00, $1a, $00, $1c, $00, $1e, $00, $20, $00, $22, $00
 	db $24, $00, $12, $eb, $31, $ef, $31, $f3, $31, $f7, $31, $fb, $31
 
-unkData_31e7:
+CreditsTextAnimTable:
 	db $ff, $31, $03
 	db $32, $00, $00, $26, $00, $00, $00, $28, $00, $00, $00, $2a, $00, $00, $00, $2c
 	db $00, $2e, $00, $30, $00
@@ -279,7 +279,7 @@ unkData_31e7:
 	db $36, $00
 	db $38, $00
 
-Func_3207:
+CreditsShowLines:
 	ld hl, 4
 	add hl, bc
 	inc [hl]
@@ -289,17 +289,17 @@ Func_3207:
 
 	xor a
 	ld [wcad8], a
-	ld de, Func_321b
+	ld de, CreditsNextLine
 	jp SetCallbackAndDispatch
 
-Func_321b:
+CreditsNextLine:
 	call DisplayNextCreditLine
 	ld a, $90
 	ldh [rWX], a
-	ld de, Func_3228
+	ld de, CreditsWaitLine
 	jp SetCallbackAndDispatch
 
-Func_3228:
+CreditsWaitLine:
 	ld a, [wCutsceneCopyFlag]
 	or a
 	jp nz, AdvanceToNextCallback
@@ -332,10 +332,10 @@ Func_3228:
 	jp AdvanceToNextCallback
 
 .asm_3264
-	ld de, Func_326a
+	ld de, CreditsScrollWindow
 	jp SetCallbackAndDispatch
 
-Func_326a:
+CreditsScrollWindow:
 	ld a, [wCutsceneCopyFlag]
 	or a
 	jp nz, AdvanceToNextCallback
@@ -357,7 +357,7 @@ Func_326a:
 	jp SetCallbackAndDispatch
 
 
-Func_328c:
+CreditsCheckDone:
 	ld hl, wcad8
 	ld a, [hli]
 	cp $1c

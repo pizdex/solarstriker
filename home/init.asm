@@ -42,12 +42,12 @@ InitTitleScreen:
 	ld hl, wc000
 	call ZeroFill
 
-	ld hl, wca88
+	ld hl, wMapSourcePtr
 	ld a, $a2
 	ld [hli], a
 	ld a, $9a
 	ld [hl], a
-	call Func_13d4
+	call BuildTilemap
 
 	xor a
 	ldh [rSCY], a
@@ -121,8 +121,8 @@ InitTitleScreen:
 	ldh [rIE], a
 	ei
 	xor a
-	ld [wca18], a
-	ld a, [wca1a]
+	ld [wVBlankEnabled], a
+	ld a, [wStartGameFlag]
 	or a
 	jp nz, InitGameplay
 
@@ -132,7 +132,7 @@ InitTitleScreen:
 	xor a
 	ld [wFrameReady], a
 	inc a
-	ld [wca18], a
+	ld [wVBlankEnabled], a
 	call TrySoftReset
 	or a
 	jp nz, SoftReset

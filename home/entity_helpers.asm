@@ -1,4 +1,4 @@
-Func_092c:
+LoadIndexedWordPair:
 	ld hl, $11
 	add hl, bc
 	ld a, [hl]
@@ -10,7 +10,7 @@ Func_092c:
 	ld d, [hl]
 	ld e, a
 
-Func_0939::
+CopyIndexedEntryToEntityState::
 	ld hl, $000a
 	add hl, bc
 	ld a, e
@@ -24,30 +24,30 @@ Func_0939::
 	ld [hli], a
 	ret
 
-Func_0947::
+SpawnStageEnemy::
 ; Spawn enemy?
-	ld a, [wcab5]
-	ld hl, unkData_0f19
-	call Func_0f0f
+	ld a, [wScriptParamHighNibble]
+	ld hl, EnemySpawnYOffsetTable
+	call GetTableEntryPlusScrollOffset
 
 	xor a
-	ld [wcaa4], a
-	call Func_0aa7
+	ld [wEntitySpawnFlag], a
+	call AllocateEnemyPoolSlot
 	jp c, .asm_097b
 
-	ld hl, wca12
+	ld hl, wCurrentCallbackStatePtr
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
-	ld a, [wca11]
+	ld a, [wAllocatedEntityIndex]
 	ld [hl], a
 	push hl
-	call Func_0faa
+	call SetEntityTileFromAnimIndex
 	pop hl
 	ld de, $10
 	add hl, de
 	ld b, 4
-	ld de, wcab6
+	ld de, wScriptParamLowNibble
 
 .asm_0972
 	ld a, [de]
@@ -64,12 +64,12 @@ Func_0947::
 	xor a
 	ret
 
-Func_097d:
+MoveEntityByXVelocity:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld a, $04
-	call Func_0b61
-	call Func_0ce4
+	call AddFixedPointToEntityX
+	call DecodeEnemyMovementBits
 	ld a, [wXCarry]
 	add d
 	ld d, a
@@ -83,24 +83,24 @@ Func_097d:
 	ld a, [hli]
 	ret
 
-Func_099d:
+TrySpawnChildEnemyIfDue:
 	ld a, [bc]
 	call GetEntityStructPointer
-	call Func_09b8
+	call IncrementCounterToLimit
 	or a
 	ret nz
 
-	ld de, wca60
+	ld de, wSpawnPos
 	ld a, [de]
 	or a
 	ret nz
 
 	ld bc, $0804
-	call Func_0a2e
+	call ComputeOffsetPosition
 	ld de, Func_1083
 	jp FindFreeCallbackSlot
 
-Func_09b8::
+IncrementCounterToLimit::
 	ld hl, $0007
 	add hl, bc
 	inc [hl]
@@ -170,7 +170,7 @@ CheckBossCollision::
 	ld [wPlayerHP], a
 	ret
 
-Func_0a0c::
+PlaySFXIfStateChanged::
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld de, $0d
@@ -194,7 +194,7 @@ Func_0a0c::
 	ld a, $01
 	ret
 
-Func_0a2e::
+ComputeOffsetPosition::
 	ld hl, wEntityStructPtr
 	ld a, [hli]
 	ld h, [hl]
@@ -243,7 +243,7 @@ SetCallbackAndDispatch::
 	ld [hl], d
 	jp AdvanceToNextCallback
 
-Func_0a64::
+FreeEntityAndClearStruct::
 	call ClearCurrentEntityStruct
 
 FreeEntitySlot::
@@ -260,7 +260,7 @@ FreeEntitySlot::
 	jp AdvanceToNextCallback
 
 .asm_0a7b:
-	ld hl, wca12
+	ld hl, wCurrentCallbackStatePtr
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
@@ -278,8 +278,8 @@ ZeroFill:
 	jr nz, .loop
 	ret
 
-Func_0a8f:
-	ld [wca11], a
+AllocateEntitySlot:
+	ld [wAllocatedEntityIndex], a
 	push de
 	push bc
 	ld c, a
@@ -290,14 +290,14 @@ Func_0a8f:
 	add hl, de
 	ld a, [hli]
 	or [hl]
-	jp z, Func_0add
+	jp z, InitializeAllocatedEntity
 
 	pop bc
 	pop de
 	scf
 	ret
 
-Func_0aa7:
+AllocateEnemyPoolSlot:
 	ld hl, wc7c0
 	push de
 	push bc
@@ -320,7 +320,7 @@ Func_0aa7:
 	scf
 	ret
 
-Func_0ac0:
+AllocateSecondaryPoolSlot:
 	ld hl, wc880
 	push de
 	push bc
@@ -343,9 +343,9 @@ Func_0ac0:
 
 jr_0ad9:
 	ld a, c
-	ld [wca11], a
+	ld [wAllocatedEntityIndex], a
 
-Func_0add:
+InitializeAllocatedEntity:
 	dec hl
 	pop bc
 	ld a, [bc]
@@ -358,10 +358,10 @@ Func_0add:
 	ld [hli], a
 	inc hl
 	inc hl
-	ld a, [wcaa4]
+	ld a, [wEntitySpawnFlag]
 	ld [hli], a
 
-Func_0aed:
+WriteThreeVelocityPairs:
 	call .asm_0afa
 	call .asm_0afa
 	call .asm_0afa
@@ -381,7 +381,7 @@ Func_0aed:
 	inc bc
 	ret
 
-Func_0b03::
+SetEntityDataPointer::
 	ld hl, wEntityStructPtr
 	ld a, [hli]
 	ld h, [hl]
@@ -429,7 +429,7 @@ AddVelocityToEntityCoords::
 	ld [hli], a
 	ret
 
-Func_0b38::
+InitEntityPositionAndVelocities::
 	ld hl, wEntityStructPtr
 	ld a, [hli]
 	ld h, [hl]
@@ -443,7 +443,7 @@ Func_0b38::
 	inc hl
 	inc hl
 	inc bc
-	jp Func_0aed
+	jp WriteThreeVelocityPairs
 
 GetEntityStructPointer::
 ; Multiply 'a' by $10
@@ -465,7 +465,7 @@ GetEntityStructPointer::
 	ld [de], a
 	ret
 
-Func_0b61:
+AddFixedPointToEntityX:
 	bit 7, a
 	jr z, .asm_0b72
 
@@ -473,7 +473,7 @@ Func_0b61:
 	add hl, bc
 	cpl
 	inc a
-	call Func_0b99
+	call AddNibbleFixedPoint
 	cpl
 	inc a
 	jr .asm_0b79
@@ -481,13 +481,13 @@ Func_0b61:
 .asm_0b72:
 	ld hl, $0004
 	add hl, bc
-	call Func_0b99
+	call AddNibbleFixedPoint
 
 .asm_0b79:
 	ld [wXCarry], a
 	ret
 
-Func_0b7d:
+AddFixedPointToEntityY:
 	bit 7, a
 	jr z, .asm_0b8e
 
@@ -495,7 +495,7 @@ Func_0b7d:
 	add hl, bc
 	cpl
 	inc a
-	call Func_0b99
+	call AddNibbleFixedPoint
 	cpl
 	inc a
 	jr .asm_0b95
@@ -503,13 +503,13 @@ Func_0b7d:
 .asm_0b8e:
 	ld hl, $0006
 	add hl, bc
-	call Func_0b99
+	call AddNibbleFixedPoint
 
 .asm_0b95:
 	ld [wYCarry], a
 	ret
 
-Func_0b99:
+AddNibbleFixedPoint:
 	add [hl]
 	ld d, a
 	and $0f

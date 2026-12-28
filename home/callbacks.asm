@@ -26,7 +26,7 @@ RunNextCallback:
 	ld c, l
 	ld b, h
 	; Store result
-	ld hl, wca12
+	ld hl, wCurrentCallbackStatePtr
 	ld a, c
 	ld [hli], a
 	ld [hl], b

@@ -35,7 +35,7 @@ RunStageScript:
 	add a
 	ld l, a
 	ld h, 0
-	ld de, unkData_0eb7
+	ld de, StageScriptCommandTable
 	add hl, de
 	ld a, [hli]
 	ld d, [hl]
@@ -43,7 +43,7 @@ RunStageScript:
 	call FindFreeCallbackSlot
 
 	pop bc
-	ld hl, wcab5
+	ld hl, wScriptParamHighNibble
 	inc bc
 	ld e, $02
 .asm_0d60:
@@ -63,14 +63,14 @@ RunStageScript:
 	ld a, c
 	ld [hli], a
 	ld [hl], b
-	ld hl, wcab6
+	ld hl, wScriptParamLowNibble
 	ld b, [hl]
 	ld a, [wca22]
 	and b
 	ld [hl], a
 	jp AdvanceToNextCallback
 
-Func_0d81:
+ScrollUpWhileNotBossDead:
 	ld a, [wcac1]
 	or a
 	jp nz, FreeEntitySlot
@@ -106,7 +106,7 @@ Func_0dae:
 	ld [wcac1], a
 	jp FreeEntitySlot
 
-Func_0dba:
+PlayStageMusic:
 	ld hl, wBossMusicPlaying
 	inc [hl]
 	ld hl, unkHeader_001_5f23
@@ -115,7 +115,7 @@ Func_0dba:
 	ld [wCurrentMusic], a
 	jp FreeEntitySlot
 
-Func_0dcb:
+PlayBossMusic:
 	ld hl, unkHeader_001_5eb0
 	xor a
 	call Call_001_49aa
@@ -124,7 +124,7 @@ Func_0dcb:
 	ld [wBossMusicPlaying], a
 	jp FreeEntitySlot
 
-Func_0ddd:
+StopCurrentMusic:
 	ld a, [wCurrentMusic]
 	call unk_001_4bd1
 	jp FreeEntitySlot

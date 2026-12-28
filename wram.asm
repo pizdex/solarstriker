@@ -59,18 +59,18 @@ wca0e:: ds 1 ; ca0e
 wca0f:: ds 1 ; ca0f
 
 wCallbackIndex:: ds 1 ; ca10
-wca11:: ds 1 ; ca11
+wAllocatedEntityIndex:: ds 1 ; ca11
 
-wca12:: ds 2 ; ca12
+wCurrentCallbackStatePtr:: ds 2 ; ca12
 wEntityStructPtr:: ds 2 ; ca14
 
 wXCarry:: ds 1 ; ca16
 wYCarry:: ds 1 ; ca17
-wca18:: ds 1 ; ca18
+wVBlankEnabled:: ds 1 ; ca18
 
 wCurrentStage:: db ; ca19
 
-wca1a:: ds 1 ; ca1a
+wStartGameFlag:: ds 1 ; ca1a
 wca1b:: ds 1 ; ca1b
 wca1c:: ds 1 ; ca1c
 wShakeCounter:: ds 1 ; ca1d
@@ -81,13 +81,13 @@ wPlayerHP:: db ; ca20 (HP, either 0 (Alive) or 1 (Dead))
 wPowerLevel:: db ; ca21
 
 wca22:: ds 1 ; ca22
-wca23:: ds 1 ; ca23 (Joypad)
+wPlayerJoypad:: ds 1 ; ca23 (Joypad)
 wca24:: ds 1 ; ca24
-wca25:: ds 1 ; ca25 (Direction?)
+wPlayerDirection:: ds 1 ; ca25 (Direction?)
 wca26:: ds 1 ; ca26
 wca27:: ds 1 ; ca27
 wca28:: ds 1 ; ca28
-wca29:: ds 1 ; ca29
+wScrollOffset:: ds 1 ; ca29
 wca2a:: ds 1 ; ca2a
 wca2b:: ds 1 ; ca2b
 wca2c:: ds 1 ; ca2c
@@ -98,7 +98,7 @@ wCollisionX:: ds 1 ; ca30
 wCollisionY:: ds 1 ; ca31
 wca32:: ds 1 ; ca32
 wca33:: ds 1 ; ca33
-wca34:: ds 1 ; ca34
+wSavedEntityPos:: ds 1 ; ca34
 wca35:: ds 1 ; ca35
 wca36:: ds 1 ; ca36
 wca37:: ds 1 ; ca37
@@ -143,18 +143,18 @@ wca5c:: ds 1 ; ca5c
 wca5d:: ds 1 ; ca5d
 wca5e:: ds 1 ; ca5e
 wca5f:: ds 1 ; ca5f
-wca60:: ds 1 ; ca60
+wSpawnPos:: ds 1 ; ca60
 wca61:: ds 1 ; ca61
 wca62:: ds 1 ; ca62
-wca63:: ds 1 ; ca63
+wChildSpawnPos:: ds 1 ; ca63
 wca64:: ds 1 ; ca64
-wca65:: ds 1 ; ca65
+wEnemyFormationIndex:: ds 1 ; ca65
 wca66:: ds 1 ; ca66
 wca67:: ds 1 ; ca67
 wca68:: ds 1 ; ca68
 wca69:: ds 1 ; ca69
-wca6a:: ds 1 ; ca6a
-wca6b:: ds 1 ; ca6b
+wChildSpawnTimer:: ds 1 ; ca6a
+wChildSpawnCount:: ds 1 ; ca6b
 wca6c:: ds 1 ; ca6c
 wca6d:: ds 1 ; ca6d
 wca6e:: ds 1 ; ca6e
@@ -184,7 +184,7 @@ wca84:: ds 1 ; ca84
 wca85:: ds 1 ; ca85
 wca86:: ds 1 ; ca86
 wca87:: ds 1 ; ca87
-wca88:: ds 1 ; ca88
+wMapSourcePtr:: ds 1 ; ca88
 wca89:: ds 1 ; ca89
 wca8a:: ds 1 ; ca8a
 wca8b:: ds 1 ; ca8b
@@ -212,7 +212,7 @@ wcaa0:: ds 1 ; caa0
 wcaa1:: ds 1 ; caa1
 wcaa2:: ds 1 ; caa2
 wcaa3:: ds 1 ; caa3
-wcaa4:: ds 1 ; caa4
+wEntitySpawnFlag:: ds 1 ; caa4
 wcaa5:: ds 1 ; caa5
 wcaa6:: ds 1 ; caa6
 wcaa7:: ds 1 ; caa7
@@ -230,8 +230,8 @@ wcab1:: ds 1 ; cab1
 wcab2:: ds 2 ; cab2
 
 wcab4:: ds 1 ; cab4
-wcab5:: ds 1 ; cab5
-wcab6:: ds 1 ; cab6
+wScriptParamHighNibble:: ds 1 ; cab5
+wScriptParamLowNibble:: ds 1 ; cab6
 wcab7:: ds 1 ; cab7
 wcab8:: ds 1 ; cab8
 
@@ -800,7 +800,7 @@ wLives:: db ; cf95
 wcf96:: ds 1 ; cf96 (Gain lives?)
 
 wFadeoutCounter:: ds 1 ; cf97
-wcf98:: ds 1 ; cf98
+wGameOverDelayCounter:: ds 1 ; cf98
 wcf99:: ds 1 ; cf99
 wCurrentMusic:: ds 1 ; cf9a
 wNextStageFlag:: ds 1 ; cf9b

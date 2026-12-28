@@ -56,7 +56,7 @@ UpdateVerticalScroll:
 	or a
 	ret z
 
-	call Func_141e
+	call FetchNextTileRow
 	ld hl, wca85
 	inc [hl]
 	ld a, [hli]
@@ -67,10 +67,10 @@ UpdateVerticalScroll:
 	ld [hld], a
 	xor a
 	ld [hl], a
-	jp Func_1472
+	jp UpdateScrollMapPointer
 
-Func_13d4:
-	ld de, wca88
+BuildTilemap:
+	ld de, wMapSourcePtr
 	ld hl, wca8a
 	ld a, [de]
 	ld [hli], a
@@ -97,14 +97,14 @@ Func_13d4:
 
 .asm_13f6:
 	push bc
-	call Func_141e
-	call Func_1447
+	call FetchNextTileRow
+	call CopyTileRow
 	pop bc
 	dec c
 	jr nz, .asm_13f6
 
 	push bc
-	call Func_1472
+	call UpdateScrollMapPointer
 	pop bc
 	dec b
 	jr nz, .asm_13e9
@@ -122,7 +122,7 @@ Func_13d4:
 	ld [wca85], a
 	ret
 
-Func_141e:
+FetchNextTileRow:
 	ld hl, wca8e
 	ld a, [hli]
 	ld e, a
@@ -154,7 +154,7 @@ Func_141e:
 	ld [wca87], a
 	ret
 
-Func_1447:
+CopyTileRow:
 	ld a, [wca87]
 	or a
 	ret nz
@@ -187,8 +187,8 @@ Func_1447:
 	ld [wca87], a
 	ret
 
-Func_1472:
-	ld hl, wca88
+UpdateScrollMapPointer:
+	ld hl, wMapSourcePtr
 	ld d, h
 	ld e, l
 	ld a, [hli]
@@ -212,7 +212,7 @@ Func_1472:
 	ld [hl], b
 	ret
 
-Func_1490:
+ShiftEntityYByScroll:
 	ld a, [wca28]
 	or a
 	ret z
@@ -277,7 +277,7 @@ ExpandEntityToOAM:
 	push hl
 	ld a, [hl]
 	or a
-	jp z, Func_154c
+	jp z, AdvanceOAMScrollTimer
 
 	ld de, wca72
 	ld bc, $0005
@@ -285,7 +285,7 @@ ExpandEntityToOAM:
 	ld hl, wca75
 	ld a, [hli]
 	or [hl]
-	jp z, Func_154c
+	jp z, AdvanceOAMScrollTimer
 
 	ld de, wca77
 	ld hl, wca73
@@ -348,7 +348,7 @@ EmitOAMEntry:
 	ld a, e
 	ld [wca70], a
 
-Func_154c:
+AdvanceOAMScrollTimer:
 	ld hl, wca71
 	ld a, [hl]
 	inc a
@@ -392,10 +392,10 @@ jr_156e:
 
 jr_1581:
 	ld a, $01
-	ld [wca18], a
+	ld [wVBlankEnabled], a
 	ret
 
-Func_1587:
+ApplyPlayerScrollParallax:
 	ld a, [hl]
 	and $03
 	ret z
@@ -438,4 +438,4 @@ jr_15b1:
 	ld [hli], a
 	add [hl]
 	ld [hl], a
-	jp Func_1490
+	jp ShiftEntityYByScroll

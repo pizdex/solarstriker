@@ -13,14 +13,14 @@ InitGameplay:
 	ld de, StageMapPointers
 	call LoadStageMaps
 
-	ld hl, wca88
+	ld hl, wMapSourcePtr
 	ld de, $9b82
 	ld a, e
 	ld [hli], a
 	ld [hl], d
-	call Func_13d4
+	call BuildTilemap
 
-	ld de, unkData_3ef4
+	ld de, CompressedStageOverlayRLE
 	call DecompressCompressedMap
 
 	ld de, wHudLabel
@@ -44,11 +44,11 @@ InitGameplay:
 	ld a, d
 	ld [hli], a
 	ld [hl], e
-	ld de, Func_16b3
+	ld de, SpawnPlayerEntity
 	call FindFreeCallbackSlot
-	ld de, Func_17e3
+	ld de, PowerUpDropTimer
 	call FindFreeCallbackSlot
-	ld de, Func_0c19
+	ld de, UpdatePlayerDeathState
 	call FindFreeCallbackSlot
 	ld de, StartStageScript
 	call FindFreeCallbackSlot
@@ -56,14 +56,14 @@ InitGameplay:
 	ld b, 3
 .asm_05b2
 	push bc
-	ld de, Func_1801
+	ld de, SpawnPowerUpPickup
 	call FindFreeCallbackSlot
 	pop bc
 	dec b
 	jr nz, .asm_05b2
 
 	xor a
-	ld [wca23], a
+	ld [wPlayerJoypad], a
 	ld [wFrameReady], a
 	ld [wca54], a
 
@@ -74,7 +74,7 @@ InitGameplay:
 	ld a, 2
 	ld [wLives], a
 	ei
-	jp Func_06cd
+	jp StartStageMusic
 
 InitStageOrCutscene:
 	ld a, [wCurrentMusic]
@@ -84,7 +84,7 @@ InitStageOrCutscene:
 	ldh [rTAC], a
 	ldh [rTMA], a
 	ld [wNextStageFlag], a
-	ld [wca18], a
+	ld [wVBlankEnabled], a
 	call DisableLCD
 
 	ld a, [wCurrentStage]
@@ -106,12 +106,12 @@ InitStageOrCutscene:
 	call LoadStageMaps
 
 	call ClearBGMap0
-	ld hl, wca88
+	ld hl, wMapSourcePtr
 	ld de, $9b82
 	ld a, e
 	ld [hli], a
 	ld [hl], d
-	call Func_13d4
+	call BuildTilemap
 
 	ld hl, wca82
 	xor a
@@ -157,7 +157,7 @@ InitStageOrCutscene:
 	ldh [rTAC], a
 	ld a, %11100111
 	ldh [rLCDC], a
-	jr Func_06cd
+	jr StartStageMusic
 
 .asm_067b:
 	ld a, $50
@@ -211,7 +211,7 @@ InitStageOrCutscene:
 	ld a, %11100111
 	ldh [rLCDC], a
 
-Func_06cd:
+StartStageMusic:
 	ei
 	ld b, 0
 
@@ -283,7 +283,7 @@ ShowGameOverScreen:
 	xor a
 	ldh [rTAC], a
 	ldh [rTMA], a
-	ld [wca18], a
+	ld [wVBlankEnabled], a
 	call DisableLCD
 
 	bankswitch BANK(unkData_002_6230)
@@ -310,12 +310,12 @@ ShowGameOverScreen:
 	ld bc, $c00
 	call ZeroFill
 
-	ld hl, wca88
+	ld hl, wMapSourcePtr
 	ld a, $82
 	ld [hli], a
 	ld a, $9b
 	ld [hl], a
-	call Func_13d4
+	call BuildTilemap
 
 	ld de, $2c9b
 	call DecompressCompressedMap
@@ -353,11 +353,11 @@ ShowGameOverScreen:
 	ldh [rOBP0], a
 	ldh [rOBP1], a
 
-	ld de, Func_2c63
+	ld de, WaitStartButton
 	call FindFreeCallbackSlot
 
 	xor a
-	ld [wcf98], a
+	ld [wGameOverDelayCounter], a
 	ld [wFrameReady], a
 	ld hl, unkData_001_5541
 	call Call_001_49aa
@@ -370,7 +370,7 @@ ShowGameOverScreen:
 	ld a, %11000111
 	ldh [rLCDC], a
 	ei
-	jp Func_02a2
+	jp WaitForGameOverDelay
 
 StageMusicTable:
 	dw unkData_001_6210 ; stage 0

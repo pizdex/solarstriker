@@ -25,7 +25,7 @@ jr_0c6e:
 	ld a, $01
 	jr jr_0c67
 
-Func_0c75:
+FormatScoreAndLives:
 	call CheckExtraLifeAward
 	ld hl, wcf8f
 	ld a, $0b
@@ -65,7 +65,7 @@ jr_0ca7:
 	or a
 	ret z
 
-	call Func_0cbe
+	call IncrementLivesBCD
 	xor a
 	ld [wcf96], a
 	inc a
@@ -75,7 +75,7 @@ jr_0ca7:
 	ret
 
 ; Life stuff
-Func_0cbe:
+IncrementLivesBCD:
 	ld hl, wLives
 	ld a, [hl]
 	cp $99
@@ -93,7 +93,7 @@ Func_0cbe:
 	ld [hl], a
 	ret
 
-Func_0cd3:
+DecrementLivesBCD:
 	ld hl, wLives
 	dec [hl]
 	ld a, [hl]

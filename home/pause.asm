@@ -7,7 +7,7 @@ PauseMenuLoop:
 	ld [wCurrentMusic], a
 	xor a
 	ld [wPaused], a
-	call Func_0437
+	call SetHudLabelToPause
 
 .asm_0399
 	ld a, [wFrameReady]
@@ -15,12 +15,12 @@ PauseMenuLoop:
 	jr z, .asm_0399
 
 	xor a
-	ld [wca18], a
-	call Func_048d
+	ld [wVBlankEnabled], a
+	call UpdateHud
 	call UpdateJoypad
 	call BuildOAMFromEntities
 	call unk_001_4c97
-	call Func_0c04
+	call LookupMusicTableByte
 	or a
 	jp nz, .asm_03f6
 
@@ -85,7 +85,7 @@ PauseMenuLoop:
 	ld [hl], a
 	ld [wFrameReady], a
 	ld [wcfa2], a
-	call Func_0446
+	call RestoreHudLabelToScore
 
 	ld a, [wBossMusicPlaying]
 	or a
@@ -116,7 +116,7 @@ PauseMenuLoop:
 	ld [wCurrentMusic], a
 	jp MainLoop
 
-Func_0437:
+SetHudLabelToPause:
 	ld de, PauseText
 	ld hl, wHudLabel
 	ld b, 4
@@ -128,7 +128,7 @@ Func_0437:
 	jr nz, .copy
 	ret
 
-Func_0446:
+RestoreHudLabelToScore:
 	ld hl, wHudLabel
 	ld de, ScoreText
 	ld b, 6
@@ -136,5 +136,5 @@ Func_0446:
 	ld [hli], a
 	inc de
 	dec b
-	jr nz, Func_0437.copy
+	jr nz, SetHudLabelToPause.copy
 	ret

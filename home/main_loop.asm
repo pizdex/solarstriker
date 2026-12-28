@@ -5,7 +5,7 @@ MainLoop:
 	jr z, .loop
 
 	xor a
-	ld [wca18], a
+	ld [wVBlankEnabled], a
 	ld a, %0111
 	ldh [rIE], a
 
@@ -37,7 +37,7 @@ MainLoop:
 	ld [wFrameReady], a
 	jr .loop
 
-Func_02a2:
+WaitForGameOverDelay:
 .asm_02a2
 	ld a, [wFrameReady]
 	or a
@@ -49,10 +49,10 @@ Func_02a2:
 	call UpdateJoypad
 	call ProcessCallbacks
 	ld a, $01
-	ld [wca18], a
+	ld [wVBlankEnabled], a
 	xor a
 	ld [wFrameReady], a
-	ld hl, wcf98
+	ld hl, wGameOverDelayCounter
 	ld a, [hl]
 	or a
 	jr z, .asm_02a2
@@ -88,7 +88,7 @@ VBlank:
 	di
 	ld a, %0011
 	ldh [rIE], a
-	ld a, [wca18]
+	ld a, [wVBlankEnabled]
 	and a
 	call nz, $FF80
 	ld a, $01
@@ -96,8 +96,8 @@ VBlank:
 	ldh a, [rLCDC]
 	or $02
 	ldh [rLCDC], a
-	call Func_1447
-	call Func_048d
+	call CopyTileRow
+	call UpdateHud
 	pop hl
 	pop de
 	pop bc
