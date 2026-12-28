@@ -9,10 +9,10 @@ SECTION "OAM Buffer", WRAM0[$c000]
 
 wc000:: ds $100 ; c000
 
-wc100:: ds $600 ; c100
+wCallbackState:: ds $600 ; c100
 
 ; TODO: Replace with struct
-wc700:: ds $20 * 2 ; c700
+wCallbackTable:: ds $20 * 2 ; c700
 
 wc740:: ds $40 ; c740
 
@@ -58,14 +58,14 @@ wca0d:: ds 1 ; ca0d
 wca0e:: ds 1 ; ca0e
 wca0f:: ds 1 ; ca0f
 
-wca10:: ds 1 ; ca10
+wCallbackIndex:: ds 1 ; ca10
 wca11:: ds 1 ; ca11
 
 wca12:: ds 2 ; ca12
-wca14:: ds 2 ; ca14
+wEntityStructPtr:: ds 2 ; ca14
 
-wca16:: ds 1 ; ca16
-wca17:: ds 1 ; ca17
+wXCarry:: ds 1 ; ca16
+wYCarry:: ds 1 ; ca17
 wca18:: ds 1 ; ca18
 
 wCurrentStage:: db ; ca19
@@ -94,8 +94,8 @@ wca2c:: ds 1 ; ca2c
 wca2d:: ds 1 ; ca2d
 wca2e:: ds 1 ; ca2e
 wca2f:: ds 1 ; ca2f
-wca30:: ds 1 ; ca30
-wca31:: ds 1 ; ca31
+wCollisionX:: ds 1 ; ca30
+wCollisionY:: ds 1 ; ca31
 wca32:: ds 1 ; ca32
 wca33:: ds 1 ; ca33
 wca34:: ds 1 ; ca34
@@ -259,13 +259,13 @@ wcacc:: ds 1 ; cacc
 wcacd:: ds 1 ; cacd
 wcace:: ds 1 ; cace
 wcacf:: ds 1 ; cacf
-wcad0:: ds 1 ; cad0
+wCutsceneCopyFlag:: ds 1 ; cad0
 wcad1:: ds 1 ; cad1
-wcad2:: ds 1 ; cad2
+wCutsceneCopySrc:: ds 1 ; cad2
 wcad3:: ds 1 ; cad3
-wcad4:: ds 1 ; cad4
+wCutsceneCopyDst:: ds 1 ; cad4
 wcad5:: ds 1 ; cad5
-wcad6:: ds 1 ; cad6
+wCutsceneCopyLen:: ds 1 ; cad6
 wcad7:: ds 1 ; cad7
 wcad8:: ds 1 ; cad8
 wcad9:: ds 1 ; cad9
@@ -277,7 +277,7 @@ wcade:: ds 1 ; cade
 wcadf:: ds 1 ; cadf
 
 ; "SCORE " or "PAUSE "
-wcae0:: ds 1 ; cae0
+wHudLabel:: ds 1 ; cae0
 wcae1:: ds 1 ; cae1
 wcae2:: ds 1 ; cae2
 wcae3:: ds 1 ; cae3
@@ -789,7 +789,7 @@ wcf82:: ds 1 ; cf82
 wcf83:: ds 1 ; cf83
 wcf84:: ds 1 ; cf84
 wcf85:: ds 1 ; cf85
-wcf86:: ds 1 ; cf86
+wFrameReady:: ds 1 ; cf86
 wcf87:: ds 1 ; cf87
 
 wScore:: ds 7 ; cf88
@@ -807,15 +807,15 @@ wcf96:: ds 1 ; cf96 (Gain lives?)
 wFadeoutCounter:: ds 1 ; cf97
 wcf98:: ds 1 ; cf98
 wcf99:: ds 1 ; cf99
-wcf9a:: ds 1 ; cf9a
-wcf9b:: ds 1 ; cf9b
-wcf9c:: ds 1 ; cf9c
+wCurrentMusic:: ds 1 ; cf9a
+wNextStageFlag:: ds 1 ; cf9b
+wGameOverFlag:: ds 1 ; cf9c
 
 wPaused:: db ; cf9d
 
 wcf9e:: ds 1 ; cf9e
 wcf9f:: ds 1 ; cf9f
-wcfa0:: ds 1 ; cfa0
+wSFXBusyFlag:: ds 1 ; cfa0
 
 wBossMusicPlaying:: db ; cfa1
 

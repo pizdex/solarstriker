@@ -11,26 +11,26 @@ unk_001_4000:
 	jr nz, .asm_4006
 
 	ld bc, unkData_001_40d5
-	call Call_000_0947
+	call Func_0947
 	or a
-	jp z, Jump_000_0a67
+	jp z, FreeEntitySlot
 
 	ld a, $05
 	ld [wca2c], a
 	ld de, unk_001_401f
-	jp Jump_000_0a53
+	jp SetCallbackAndDispatch
 
 unk_001_401f:
 	ld a, [bc]
-	call Call_000_0b4a
-	ld de, unkData_000_373d
-	call Call_000_0939
+	call GetEntityStructPointer
+	ld de, unkData_373d
+	call Func_0939
 	ld de, $40dd
-	call Call_000_0b03
+	call Func_0b03
 	ld de, $2630
-	call Func_000_0a3e
+	call FindFreeCallbackSlot
 	ld de, unk_001_403b
-	jp Jump_000_0a53
+	jp SetCallbackAndDispatch
 
 unk_001_403b:
 	call Call_001_4627
@@ -38,16 +38,16 @@ unk_001_403b:
 	jr c, jr_001_4047
 
 	ld de, unk_001_4050
-	jp Jump_000_0a53
+	jp SetCallbackAndDispatch
 
 jr_001_4047:
 	ld de, $40dd
-	call Call_000_0b03
+	call Func_0b03
 	jp Jump_001_4089
 
 unk_001_4050:
 	ld a, [bc]
-	call Call_000_0b4a
+	call GetEntityStructPointer
 	inc hl
 	ld a, [hli]
 	cp $a0
@@ -61,35 +61,35 @@ unk_001_4050:
 	add $0c
 	ld [de], a
 	ld de, $40dd
-	call Call_000_0b03
+	call Func_0b03
 	ld de, unk_001_4072
-	jp Jump_000_0a53
+	jp SetCallbackAndDispatch
 
 unk_001_4072:
 	push bc
-	call Call_000_09ec
+	call CheckBossCollision
 	pop bc
-	call Call_000_0a0c
+	call Func_0a0c
 	or a
 	jr z, jr_001_4083
 
 	ld de, $40ed
-	call Call_000_0b03
+	call Func_0b03
 
 jr_001_4083:
 	ld de, $403b
-	jp Jump_000_0a53
+	jp SetCallbackAndDispatch
 
 Jump_001_4089:
 	ld a, $53
-	call Call_000_0c57
+	call AddBCDToScore
 	ld a, $01
 	ld [wcac1], a
 	ld [wca69], a
 	ld de, $46d7
-	call Func_000_0a3e
+	call FindFreeCallbackSlot
 	ld de, unk_001_40b5
-	jp Jump_000_0a53
+	jp SetCallbackAndDispatch
 
 Jump_001_40a2:
 	ld a, $01
@@ -98,19 +98,19 @@ Jump_001_40a2:
 	ld [hli], a
 	ld [hl], a
 	ld de, $46d7
-	call Func_000_0a3e
+	call FindFreeCallbackSlot
 	jp Jump_001_46ea
 
 unk_001_40b5:
 	ld a, [bc]
-	call Call_000_0b4a
+	call GetEntityStructPointer
 	ld hl, $001c
 	add hl, bc
 	inc [hl]
 	ld a, [hl]
 	and $07
 	ld [hli], a
-	jp nz, Jump_000_047e
+	jp nz, AdvanceToNextCallback
 
 	ld a, [hl]
 	inc [hl]
@@ -119,7 +119,7 @@ unk_001_40b5:
 
 	ld hl, unkData_001_4686
 	call Call_001_465d
-	jp Jump_000_047e
+	jp AdvanceToNextCallback
 
 unkData_001_40d5:
 	db $24, $10, $10, $00, $00, $20, $20, $70, $6c, $00, $6e, $00, $6e, $20, $6c, $20
@@ -136,26 +136,26 @@ unk_001_40fd:
 	jr nz, .asm_4103
 
 	ld bc, unkData_001_41b8
-	call Call_000_0947
+	call Func_0947
 	or a
-	jp z, Jump_000_0a67
+	jp z, FreeEntitySlot
 
-	ld de, unk_000_25d9
-	call Func_000_0a3e
+	ld de, Func_25d9
+	call FindFreeCallbackSlot
 	ld de, unk_001_411d
-	jp Jump_000_0a53
+	jp SetCallbackAndDispatch
 
 unk_001_411d:
 	ld a, [bc]
 	ld [wcf99], a
-	call Call_000_0b4a
+	call GetEntityStructPointer
 
-	ld de, unkData_000_37bf
-	call Call_000_0939
+	ld de, unkData_37bf
+	call Func_0939
 	ld de, $41c0
-	call Call_000_0b03
+	call Func_0b03
 	ld de, unk_001_4136
-	jp Jump_000_0a53
+	jp SetCallbackAndDispatch
 
 unk_001_4136:
 	call Call_001_4627
@@ -165,32 +165,32 @@ unk_001_4136:
 	ld a, $05
 	ld [wca2c], a
 	ld de, unk_001_4150
-	jp Jump_000_0a53
+	jp SetCallbackAndDispatch
 
 jr_001_4147:
 	ld de, $41c0
-	call Call_000_0b03
+	call Func_0b03
 	jp Jump_001_4089
 
 unk_001_4150:
 	ld a, [bc]
-	call Call_000_0b4a
+	call GetEntityStructPointer
 	inc hl
 	ld a, [hl]
 	cp $a0
 	jp nc, Jump_001_41a7
 
-	call Call_000_09b8
+	call Func_09b8
 	or a
 	jr nz, jr_001_4184
 
 	ld de, wca63
 	ld bc, $100c
-	call Call_000_0a2e
+	call Func_0a2e
 
 	ld a, $06
 	ld [de], a
-	ld hl, wca14
+	ld hl, wEntityStructPtr
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
@@ -206,35 +206,35 @@ jr_001_417b:
 	xor a
 	ld [de], a
 	ld de, $11a1
-	call Func_000_0a3e
+	call FindFreeCallbackSlot
 
 jr_001_4184:
 	ld de, $41c0
-	call Call_000_0b03
+	call Func_0b03
 	ld de, $4190
-	jp Jump_000_0a53
+	jp SetCallbackAndDispatch
 
 unk_001_4190:
 	push bc
-	call Call_000_09ec
+	call CheckBossCollision
 	pop bc
-	call Call_000_0a0c
+	call Func_0a0c
 	or a
 	jr z, .asm_41a1
 
 	ld de, $41d0
-	call Call_000_0b03
+	call Func_0b03
 
 .asm_41a1
 	ld de, $4136
-	jp Jump_000_0a53
+	jp SetCallbackAndDispatch
 
 Jump_001_41a7:
 	ld a, $01
 	ld [wcac1], a
 	ld [wca69], a
 	ld de, $46d7
-	call Func_000_0a3e
+	call FindFreeCallbackSlot
 	jp Jump_001_46ea
 
 unkData_001_41b8:
@@ -252,21 +252,21 @@ unk_001_41e0:
 	jr nz, .asm_41e6
 	ld [wcf99], a
 	ld bc, unkData_001_428d
-	call Call_000_0947
+	call Func_0947
 	or a
-	jp z, Jump_000_0a67
+	jp z, FreeEntitySlot
 	ld de, unk_001_41fd
-	jp Jump_000_0a53
+	jp SetCallbackAndDispatch
 
 unk_001_41fd:
 	ld a, [bc]
-	call Call_000_0b4a
+	call GetEntityStructPointer
 	ld de, $38c9
-	call Call_000_0939
+	call Func_0939
 	ld de, $4295
-	call Call_000_0b03
+	call Func_0b03
 	ld de, $4213
-	jp Jump_000_0a53
+	jp SetCallbackAndDispatch
 
 
 	call Call_001_4627
@@ -276,16 +276,16 @@ unk_001_41fd:
 	ld a, $05
 	ld [wca2c], a
 	ld de, $422e
-	jp Jump_000_0a53
+	jp SetCallbackAndDispatch
 
 Jump_001_4225:
 	ld de, $4295
-	call Call_000_0b03
+	call Func_0b03
 	jp Jump_001_4089
 
 
 	ld a, [bc]
-	call Call_000_0b4a
+	call GetEntityStructPointer
 	inc hl
 	ld a, [hl]
 	cp $a0
@@ -301,7 +301,7 @@ Jump_001_4225:
 	ld [hl], a
 	ld de, wca63
 	ld bc, $100c
-	call Call_000_0a2e
+	call Func_0a2e
 
 	ld a, $03
 	ld [de], a
@@ -309,35 +309,35 @@ Jump_001_4225:
 	xor a
 	ld [de], a
 	ld de, $11a1
-	call Func_000_0a3e
+	call FindFreeCallbackSlot
 
 jr_001_4259:
 	ld de, $4295
-	call Call_000_0b03
+	call Func_0b03
 	ld de, $4265
-	jp Jump_000_0a53
+	jp SetCallbackAndDispatch
 
 
 	push bc
-	call Call_000_09ec
+	call CheckBossCollision
 	pop bc
-	call Call_000_0a0c
+	call Func_0a0c
 	or a
 	jr z, jr_001_4276
 
 	ld de, $42a5
-	call Call_000_0b03
+	call Func_0b03
 
 jr_001_4276:
 	ld de, $4213
-	jp Jump_000_0a53
+	jp SetCallbackAndDispatch
 
 Jump_001_427c:
 	ld a, $01
 	ld [wcac1], a
 	ld [wca69], a
 	ld de, $46d7
-	call Func_000_0a3e
+	call FindFreeCallbackSlot
 	jp Jump_001_46ea
 
 unkData_001_428d:
@@ -355,17 +355,17 @@ unkData_001_42b5:
 jr_001_42bd:
 	push bc
 	ld de, unk_001_42cb
-	call Func_000_0a3e
+	call FindFreeCallbackSlot
 	pop bc
 	dec b
 	jr nz, jr_001_42bd
-	jp Jump_000_0a67
+	jp FreeEntitySlot
 
 unk_001_42cb:
 	ld bc, $43b7
-	call Call_000_0947
+	call Func_0947
 	or a
-	jp z, Jump_000_0a67
+	jp z, FreeEntitySlot
 
 	ld hl, wca12
 	ld a, [hli]
@@ -379,12 +379,12 @@ unk_001_42cb:
 	inc a
 	ld [de], a
 	ld de, unk_001_42ec
-	jp Jump_000_0a53
+	jp SetCallbackAndDispatch
 
 unk_001_42ec:
 	ld a, [bc]
 	push bc
-	call Call_000_0b4a
+	call GetEntityStructPointer
 	ld hl, $0011
 	add hl, bc
 	ld a, [hl]
@@ -396,16 +396,16 @@ unk_001_42ec:
 	ld a, [hli]
 	ld d, [hl]
 	ld e, a
-	call Call_000_0939
+	call Func_0939
 	pop bc
 	ld hl, $0011
 	add hl, bc
 	ld a, [hl]
 	push af
 	ld hl, $0f3c
-	call Call_000_0f2f
+	call Func_0f2f
 	ld bc, $43b7
-	call Call_000_0b38
+	call Func_0b38
 	pop af
 	ld de, $43bf
 	or a
@@ -414,9 +414,9 @@ unk_001_42ec:
 	ld de, $43c3
 
 jr_001_4321:
-	call Call_000_0b03
+	call Func_0b03
 	ld de, unk_001_432a
-	jp Jump_000_0a53
+	jp SetCallbackAndDispatch
 
 unk_001_432a:
 	call Call_001_4627
@@ -425,10 +425,10 @@ unk_001_432a:
 
 	ld a, [wcac1]
 	or a
-	jp nz, Jump_000_0bbb
+	jp nz, Func_0bbb
 
 	ld de, $4355
-	jp Jump_000_0a53
+	jp SetCallbackAndDispatch
 
 jr_001_433d:
 	ld hl, wca12
@@ -440,14 +440,14 @@ jr_001_433d:
 	ld d, $23
 	ld a, [hl]
 	or a
-	jp nz, Jump_000_0bbb
+	jp nz, Func_0bbb
 
 	inc a
 	ld [wcac1], a
-	jp Jump_000_0bbb
+	jp Func_0bbb
 
 
-	call Call_000_09ec
+	call CheckBossCollision
 	ld hl, wca12
 	ld a, [hli]
 	ld h, [hl]
@@ -459,28 +459,28 @@ jr_001_433d:
 	jr nz, jr_001_436e
 
 	ld de, $43c3
-	call Call_000_0b03
+	call Func_0b03
 	jr jr_001_4374
 
 jr_001_436e:
 	ld de, $43bf
-	call Call_000_0b03
+	call Func_0b03
 
 jr_001_4374:
 	ld de, $437a
-	jp Jump_000_0a53
+	jp SetCallbackAndDispatch
 
 
 	ld a, [bc]
-	call Call_000_0b4a
+	call GetEntityStructPointer
 	inc hl
 
 jr_001_437f:
 	ld a, [hl]
 	cp $a0
-	jp nc, Jump_000_0a64
+	jp nc, Func_0a64
 
-	call Call_000_0a0c
+	call Func_0a0c
 	or a
 	jr z, jr_001_43a7
 
@@ -495,16 +495,16 @@ jr_001_437f:
 	jr nz, jr_001_43a1
 
 	ld de, $43cb
-	call Call_000_0b03
+	call Func_0b03
 	jr jr_001_43a7
 
 jr_001_43a1:
 	ld de, $43c7
-	call Call_000_0b03
+	call Func_0b03
 
 jr_001_43a7:
 	ld de, $432a
-	jp Jump_000_0a53
+	jp SetCallbackAndDispatch
 
 
 	ld d, l
@@ -546,12 +546,12 @@ jr_001_43a7:
 jr_001_43d7:
 	push bc
 	ld de, $43e5
-	call Func_000_0a3e
+	call FindFreeCallbackSlot
 	pop bc
 	dec b
 	jr nz, jr_001_43d7
 
-	jp Jump_000_0a67
+	jp FreeEntitySlot
 
 
 	ld de, wcac0
@@ -560,9 +560,9 @@ jr_001_43d7:
 	add $02
 	ld [wcab6], a
 	ld bc, $44d6
-	call Call_000_0947
+	call Func_0947
 	or a
-	jp z, Jump_000_0a67
+	jp z, FreeEntitySlot
 
 	ld hl, wca12
 	ld a, [hli]
@@ -576,12 +576,12 @@ jr_001_43d7:
 	inc a
 	ld [de], a
 	ld de, $4411
-	jp Jump_000_0a53
+	jp SetCallbackAndDispatch
 
 
 	ld a, [bc]
 	push bc
-	call Call_000_0b4a
+	call GetEntityStructPointer
 	ld hl, $0011
 	add hl, bc
 	ld a, [hl]
@@ -593,23 +593,23 @@ jr_001_43d7:
 	ld a, [hli]
 	ld d, [hl]
 	ld e, a
-	call Call_000_0939
+	call Func_0939
 	pop bc
 	ld hl, $0011
 	add hl, bc
 	ld a, [hl]
 	ld hl, $0f29
-	call Call_000_0f0f
+	call Func_0f0f
 	ld bc, $44d6
 
 jr_001_4438:
-	call Call_000_0b38
+	call Func_0b38
 	ld de, unkData_001_44de
 
 jr_001_443e:
-	call Call_000_0b03
+	call Func_0b03
 	ld de, $4447
-	jp Jump_000_0a53
+	jp SetCallbackAndDispatch
 
 
 	call Call_001_4627
@@ -617,28 +617,28 @@ jr_001_443e:
 	jr c, jr_001_4453
 
 	ld de, $445f
-	jp Jump_000_0a53
+	jp SetCallbackAndDispatch
 
 
 jr_001_4453:
 	ld de, unkData_001_44de
-	call Call_000_0b03
+	call Func_0b03
 	ld de, unk_001_44ac
-	jp Jump_000_0a53
+	jp SetCallbackAndDispatch
 
 
 	ld a, [bc]
-	call Call_000_0b4a
+	call GetEntityStructPointer
 	inc hl
 	ld a, [hl]
 	cp $a0
-	jp nc, Jump_000_0a64
+	jp nc, Func_0a64
 
 	ld de, $0004
 	add hl, de
 	xor a
 	ld [hl], a
-	call Call_000_09b8
+	call Func_09b8
 	or a
 	jr nz, jr_001_4489
 
@@ -648,34 +648,34 @@ jr_001_4453:
 	jr nz, jr_001_4489
 
 	ld bc, $1c00
-	call Call_000_0a2e
+	call Func_0a2e
 	ld de, $1141
-	call Func_000_0a3e
+	call FindFreeCallbackSlot
 
 jr_001_4489:
 	ld de, unkData_001_44de
-	call Call_000_0b03
+	call Func_0b03
 	ld de, unk_001_4495
-	jp Jump_000_0a53
+	jp SetCallbackAndDispatch
 
 unk_001_4495:
 	push bc
-	call Call_000_09cd
+	call CheckRegularEnemyCollision
 	pop bc
-	call Call_000_0a0c
+	call Func_0a0c
 	or a
 	jr z, jr_001_44a6
 
 	ld de, $44e2
-	call Call_000_0b03
+	call Func_0b03
 
 jr_001_44a6:
 	ld de, $4447
-	jp Jump_000_0a53
+	jp SetCallbackAndDispatch
 
 unk_001_44ac:
 	ld a, [bc]
-	call Call_000_0b4a
+	call GetEntityStructPointer
 	inc hl
 	ld de, wca34
 	ld a, [hli]
@@ -684,13 +684,13 @@ unk_001_44ac:
 	inc de
 	ld a, [hl]
 	ld [de], a
-	ld de, unk_000_0ff5
-	call Func_000_0a3e
+	ld de, Func_0ff5
+	call FindFreeCallbackSlot
 	ld hl, unkData_001_734c
 	ld a, $01
 	call Call_001_49aa
 	ld d, $33
-	jp Jump_000_0bbb
+	jp Func_0bbb
 
 unkData_001_44ce:
 	dr $44ce, $44de
@@ -707,11 +707,11 @@ unk_001_44e6:
 .asm_44ee
 	push bc
 	ld de, unk_001_44fc
-	call Func_000_0a3e
+	call FindFreeCallbackSlot
 	pop bc
 	dec b
 	jr nz, .asm_44ee
-	jp Jump_000_0a67
+	jp FreeEntitySlot
 
 unk_001_44fc:
 	ld de, wcac0
@@ -719,9 +719,9 @@ unk_001_44fc:
 	xor 7
 	ld [wcab6], a
 	ld bc, unkData_001_45ff
-	call Call_000_0947
+	call Func_0947
 	or a
-	jp z, Jump_000_0a67
+	jp z, FreeEntitySlot
 
 	ld hl, wca12
 	ld a, [hli]
@@ -735,12 +735,12 @@ unk_001_44fc:
 	inc a
 	ld [de], a
 	ld de, $4526
-	jp Jump_000_0a53
+	jp SetCallbackAndDispatch
 
 
 	ld a, [bc]
 	push bc
-	call Call_000_0b4a
+	call GetEntityStructPointer
 	ld hl, $0011
 	add hl, bc
 	ld de, $3c45
@@ -751,16 +751,16 @@ unk_001_44fc:
 	ld de, $3c67
 
 jr_001_4539:
-	call Call_000_0939
+	call Func_0939
 	pop bc
 	ld hl, $0011
 	add hl, bc
 	ld a, [hl]
 	push af
 	ld hl, $0f2d
-	call Call_000_0f0f
+	call Func_0f0f
 	ld bc, unkData_001_45ff
-	call Call_000_0b38
+	call Func_0b38
 	pop af
 	ld de, $4607
 	or a
@@ -769,9 +769,9 @@ jr_001_4539:
 	ld de, $460f
 
 jr_001_4559:
-	call Call_000_0b03
+	call Func_0b03
 	ld de, unk_001_4562
-	jp Jump_000_0a53
+	jp SetCallbackAndDispatch
 
 unk_001_4562:
 	call Call_001_4627
@@ -779,7 +779,7 @@ unk_001_4562:
 	jr c, .asm_456e
 
 	ld de, $4590
-	jp Jump_000_0a53
+	jp SetCallbackAndDispatch
 
 .asm_456e:
 	ld hl, wca12
@@ -795,27 +795,27 @@ unk_001_4562:
 
 	ld de, $4607
 .asm_4582:
-	call Call_000_0b03
+	call Func_0b03
 	ld a, $14
-	call Call_000_0c57
+	call AddBCDToScore
 	ld de, unk_001_463d
-	jp Jump_000_0a53
+	jp SetCallbackAndDispatch
 
 
 	ld a, [bc]
-	call Call_000_0b4a
+	call GetEntityStructPointer
 	inc hl
 	ld a, [hl]
 	cp $a0
-	jp nc, Jump_000_0a64
+	jp nc, Func_0a64
 
-	call Call_000_09b8
+	call Func_09b8
 	or a
 	jr nz, jr_001_45b6
 
 	ld de, wca63
 	ld bc, $1008
-	call Call_000_0a2e
+	call Func_0a2e
 
 	ld a, $02
 	ld [de], a
@@ -823,14 +823,14 @@ unk_001_4562:
 	xor a
 	ld [de], a
 	ld de, $11a1
-	call Func_000_0a3e
+	call FindFreeCallbackSlot
 
 jr_001_45b6:
 	ld de, $45bc
-	jp Jump_000_0a53
+	jp SetCallbackAndDispatch
 
 
-	call Call_000_09ec
+	call CheckBossCollision
 	ld hl, wca12
 	ld a, [hli]
 	ld h, [hl]
@@ -845,12 +845,12 @@ jr_001_45b6:
 	ld de, $4607
 
 jr_001_45d3:
-	call Call_000_0b03
+	call Func_0b03
 	ld de, $45dc
-	jp Jump_000_0a53
+	jp SetCallbackAndDispatch
 
 
-	call Call_000_0a0c
+	call Func_0a0c
 	or a
 	jr z, jr_001_45f9
 
@@ -868,21 +868,21 @@ jr_001_45d3:
 	ld de, $4617
 
 jr_001_45f6:
-	call Call_000_0b03
+	call Func_0b03
 
 jr_001_45f9:
 	ld de, unk_001_4562
-	jp Jump_000_0a53
+	jp SetCallbackAndDispatch
 
 unkData_001_45ff:
 	dr $45ff, $4627
 
 Call_001_4627:
 	ld a, [bc]
-	call Call_000_0b4a
-	call Call_000_0ce4
-	call Call_000_0b1e
-	ld hl, wca14
+	call GetEntityStructPointer
+	call Func_0ce4
+	call AddVelocityToEntityCoords
+	ld hl, wEntityStructPtr
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
@@ -893,23 +893,23 @@ Call_001_4627:
 
 unk_001_463d:
 	ld a, [bc]
-	call Call_000_0b4a
+	call GetEntityStructPointer
 	ld hl, $001c
 	add hl, bc
 	inc [hl]
 	ld a, [hl]
 	and $07
 	ld [hli], a
-	jp nz, Jump_000_047e
+	jp nz, AdvanceToNextCallback
 
 	ld a, [hl]
 	inc [hl]
 	cp $05
-	jp z, Jump_000_0a64
+	jp z, Func_0a64
 
 	ld hl, unkData_001_4686
 	call Call_001_465d
-	jp Jump_000_047e
+	jp AdvanceToNextCallback
 
 Call_001_465d::
 	add a
@@ -917,7 +917,7 @@ Call_001_465d::
 	ld b, 0
 	add hl, bc
 	push hl
-	ld hl, wca14
+	ld hl, wEntityStructPtr
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
@@ -933,8 +933,8 @@ Call_001_465d::
 	ld a, [bc]
 	add [hl]
 	ld [de], a
-	ld de, unk_000_0ff5
-	call Func_000_0a3e
+	ld de, Func_0ff5
+	call FindFreeCallbackSlot
 	ld hl, unkData_001_734c
 	ld a, $01
 	call Call_001_49aa
@@ -960,7 +960,7 @@ jr_001_469e:
 
 unk_001_46a2::
 	ld a, [bc]
-	call Call_000_0b4a
+	call GetEntityStructPointer
 	ld hl, $001c
 	add hl, bc
 	ld a, [hl]
@@ -969,52 +969,52 @@ unk_001_46a2::
 
 unk_001_46ad::
 	ld a, [bc]
-	call Call_000_0b4a
+	call GetEntityStructPointer
 	ld a, [wcac1]
 	or a
-	jp nz, Jump_000_0a64
+	jp nz, Func_0a64
 
 	ld de, $46be
-	jp Jump_000_0a53
+	jp SetCallbackAndDispatch
 
 
 	ld a, [bc]
-	call Call_000_0b4a
+	call GetEntityStructPointer
 	ld de, $0000
-	call Call_000_0b1e
+	call AddVelocityToEntityCoords
 	ld de, $46ce
-	jp Jump_000_0a53
+	jp SetCallbackAndDispatch
 
 
-	call Call_000_09ec
+	call CheckBossCollision
 	ld de, unk_001_46ad
-	jp Jump_000_0a53
+	jp SetCallbackAndDispatch
 
 
 	ld hl, wcac3
 	inc [hl]
 	ld a, [hli]
 	cp $20
-	jp c, Jump_000_047e
+	jp c, AdvanceToNextCallback
 
 	ldh a, [rLCDC]
 	and $fe
 	ldh [rLCDC], a
-	jp Jump_000_0a67
+	jp FreeEntitySlot
 
 Jump_001_46ea::
 	ld a, [wCurrentStage]
 	cp 6
 	jr nz, .not_final_stage
 
-	ld de, unk_000_2cbe
-	call Func_000_0a3e
-	jp Jump_000_0a64
+	ld de, Func_2cbe
+	call FindFreeCallbackSlot
+	jp Func_0a64
 
 .not_final_stage
-	ld de, unk_000_2af4
-	call Func_000_0a3e
-	jp Jump_000_0a64
+	ld de, Func_2af4
+	call FindFreeCallbackSlot
+	jp Func_0a64
 
 unkData_001_4703:
 	dr $4703, $4803

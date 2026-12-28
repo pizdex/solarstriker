@@ -1,4 +1,4 @@
-unkData_000_32dd:
+unkData_32dd:
 ; Credits_Producer
 	dw $9c02
 	dw $9c02 + $20
@@ -45,7 +45,7 @@ unkData_000_32dd:
 	dw $9c02 + $40
 	dw $9c02 + $60
 
-unkData_000_3315:
+unkData_3315:
 	dw Credits_Producer
 	dw Credits_GunpeiYokoi
 	dw Credits_Director
