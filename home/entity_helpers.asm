@@ -138,7 +138,7 @@ CheckEnemyCollisionWithPlayer::
 	ld a, [hl]
 	ld [de], a
 	ld hl, wEntityTable + 8
-	call CheckPointInHitbox
+	call CheckCollision
 	ld a, c
 	or a
 	ret z
@@ -161,7 +161,7 @@ CheckPlayerCenterInEnemyHitbox::
 	ld [de], a
 	ld de, 8
 	add hl, de
-	call CheckPointInHitbox
+	call CheckCollision
 	ld a, c
 	or a
 	ret z

@@ -11,7 +11,7 @@ GameLoop:
 
 	ei
 	call ScrollBackground
-	call ReadJoypad
+	call UpdateJoypad
 	call ProcessCallbacks
 	call BuildShadowOAM
 
@@ -26,7 +26,7 @@ GameLoop:
 	or a
 	jp nz, SetupPauseScreen
 
-	call CheckForSoftReset
+	call TrySoftReset
 	or a
 	jp nz, SoftReset
 
@@ -46,7 +46,7 @@ GameOverScreenLoop:
 	ld a, %0111
 	ldh [rIE], a
 	ei
-	call ReadJoypad
+	call UpdateJoypad
 	call ProcessCallbacks
 	ld a, $01
 	ld [wOAMReady], a
@@ -79,7 +79,7 @@ ReturnToTitleScreen:
 	ld sp, hl
 	jp InitTitleScreen
 
-HandleVBlank:
+VBlank:
 	di
 	push af
 	push bc
@@ -104,7 +104,7 @@ HandleVBlank:
 	pop af
 	reti
 
-HandleLCDInterrupt:
+LCD:
 	push af
 	ldh a, [rLCDC]
 	and $fd
@@ -112,7 +112,7 @@ HandleLCDInterrupt:
 	pop af
 	reti
 
-HandleTimerOverflow:
+Timer:
 	push af
 	di
 	ld a, %0011

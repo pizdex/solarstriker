@@ -1,4 +1,4 @@
-CheckForSoftReset:
+TrySoftReset:
 	ld a, [wEnableQuickSoftReset]
 	or a
 	jr nz, CheckQuickSoftReset
@@ -21,7 +21,7 @@ WaitForSRButtonsRelease:
 	or a
 	jr z, WaitForSRButtonsRelease
 
-	call ReadJoypad
+	call UpdateJoypad
 	xor a
 	ld [wVBlankOccurred], a
 	ld a, [wJoypadHeld]
@@ -51,7 +51,7 @@ WaitForStartButtonRelease:
 	or a
 	jr z, WaitForStartButtonRelease
 
-	call ReadJoypad
+	call UpdateJoypad
 	xor a
 	ld [wVBlankOccurred], a
 	ld a, [wJoypadHeld]

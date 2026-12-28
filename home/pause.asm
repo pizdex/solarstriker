@@ -17,14 +17,14 @@ PauseScreenLoop:
 	xor a
 	ld [wOAMReady], a
 	call UpdateHUDTilemap
-	call ReadJoypad
+	call UpdateJoypad
 	call BuildShadowOAM
 	call UpdateAudio
 	call GetCurrentPlaybackStatus
 	or a
 	jp nz, .nextLoop
 
-	call CheckForSoftReset
+	call TrySoftReset
 	or a
 	jp nz, SoftReset
 
@@ -104,7 +104,7 @@ PauseScreenLoop:
 	add a
 	ld l, a
 	ld h, 0
-	ld de, StageMusicPointerTable
+	ld de, MusicTable
 	add hl, de
 	ld a, [hli]
 	ld h, [hl]
@@ -117,7 +117,7 @@ PauseScreenLoop:
 	jp MainLoop
 
 CopyPauseTilesToBuffer:
-	ld de, PauseLabelTiles
+	ld de, PauseText
 	ld hl, wHUDLabelTileBuffer
 	ld b, 4
 TileBufferLoop:
@@ -130,7 +130,7 @@ TileBufferLoop:
 
 CopyScoreTilesToBuffer:
 	ld hl, wHUDLabelTileBuffer
-	ld de, ScoreLabelTiles
+	ld de, ScoreText
 	ld b, 6
 	ld a, [de]
 	ld [hli], a

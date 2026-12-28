@@ -159,10 +159,10 @@ HandleSelectButtonHeld:
 
 INCLUDE "home/stage_setup.asm"
 
-PauseLabelTiles:
+PauseText:
 	db "PAUSE", $bf
 
-ScoreLabelTiles:
+ScoreText:
 	db "SCORE", $bf
 
 INCLUDE "home/joypad.asm"
@@ -180,7 +180,7 @@ DisableLCD:
 	ldh [rLCDC], a
 	ret
 
-ClearTileMap9800:
+ClearBGMap0:
 	ld hl, vBGMap0 + $3ff
 	ld bc, $400
 .zerofill:
@@ -192,10 +192,10 @@ ClearTileMap9800:
 	jr nz, .zerofill
 	ret
 
-ClearTileMap9C00:
+ClearBGMap1:
 	ld hl, vBGMap1 + $3ff
 	ld bc, $400
-	jr ClearTileMap9800.zerofill
+	jr ClearBGMap0.zerofill
 
 CopyBytes:
 ; copy bc bytes from hl to de
@@ -284,7 +284,7 @@ GetDirectionToPlayer:
 
 INCLUDE "home/entity_helpers.asm"
 
-CheckPointInHitbox:
+CheckCollision:
 ; c = Collision status (0 = No hit, $ff = hit)
 	ld c, 0
 	ld a, [wCollisionPointY]
@@ -484,7 +484,7 @@ INCLUDE "home/stage_script.asm"
 
 StageEventCallbackTable:
 	dw RemoveCurrentCallback
-	dw RequestNextStage
+	dw NextStage
 	dw DisableBackgroundScroll
 	dw SetAlternatePlayerExitFlag
 	dw InitializeStageAnnouncement
@@ -1496,7 +1496,7 @@ CheckCurrentEntityForCollision:
 	inc hl
 	inc hl
 	push hl
-	call CheckPointInHitbox
+	call CheckCollision
 	pop hl
 	ld a, c
 	or a
@@ -2466,7 +2466,7 @@ CheckPowerUpCollection:
 	ld l, a
 	ld de, 8
 	add hl, de
-	call CheckPointInHitbox
+	call CheckCollision
 	ld a, c
 	or a
 	jr nz, SchedulePowerUpAward
@@ -4415,7 +4415,7 @@ WaitAndSetRequestNextStageCallback:
 	ld c, a
 	ld a, [bc]
 	call GetEntityStructPointer
-	ld de, RequestNextStage
+	ld de, NextStage
 	call FindFreeCallbackSlot
 	jp FreeEntityAndRemoveCallback
 
@@ -4543,7 +4543,7 @@ WaitStageSixAndSetRequestNextStageCallback:
 	ld c, a
 	ld a, [bc]
 	call GetEntityStructPointer
-	ld de, RequestNextStage
+	ld de, NextStage
 	call FindFreeCallbackSlot
 	jp RemoveCurrentCallback
 
@@ -4753,7 +4753,7 @@ WaitThenEndStageSevenCutscene:
 	or a
 	jp nz, AdvanceToNextCallback
 
-	ld de, RequestNextStage
+	ld de, NextStage
 	jp SetCallbackAndDispatch
 
 
@@ -4817,7 +4817,7 @@ WaitThenEndStageSevenCutsceneAlternate:
 	or a
 	jp nz, AdvanceToNextCallback
 
-	ld de, RequestNextStage
+	ld de, NextStage
 	jp SetCallbackAndDispatch
 
 

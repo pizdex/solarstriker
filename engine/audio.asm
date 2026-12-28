@@ -14,7 +14,7 @@ InitSound::
 	ld de, wCurrentPlaybackSlot
 	ld bc, $186
 	ld [hl], 0
-	call AudioCopyMemorySetup
+	call CopyBytesAF
 	ei
 	ret
 
@@ -196,7 +196,7 @@ InitAudioSlot:
 	ld de, wcc39
 	ld bc, 2
 	ld [hl], 0
-	call AudioCopyMemorySetup
+	call CopyBytesAF
 
 	ld a, [wRequestedPlaybackRepeatCount]
 	ld [wCurrentPlaybackRecord], a
@@ -266,7 +266,7 @@ InitializeAudioChannel:
 	ld de, wcc48
 	ld bc, 42
 	ld [hl], 0
-	call AudioCopyMemorySetup
+	call CopyBytesAF
 
 	pop hl
 	ld a, l
@@ -298,7 +298,7 @@ PrependChannelToList:
 	push hl
 	pop de
 	dec hl
-	call CopyMemoryBackward
+	call CopyBytesAF_Decrement
 	ld a, [wCurrentPlaybackSoftwareChannel]
 	ld [de], a
 	ret
@@ -414,7 +414,7 @@ LoadPlaybackRecord:
 	ld [wcc03], a
 	ld de, wCurrentPlaybackRecord
 	ld bc, $0003
-	jp AudioCopyMemorySetup
+	jp CopyBytesAF
 
 CopyPlaybackRecord:
 	ld hl, wCurrentPlaybackRecord
@@ -423,7 +423,7 @@ CopyPlaybackRecord:
 	ld a, [wcc03]
 	ld d, a
 	ld bc, $0003
-	jp AudioCopyMemorySetup
+	jp CopyBytesAF
 
 LoadAudioChannelRecord:
 	call GetAudioChannelRecord
@@ -433,7 +433,7 @@ LoadAudioChannelRecord:
 	ld [wcc0e], a
 	ld de, wCurrentAudioStreamStartPointer
 	ld bc, $002b
-	jp AudioCopyMemorySetup
+	jp CopyBytesAF
 
 CopyToAudioChannelWram:
 	ld hl, wCurrentAudioStreamStartPointer
@@ -442,7 +442,7 @@ CopyToAudioChannelWram:
 	ld a, [wcc0e]
 	ld d, a
 	ld bc, $002b
-	jp AudioCopyMemorySetup
+	jp CopyBytesAF
 
 StopAudioPlayback::
 	or a
@@ -578,7 +578,7 @@ RemoveSoftwareChannelFromList:
 	ld a, b
 	or c
 	jr z, .zero
-	call AudioCopyMemorySetup
+	call CopyBytesAF
 
 .zero
 	xor a
@@ -796,7 +796,7 @@ ReadNextAudioStreamEntry:
 	and $f0
 	jr z, InitializeRestVolume
 
-	call GetAudioFrequencyEntry
+	call GetFrequency
 	ld a, [hli]
 	push hl
 	ld hl, $0029
@@ -832,7 +832,7 @@ WriteWaveChannelPitch:
 	ldh [rNR34], a
 	ret
 
-GetAudioFrequencyEntry:
+GetFrequency:
 ; Calculates frequency table address based off of note.
 ; d = note
 
@@ -861,6 +861,6 @@ GetAudioFrequencyEntry:
 	ld l, a
 	ld h, 0
 	add hl, hl ; each frequency is 2 bytes
-	ld de, AudioFrequencyTable
+	ld de, FrequencyTable_Octave2
 	add hl, de
 	ret

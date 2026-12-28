@@ -28,7 +28,7 @@ ScheduleStageEvents:
 	or a
 	jp z, RemoveCurrentCallback
 	dec a
-	jp z, RequestNextStage
+	jp z, NextStage
 
 	inc a
 	push bc
@@ -129,7 +129,7 @@ StopStageAudio:
 	call StopAudioPlayback
 	jp RemoveCurrentCallback
 
-RequestNextStage:
+NextStage:
 	ld a, $01
 	ld [wNextStageRequested], a
 	ld hl, wCurrentStage

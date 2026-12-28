@@ -1,4 +1,4 @@
-AudioCopyMemorySetup:
+CopyBytesAF:
 ; copy bc bytes from hl to de, preserving af
 	push af
 AudioCopyMemory:
@@ -12,8 +12,8 @@ AudioCopyMemory:
 	pop af
 	ret
 
-CopyMemoryBackward:
-; same as AudioCopyMemorySetup, but decrementing hl and de
+CopyBytesAF_Decrement:
+; same as CopyBytesAF, but decrementing hl and de
 	push af
 CopyMemoryBackwardLoop:
 	ld a, [hld]

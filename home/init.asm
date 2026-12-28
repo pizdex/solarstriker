@@ -1,8 +1,8 @@
-Start:
+_Start:
 	bankswitch $01
 	call DisableLCD
 	di
-	call CopyDMARoutineToHRAMLoopSetup
+	call WriteOAMDMACodeToHRAM
 	call InitSound
 
 	ld bc, $10
@@ -19,7 +19,7 @@ InitTitleScreen:
 	ld bc, $1000
 	call CopyBytes
 
-	ld hl, TitleScreenBackgroundTileGraphics
+	ld hl, SolarstrikerLogoGraphics
 	ld de, vTiles2
 	ld bc, $630
 	call CopyBytes
@@ -36,7 +36,7 @@ InitTitleScreen:
 	call CopyBytes
 
 	bankswitch $01
-	call ClearTileMap9800
+	call ClearBGMap0
 
 	ld bc, $ff0
 	ld hl, wShadowOAM
@@ -126,14 +126,14 @@ TitleScreenLoop:
 	or a
 	jp nz, InitializeNewGame
 
-	call ReadJoypad
+	call UpdateJoypad
 	call ProcessCallbacks
 	call BuildShadowOAM
 	xor a
 	ld [wVBlankOccurred], a
 	inc a
 	ld [wOAMReady], a
-	call CheckForSoftReset
+	call TrySoftReset
 	or a
 	jp nz, SoftReset
 

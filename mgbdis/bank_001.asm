@@ -1703,7 +1703,7 @@ LoadWaveformToWaveRam:
 	ld h, a
 	ld de, AUD3WAVERAM
 	ld bc, $10
-	jp AudioCopyMemorySetup
+	jp CopyBytesAF
 
 AudioCmd_SetMasterVolume:
 	ldh [rNR50], a
@@ -2115,7 +2115,7 @@ UpdateHardwareChannelRegisters:
 	jr nz, .copy
 
 .copy:
-	call AudioCopyMemorySetup
+	call CopyBytesAF
 	ld a, $77
 	ldh [rNR50], a
 	pop af
@@ -2217,7 +2217,7 @@ RestartSoftwareChannelPlayback:
 	ld de, wcc4d
 	ld bc, $25
 	ld [hl], 0
-	call AudioCopyMemorySetup
+	call CopyBytesAF
 
 	ld a, 0
 	ld [wcc50], a

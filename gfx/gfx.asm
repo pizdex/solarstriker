@@ -14,7 +14,7 @@ GameOverBackgroundTileGraphics:: dr $a230, $a590
 
 Stage8BackgroundTileGraphics:: INCBIN "gfx/stage_tileset/image_002_6590.2bpp"
 
-TitleScreenBackgroundTileGraphics:: INCBIN "gfx/solarstriker_logo.2bpp"
+SolarstrikerLogoGraphics:: INCBIN "gfx/solarstriker_logo.2bpp"
 
 UnidentifiedBank2Data_6D60:: dr $ad60, $ad70
 

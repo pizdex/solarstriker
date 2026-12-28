@@ -1,7 +1,7 @@
 InitializeNewGame:
 	call DisableLCD
 	di
-	call ClearTileMap9800
+	call ClearBGMap0
 
 	ld bc, $20
 	ld hl, vBGMap1
@@ -24,7 +24,7 @@ InitializeNewGame:
 	call DrawBackgroundTilePackets
 
 	ld de, wHUDLabelTileBuffer
-	ld hl, ScoreLabelTiles
+	ld hl, ScoreText
 	ld b, 5
 CopyScoreLabelLoop:
 	ld a, [hli]
@@ -98,14 +98,14 @@ RunStageTransition:
 	call CopyBytes
 
 SetupNextStage:
-	call ClearTileMap9800
+	call ClearBGMap0
 	ld de, StageTileGraphicsTable
 	call CopyStageTileGraphicsToVram
 
 	ld de, StageBackgroundDataTable
 	call LoadStageDataToWram
 
-	call ClearTileMap9800
+	call ClearBGMap0
 	ld hl, wBackgroundRowPosition
 	ld de, $9b82
 	ld a, e
@@ -170,7 +170,7 @@ SetupNextStage:
 	cp 7
 	jr z, .setWindowPosition
 
-	call ClearTileMap9C00
+	call ClearBGMap1
 	ld d, $68
 
 .setWindowPosition:
@@ -225,7 +225,7 @@ GetMusicIndexAndSetupAudio:
 	add a
 	ld l, a
 	ld h, 0
-	ld de, StageMusicPointerTable
+	ld de, MusicTable
 	add hl, de
 	ld a, [hli]
 	ld h, [hl]
@@ -304,7 +304,7 @@ SetupGameOverScreen:
 	call CopyBytes
 
 	bankswitch $01
-	call ClearTileMap9800
+	call ClearBGMap0
 
 	ld hl, wShadowOAM
 	ld bc, $c00
@@ -372,7 +372,7 @@ SetupGameOverScreen:
 	ei
 	jp WaitForGameOverDelay
 
-StageMusicPointerTable:
+MusicTable:
 	dw Stage1Music ; stage 0
 	dw Stage1Music ; stage 1
 	dw Stage1Music ; stage 2
