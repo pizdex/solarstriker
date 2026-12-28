@@ -1,5 +1,4 @@
 ScrollBackground:
-; Map scroll?
 	ld hl, wBackgroundScrollTimer
 	inc [hl]
 	ld a, [hl]
@@ -95,13 +94,13 @@ CopyBlockRow:
 	ld [de], a
 	ld c, $0e
 
-ProcessBackgroundBlock:
+.processBackgroundBlock:
 	push bc
 	call ReadNextMapBlock
 	call DrawMapBlock
 	pop bc
 	dec c
-	jr nz, ProcessBackgroundBlock
+	jr nz, .processBackgroundBlock
 
 	push bc
 	call MoveMapPositionUpOneBlockRow
@@ -201,10 +200,10 @@ MoveMapPositionUpOneBlockRow:
 	ld [de], a
 	ld a, h
 	cp $97
-	jr nz, StoreMapRowPosition
+	jr nz, .storeMapRowPosition
 	ld a, $9b
 
-StoreMapRowPosition:
+.storeMapRowPosition:
 	ld hl, wca8b
 	inc de
 	ld [de], a
@@ -223,7 +222,7 @@ ApplyScrollOffsetToNonPlayerEntities:
 ApplyScrollOffsetLoop:
 	ld a, [hli]
 	or a
-	jr z, SkipEntityBytes
+	jr z, .skipEntityBytes
 
 	inc hl
 	ld a, [hl]
@@ -242,13 +241,13 @@ ApplyScrollOffsetLoop:
 	ld a, [hl]
 	add c
 	ld [hli], a
-	jr MoveToNextEntity
+	jr .moveToNextEntity
 
-SkipEntityBytes:
+.skipEntityBytes:
 	ld de, $0b
 	add hl, de
 
-MoveToNextEntity:
+.moveToNextEntity:
 	ld de, $04
 	add hl, de
 	dec b
@@ -402,7 +401,7 @@ ScrollBackgroundHorizontal:
 
 	ld a, [hli]
 	cp $04
-	jr c, AccumulateRightwardScroll
+	jr c, .accumulateRightwardScroll
 
 	ld a, [wCalculatedXMovement]
 	cpl
@@ -417,9 +416,9 @@ ScrollBackgroundHorizontal:
 	sub b
 	ld b, a
 	inc hl
-	jr ApplyHorizontalScroll
+	jr .applyHorizontalScroll
 
-AccumulateRightwardScroll:
+.accumulateRightwardScroll:
 	inc hl
 	ld a, [wCalculatedXMovement]
 	add [hl]
@@ -429,7 +428,7 @@ AccumulateRightwardScroll:
 	srl b
 	srl b
 
-ApplyHorizontalScroll:
+.applyHorizontalScroll:
 	ldh a, [rSCX]
 	add b
 	ldh [rSCX], a

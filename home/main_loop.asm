@@ -1,8 +1,8 @@
 MainLoop:
-GameLoop:
+.gameLoop:
 	ld a, [wVBlankOccurred]
 	or a
-	jr z, GameLoop
+	jr z, .gameLoop
 
 	xor a
 	ld [wOAMReady], a
@@ -35,13 +35,13 @@ GameLoop:
 	call nz, ShakeScreen
 	xor a
 	ld [wVBlankOccurred], a
-	jr GameLoop
+	jr .gameLoop
 
 WaitForGameOverDelay:
-GameOverScreenLoop:
+.gameOverScreenLoop:
 	ld a, [wVBlankOccurred]
 	or a
-	jr z, GameOverScreenLoop
+	jr z, .gameOverScreenLoop
 
 	ld a, %0111
 	ldh [rIE], a
@@ -55,22 +55,22 @@ GameOverScreenLoop:
 	ld hl, wGameOverExitTimer
 	ld a, [hl]
 	or a
-	jr z, GameOverScreenLoop
+	jr z, .gameOverScreenLoop
 
 	inc [hl]
 	cp $04
-	jr c, GameOverScreenLoop
+	jr c, .gameOverScreenLoop
 
 	ld a, [wCurrentMusicPlaybackSlot]
 	call StopAudioPlayback
 
 SoftReset:
-ReturnToTitleScreen:
+.returnToTitleScreen:
 	ldh a, [rLY]
 	cp 144
-	jr c, ReturnToTitleScreen
+	jr c, .returnToTitleScreen
 	cp 150
-	jr nc, ReturnToTitleScreen
+	jr nc, .returnToTitleScreen
 
 	ldh a, [rLCDC]
 	and $7f

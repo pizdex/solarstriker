@@ -7,12 +7,12 @@ SetupPauseScreen:
 	ld [wCurrentMusicPlaybackSlot], a
 	xor a
 	ld [wPauseRequested], a
-	call CopyPauseTilesToBuffer
+	call .copyPauseTilesToBuffer
 
-PauseScreenLoop:
+.pauseScreenLoop:
 	ld a, [wVBlankOccurred]
 	or a
-	jr z, PauseScreenLoop
+	jr z, .pauseScreenLoop
 
 	xor a
 	ld [wOAMReady], a
@@ -76,7 +76,7 @@ PauseScreenLoop:
 .nextLoop:
 	xor a
 	ld [wVBlankOccurred], a
-	jr PauseScreenLoop
+	jr .pauseScreenLoop
 
 .resumeGame:
 	ld hl, wPauseRequested
@@ -116,7 +116,7 @@ PauseScreenLoop:
 	ld [wCurrentMusicPlaybackSlot], a
 	jp MainLoop
 
-CopyPauseTilesToBuffer:
+.copyPauseTilesToBuffer:
 	ld de, PauseText
 	ld hl, wHUDLabelTileBuffer
 	ld b, 4

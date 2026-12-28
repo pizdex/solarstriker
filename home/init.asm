@@ -61,27 +61,27 @@ InitTitleScreen:
 	ldh [rSCY], a
 	ld a, [wHardModeUnlocked]
 	or a
-	jr nz, DrawPushSelectButton
+	jr nz, .drawPushSelectButton
 
 	ld de, TitleScreenStartPromptTilePackets
 	call DrawBackgroundTilePackets
-	jr DrawHighScoreSetup
+	jr .drawHighScoreSetup
 
-DrawPushSelectButton:
+.drawPushSelectButton:
 	ld de, TitleScreenStartSelectPromptTilePackets
 	call DrawBackgroundTilePackets
 
-DrawHighScoreSetup:
+.drawHighScoreSetup:
 	ld hl, $9a4c
 	ld de, wHighScore
 	ld b, 7
-DrawHighScore:
+.drawHighScore:
 	ld a, [de]
 	or CHARVAL("０")
 	ld [hli], a
 	inc de
 	dec b
-	jr nz, DrawHighScore
+	jr nz, .drawHighScore
 
 	ld a, %11100100
 	ldh [rBGP], a
@@ -112,10 +112,10 @@ DrawHighScore:
 	ldh [rLCDC], a
 	ei
 
-TitleScreenLoop:
+.titleScreenLoop:
 	ld a, [wVBlankOccurred]
 	and a
-	jr z, TitleScreenLoop
+	jr z, .titleScreenLoop
 
 	ld a, %0111
 	ldh [rIE], a
@@ -137,4 +137,4 @@ TitleScreenLoop:
 	or a
 	jp nz, SoftReset
 
-	jr TitleScreenLoop
+	jr .titleScreenLoop

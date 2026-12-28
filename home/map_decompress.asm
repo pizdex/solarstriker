@@ -1,3 +1,15 @@
+CopyBytes:
+; copy bc bytes from hl to de
+.loop
+	ld a, [hli]
+	ld [de], a
+	inc de
+	dec bc
+	ld a, b
+	or c
+	jr nz, .loop
+	ret
+
 GetPacketDestinationAndMode:
 	inc de
 	ld h, a
@@ -22,31 +34,31 @@ WriteTilePacket:
 	rlca
 	rlca
 	and 3
-	jr z, CopyBytesAcross
+	jr z, .copyBytesAcross
 	dec a
-	jr z, CopyOneByteAcrossSetup
+	jr z, .copyOneByteAcrossSetup
 	dec a
-	jr z, CopyBytesDown
-	jr CopyOneByteDown
+	jr z, .copyBytesDown
+	jr .copyOneByteDown
 
-CopyBytesAcross:
+.copyBytesAcross:
 	ld a, [de]
 	ld [hli], a
 	inc de
 	dec b
-	jr nz, CopyBytesAcross
+	jr nz, .copyBytesAcross
 	ret
 
-CopyOneByteAcrossSetup:
+.copyOneByteAcrossSetup:
 	ld a, [de]
 	inc de
-CopyOneByteAcross:
+.copyOneByteAcross:
 	ld [hli], a
 	dec b
-	jr nz, CopyOneByteAcross
+	jr nz, .copyOneByteAcross
 	ret
 
-CopyBytesDown:
+.copyBytesDown:
 	ld a, [de]
 	ld [hl], a
 	inc de
@@ -55,10 +67,10 @@ CopyBytesDown:
 	add hl, bc
 	ld b, a
 	dec b
-	jr nz, CopyBytesDown
+	jr nz, .copyBytesDown
 	ret
 
-CopyOneByteDown:
+.copyOneByteDown:
 	ld a, [de]
 	ld [hl], a
 	ld a, b
@@ -66,6 +78,6 @@ CopyOneByteDown:
 	add hl, bc
 	ld b, a
 	dec b
-	jr nz, CopyOneByteDown
+	jr nz, .copyOneByteDown
 	inc de
 	ret

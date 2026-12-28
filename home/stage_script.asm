@@ -4,10 +4,10 @@ InitializeStageEventReader:
 	ld [hli], a
 	ld a, $d8
 	ld [hl], a
-	ld de, ScheduleStageEvents
+	ld de, .scheduleStageEvents
 	jp SetCallbackAndDispatch
 
-ScheduleStageEvents:
+.scheduleStageEvents:
 	ld hl, wStageEventPointer
 	ld a, [hli]
 	ld b, [hl]
@@ -46,7 +46,7 @@ ScheduleStageEvents:
 	ld hl, wScriptParamHighNibble
 	inc bc
 	ld e, $02
-UnpackStageEventParameters:
+.unpackStageEventParameters:
 	ld a, [bc]
 	ld d, a
 	swap a
@@ -57,7 +57,7 @@ UnpackStageEventParameters:
 	ld [hli], a
 	inc bc
 	dec e
-	jr nz, UnpackStageEventParameters
+	jr nz, .unpackStageEventParameters
 
 	ld hl, wStageEventPointer
 	ld a, c
@@ -70,7 +70,7 @@ UnpackStageEventParameters:
 	ld [hl], a
 	jp AdvanceToNextCallback
 
-IncreaseScrollSpeed:
+.increaseScrollSpeed:
 	ld a, [wBossEncounterEnding]
 	or a
 	jp nz, RemoveCurrentCallback
@@ -84,7 +84,7 @@ DisableBackgroundScroll:
 	ld [wDisableBackgroundScroll], a
 	jp RemoveCurrentCallback
 
-EnableBackgroundScroll:
+.enableBackgroundScroll:
 	xor a
 	ld [wDisableBackgroundScroll], a
 	jp RemoveCurrentCallback
@@ -94,19 +94,19 @@ SetAlternatePlayerExitFlag:
 	ld [wcac8], a
 	jp RemoveCurrentCallback
 
-ActivateBoss:
+.activateBoss:
 	ld a, $01
 	ld [wBossActive], a
 	jp RemoveCurrentCallback
 
-SetStageReady:
+.setStageReady:
 	ld a, $01
 	ld [wStageReady], a
 	xor a
 	ld [wBossEncounterEnding], a
 	jp RemoveCurrentCallback
 
-StartAlternateBossAudio:
+.startAlternateBossAudio:
 	ld hl, wBossMusicMode
 	inc [hl]
 	ld hl, AlternateBossMusic
@@ -115,7 +115,7 @@ StartAlternateBossAudio:
 	ld [wCurrentMusicPlaybackSlot], a
 	jp RemoveCurrentCallback
 
-StartBossAudio:
+.startBossAudio:
 	ld hl, BossMusic
 	xor a
 	call SetupAudioPlayback
@@ -124,7 +124,7 @@ StartBossAudio:
 	ld [wBossMusicMode], a
 	jp RemoveCurrentCallback
 
-StopStageAudio:
+.stopStageAudio:
 	ld a, [wCurrentMusicPlaybackSlot]
 	call StopAudioPlayback
 	jp RemoveCurrentCallback

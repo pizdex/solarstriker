@@ -26,12 +26,12 @@ InitializeNewGame:
 	ld de, wHUDLabelTileBuffer
 	ld hl, ScoreText
 	ld b, 5
-CopyScoreLabelLoop:
+.copyScoreLabelLoop:
 	ld a, [hli]
 	ld [de], a
 	inc de
 	dec b
-	jr nz, CopyScoreLabelLoop
+	jr nz, .copyScoreLabelLoop
 
 	ld de, $8807
 	ld hl, rWY
@@ -54,13 +54,13 @@ CopyScoreLabelLoop:
 	call FindFreeCallbackSlot
 
 	ld b, 3
-RegisterPlayerShotInitCallbacks:
+.registerPlayerShotInitCallbacks:
 	push bc
 	ld de, InitializePlayerShot
 	call FindFreeCallbackSlot
 	pop bc
 	dec b
-	jr nz, RegisterPlayerShotInitCallbacks
+	jr nz, .registerPlayerShotInitCallbacks
 
 	xor a
 	ld [wPlayerInput], a
@@ -89,7 +89,7 @@ RunStageTransition:
 
 	ld a, [wCurrentStage]
 	cp 8
-	jr nz, SetupNextStage
+	jr nz, .setupNextStage
 
 	bankswitch BANK(Stage8SpriteTileGraphics)
 	ld hl, Stage8SpriteTileGraphics
@@ -97,7 +97,7 @@ RunStageTransition:
 	ld bc, $800
 	call CopyBytes
 
-SetupNextStage:
+.setupNextStage:
 	call ClearBGMap0
 	ld de, StageTileGraphicsTable
 	call CopyStageTileGraphicsToVram
@@ -218,10 +218,10 @@ StartStageMusic:
 	ld a, [wCurrentStage]
 	cp 7
 	jp z, MainLoop
-	jr c, GetMusicIndexAndSetupAudio
+	jr c, .getMusicIndexAndSetupAudio
 	inc b
 
-GetMusicIndexAndSetupAudio:
+.getMusicIndexAndSetupAudio:
 	add a
 	ld l, a
 	ld h, 0

@@ -26,7 +26,7 @@ AddPlayerScore::
 	jr .addToDigit
 
 UpdatePlayerLivesHUD:
-	call CheckPlayerScoreForExtraLife
+	call .checkPlayerScoreForExtraLife
 	ld hl, wcf8f
 	ld a, $0b
 	ld [hli], a
@@ -45,22 +45,22 @@ UpdatePlayerLivesHUD:
 	ld [hl], a
 	ret
 
-CheckPlayerScoreForExtraLife:
+.checkPlayerScoreForExtraLife:
 	ld hl, wcf87
 	ld de, 3
 	add hl, de
 	ld a, [hl]
 	or a
-	jr z, TryAwardExtraLife
+	jr z, .tryAwardExtraLife
 
 	cp 5
-	jr z, TryAwardExtraLife
+	jr z, .tryAwardExtraLife
 
 	ld a, 1
 	ld [wScoreExtraLifeReady], a
 	ret
 
-TryAwardExtraLife:
+.tryAwardExtraLife:
 	ld a, [wScoreExtraLifeReady]
 	or a
 	ret z

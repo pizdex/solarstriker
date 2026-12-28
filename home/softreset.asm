@@ -1,32 +1,32 @@
 TrySoftReset:
 	ld a, [wEnableQuickSoftReset]
 	or a
-	jr nz, CheckQuickSoftReset
+	jr nz, .checkQuickSoftReset
 
 	ld a, [wJoypadHeld]
 	and A_BUTTON | B_BUTTON | SELECT | START
 	cp A_BUTTON | B_BUTTON | SELECT | START
-	jr z, StopAudioForSoftReset
+	jr z, .stopAudioForSoftReset
 
 	xor a
 	ret
 
-StopAudioForSoftReset:
+.stopAudioForSoftReset:
 	ld a, [wCurrentMusicPlaybackSlot]
 	call StopAudioPlayback
 
-WaitForSRButtonsRelease:
+.waitForSRButtonsRelease:
 ; Pause game until reset buttons are released
 	ld a, [wVBlankOccurred]
 	or a
-	jr z, WaitForSRButtonsRelease
+	jr z, .waitForSRButtonsRelease
 
 	call UpdateJoypad
 	xor a
 	ld [wVBlankOccurred], a
 	ld a, [wJoypadHeld]
 	and A_BUTTON | B_BUTTON | SELECT | START
-	jr nz, WaitForSRButtonsRelease
+	jr nz, .waitForSRButtonsRelease
 
 	xor a
 	ldh [rTAC], a
@@ -34,29 +34,29 @@ WaitForSRButtonsRelease:
 	inc a
 	ret
 
-CheckQuickSoftReset:
+.checkQuickSoftReset:
 	ld a, [wJoypadHeld]
 	and START
-	jr nz, StopAudioForQuickSoftReset
+	jr nz, .stopAudioForQuickSoftReset
 	xor a
 	ret
 
-StopAudioForQuickSoftReset:
+.stopAudioForQuickSoftReset:
 	ld a, [wCurrentMusicPlaybackSlot]
 	call StopAudioPlayback
 
-WaitForStartButtonRelease:
+.waitForStartButtonRelease:
 ; Pause game until start button is released
 	ld a, [wVBlankOccurred]
 	or a
-	jr z, WaitForStartButtonRelease
+	jr z, .waitForStartButtonRelease
 
 	call UpdateJoypad
 	xor a
 	ld [wVBlankOccurred], a
 	ld a, [wJoypadHeld]
 	and START
-	jr nz, WaitForStartButtonRelease
+	jr nz, .waitForStartButtonRelease
 
 	xor a
 	ldh [rTAC], a

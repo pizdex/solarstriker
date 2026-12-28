@@ -1,3 +1,74 @@
+GetDirectionToPlayer:
+	ld hl, wEntityTable + 1
+	ld a, [hli]
+	ld c, [hl]
+	ld b, a
+	ld a, [de]
+	ld h, a
+	inc de
+	ld a, [de]
+	ld d, h
+	ld e, a
+	add $18
+	sub c
+	jr c, .playerRight
+	ld a, e
+	sub $18
+	sub c
+	jr nc, .playerLeft
+	ld a, d
+	sub b
+	jr c, .playerBelow
+	xor a
+	ret
+
+.playerBelow
+	ld a, $04
+	ret
+
+.playerRight:
+	ld a, d
+	add $18
+	sub b
+	jr c, .downRight
+
+	ld a, d
+	sub $18
+	sub b
+	jr nc, .upRight
+	ld a, $02
+	ret
+
+.downRight
+	ld a, $03
+	ret
+
+.upRight
+	ld a, $01
+	ret
+
+.playerLeft:
+	ld a, d
+	add $18
+	sub b
+	jr c, .downLeft
+
+	ld a, d
+	sub $18
+	sub b
+	jr nc, .upLeft
+
+	ld a, $06
+	ret
+
+.downLeft
+	ld a, $05
+	ret
+
+.upLeft
+	ld a, $07
+	ret
+
 InitializeMovementScriptFromTable:
 	ld hl, $11
 	add hl, bc
@@ -269,13 +340,13 @@ ClearCurrentCallbackData:
 
 ZeroFill:
 ; fill bc bytes with 0, starting at hl
-ZeroMemory:
+.zeroMemory:
 	xor a
 	ld [hli], a
 	dec bc
 	ld a, b
 	or c
-	jr nz, ZeroMemory
+	jr nz, .zeroMemory
 	ret
 
 TryInitializeEntityAtIndex:
@@ -303,7 +374,7 @@ FindFreeEntitySlot:
 	push bc
 	ld c, $04
 
-CheckCurrentEntitySlot:
+.checkCurrentEntitySlot:
 	ld a, [hli]
 	or [hl]
 	jr z, RecordEntityIndex
@@ -313,7 +384,7 @@ CheckCurrentEntitySlot:
 	inc c
 	ld a, $10
 	cp c
-	jr nz, CheckCurrentEntitySlot
+	jr nz, .checkCurrentEntitySlot
 
 	pop bc
 	pop de
@@ -325,7 +396,7 @@ TryInitializeEnemyProjectile:
 	push de
 	push bc
 	ld c, $10
-FindOpenProjectileSlot:
+.findOpenProjectileSlot:
 	ld a, [hli]
 	or [hl]
 	jr z, RecordEntityIndex
@@ -334,7 +405,7 @@ FindOpenProjectileSlot:
 	inc c
 	ld a, $26
 	cp c
-	jr nz, FindOpenProjectileSlot
+	jr nz, .findOpenProjectileSlot
 
 	pop bc
 	pop de
@@ -362,15 +433,15 @@ InitializeEntityHeader:
 	ld [hli], a
 
 InitializeEntityAttributes:
-	call CopyCoordinatePairWithOffset
-	call CopyCoordinatePairWithOffset
-	call CopyCoordinatePairWithOffset
+	call .copyCoordinatePairWithOffset
+	call .copyCoordinatePairWithOffset
+	call .copyCoordinatePairWithOffset
 	ld a, [bc]
 	ld [hl], a
 	xor a
 	ret
 
-CopyCoordinatePairWithOffset:
+.copyCoordinatePairWithOffset:
 	ld a, [bc]
 	add d
 	ld [hli], a
