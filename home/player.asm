@@ -24,6 +24,7 @@ ClampPlayerMovement:
 	cp 13
 	jr nc, .finishMovementClamp
 	res D_LEFT_F, b
+
 .finishMovementClamp
 	ld hl, wPlayerInput
 	ld a, [hl]
@@ -134,8 +135,10 @@ WeaponPowerAfterDeathTable:
 
 PlayerInitTemplate:
 	db $12, $08, $08, $02, $02, $0e, $0e
+
 PlayerSpriteData:
 	db $02, $00, $02, $20
+
 PlayerBlinkSpriteData:
 	db $00, $00, $00, $00
 
@@ -286,7 +289,6 @@ PlayerMovementCallback:
 	ld de, .moveToExitPosition
 	jp SetCallbackAndDispatch
 
-
 .moveToExitPosition:
 	ld a, [bc]
 	call GetEntityStructPointer
@@ -319,13 +321,11 @@ PlayerMovementCallback:
 	call MoveEntityWithFractionalVelocity
 	jp AdvanceToNextCallback
 
-
 .positionReached
 	ld a, $01
 	ld [wPlayerExitPositionReached], a
 	ld de, .waitForExit
 	jp SetCallbackAndDispatch
-
 
 .waitForExit:
 	ld a, [wPlayerExitAllowed]
