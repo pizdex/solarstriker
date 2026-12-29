@@ -53,7 +53,7 @@ InitializeStageSevenCutscene:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld bc, FinalBossCutsceneInitTemplate
-	ld de, $6872
+	ld de, $6872 ; coordinate offset (x, y)
 	call ResetEntityAttributes
 	ld de, FinalBossCutsceneGraphics
 	call SetEntityGraphicsPointer
@@ -119,7 +119,7 @@ InitializeStageSevenCutscene:
 	ld hl, $0018
 	add hl, bc
 	ld bc, PlayerShipCutsceneInitTemplate
-	ld de, $606a
+	ld de, $606a ; coordinate offset (x, y)
 	call ResetEntityAttributes
 	ld de, PlayerShipCutsceneGraphics
 	call SetEntityGraphicsPointer

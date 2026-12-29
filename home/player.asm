@@ -147,7 +147,7 @@ PlayerMovementTable:
 
 InitPlayerEntity:
 	ld bc, PlayerInitTemplate
-	ld de, $603a
+	ld de, $603a ; coordinate offset (x, y)
 	xor a
 	call TryInitializeEntityAtIndex
 	jp c, RemoveCurrentCallback

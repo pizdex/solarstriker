@@ -298,7 +298,7 @@ InitializeSkimbot:
 	call InitializeMovementScript
 	ld de, .mackGraphics
 	call SetEntityGraphicsPointer
-	jp Func_1cd6
+	jp SetAlternateFireEnemyMovementCallback
 
 .mackInitTemplate
 	dw $1022

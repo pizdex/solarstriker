@@ -1,4 +1,4 @@
-InitializeDestructor:
+InitializeDestructor::
 	xor a
 	ld hl, wNextBossPartIndex
 	ld b, $10

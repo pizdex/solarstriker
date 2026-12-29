@@ -170,7 +170,7 @@ StageFourBossCenterInitTemplate:
 	dw $0812
 	dw $fe08
 	dw EnemyShotMovementTable2
-	dw $6014
+	dw $6014 ; packed byte pair, not an address
 
 StageFourBossVerticalInitTemplate:
 	dw $1832
@@ -290,7 +290,7 @@ StageFiveBossCenterInitTemplate:
 	dw $0812
 	dw $0008
 	dw $1000
-	dw $7010
+	dw $7010 ; packed byte pair, not an address
 
 InitializeFinalBoss:
 	xor a

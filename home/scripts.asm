@@ -270,7 +270,7 @@ StageEventCallbackTable:
 	dw InitializeArrowhead
 	dw InitializeHarrier
 	dw InitializePowerUpContainer
-	dw $4000
+	dw InitializeDestructor
 	db $c7, $20, $e0, $41
 	db $b5, $42, $cf, $43, $e6, $44, $a6, $0d, $ae, $0d, $2e, $20, $97, $0d, $f7, $20
 	db $22, $23, $57, $24, $ff, $24, $09, $2d, $67, $0a, $cb, $0d, $dd, $0d, $ba, $0d

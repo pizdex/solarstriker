@@ -4,5 +4,5 @@ INCLUDE "macros/data.asm"
 
 MACRO bankswitch
 	ld a, (\1)
-	ld [$2100], a
+	ld [rROM2B], a
 ENDM

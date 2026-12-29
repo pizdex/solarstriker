@@ -389,7 +389,7 @@ FindFreePlaybackSlot:
 	ld [wAllocatedPlaybackSlot], a
 	ret
 
-unk_001_4b72:
+FindFreeSoftwarePlaybackSlot:
 	ld b, 6
 	ld hl, wChannelPlaybackSlotOwnerTable
 .loop:
@@ -885,7 +885,7 @@ SetNoiseNote:
 	and $ff
 	jr z, InitializeRestVolume
 
-	ld hl, unkData_001_492a
+	ld hl, AudioNoiseSettingsTable - 1 ; base $492A for the 1-based index
 	add l
 	ld l, a
 	ld a, 0
@@ -948,7 +948,7 @@ InitializeNoteSequences:
 	add hl, bc
 	ld a, [hl]
 	add a
-	ld hl, AudioPitchSequenceTable
+	ld hl, AudioPitchSequenceTable - 2
 	add l
 	ld l, a
 	ld a, 0
@@ -1265,7 +1265,7 @@ AudioCmd_SetAlternateVolume:
 	ld [hl], a
 	ret
 
-StoreVolumeSequencePointer:
+AudioCmd_SetVolumeSequencePointer:
 	and $0f
 	ld hl, $000c
 	add hl, bc
@@ -1364,7 +1364,7 @@ AudioCmd_SetDutyCycle:
 	ld [hl], a
 	ret
 
-StoreWaveformIndexThenLoad:
+AudioCmd_SetWaveform:
 	and $0f
 	ld hl, $0006
 	add hl, bc
@@ -1530,8 +1530,9 @@ UpdateChannelVolumeSequence:
 	ld [hl], $ff
 	ret
 
-; Unreferenced data
-unkData_001_51d7:
+; $51D7-$51DA: unidentified bytes between the volume and pitch updaters.
+; No references identified.
+UnidentifiedData_51D7:
 	db $fe, $fd, $fb, $f7
 
 UpdateChannelPitchSequences:
@@ -1607,7 +1608,7 @@ UpdateChannelPitchSequence:
 	add hl, de
 	ld a, [hl]
 	add a
-	ld hl, AudioPitchSequenceTable
+	ld hl, AudioPitchSequenceTable - 2
 	add l
 	ld l, a
 	ld a, 0
@@ -1648,7 +1649,7 @@ UpdateChannelPitchSequence:
 	push hl
 	ld a, [wSoftwareChannelBeingProcessed]
 	add a
-	ld hl, HardwareChannelFrequencyRegisterTable
+	ld hl, AudioPitchRegisterTable
 	add l
 	ld l, a
 	ld a, $00
@@ -1666,11 +1667,11 @@ UpdateChannelPitchSequence:
 	ld [bc], a
 	ret
 
-HardwareChannelFrequencyRegisterTable:
-	dw rNR13
-	dw rNR23
-	dw rNR33
-	dw rNR43
+AudioPitchRegisterTable:
+	dw rNR13 ; $FF13: pulse 1 frequency
+	dw rNR23 ; $FF18: pulse 2 frequency
+	dw rNR33 ; $FF1D: wave frequency
+	dw rNR43 ; $FF22: noise control
 
 WritePendingAudioRegisters:
 	ld a, $80
@@ -1913,7 +1914,7 @@ RestartSoftwareChannelPlayback:
 	call StoreAudioPanningMask
 
 	xor a
-	call StoreVolumeSequencePointer
+	call AudioCmd_SetVolumeSequencePointer
 
 	ld a, 8
 	ld [wcc6d], a
@@ -1924,7 +1925,7 @@ RestartSoftwareChannelPlayback:
 	ld a, $80
 	ld [wcc6d], a
 	xor a
-	call StoreWaveformIndexThenLoad
+	call AudioCmd_SetWaveform
 
 .setVolume:
 	ld a, [wCurrentPlaybackHardwareChannel]

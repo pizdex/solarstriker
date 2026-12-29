@@ -210,7 +210,7 @@ CheckPowerUpCollection:
 	call AddPlayerScore
 	jp FreeEntityAndRemoveCallback
 
-.func_1f79:
+.updateMovementSlow:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld a, $06

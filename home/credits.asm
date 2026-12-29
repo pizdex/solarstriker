@@ -42,7 +42,7 @@ ConfigureMotherAtenaBow:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld bc, MotherAtenaBowInitTemplate
-	ld de, $4000
+	ld de, $4000 ; coordinate offset (x, y)
 	call ResetEntityAttributes
 	ld de, MotherAtenaBowGraphics
 	call SetEntityGraphicsPointer
@@ -122,7 +122,7 @@ InitializeMotherAtenaThruster:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld bc, MotherAtenaThrusterInitTemplate
-	ld de, $4012
+	ld de, $4012 ; coordinate offset (x, y)
 	call ResetEntityAttributes
 	ld de, .animateThrusterStartup
 	jp SetCallbackAndDispatch

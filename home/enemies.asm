@@ -426,8 +426,6 @@ ConfigureMiditron:
 	ld de, CheckAlternateFireEnemyCollision
 	jp SetCallbackAndDispatch
 
-Func_1cd6:
-
 SetAlternateFireEnemyMovementCallback:
 	ld de, UpdateAlternateFireEnemyMovement
 	jp SetCallbackAndDispatch

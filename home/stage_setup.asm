@@ -40,7 +40,7 @@ InitializeNewGame:
 	ld [hli], a
 	ld [hl], e
 
-	ld de, $6030
+	ld de, $6030 ; scroll value, high/low bytes in d/e
 	ld hl, rSCY
 	ld a, d
 	ld [hli], a
