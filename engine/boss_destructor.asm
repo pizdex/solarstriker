@@ -22,7 +22,7 @@ ConfigureDestructor:
 	call GetEntityStructPointer
 	ld de, DestructorMovementScript
 	call InitializeMovementScript
-	ld de, $40dd
+	ld de, DestructorInitTemplate + $08
 	call SetEntityGraphicsPointer
 	ld de, $2630
 	call FindFreeCallbackSlot
@@ -38,7 +38,7 @@ UpdateDestructorMovement:
 	jp SetCallbackAndDispatch
 
 HandleDestructorDefeat:
-	ld de, $40dd
+	ld de, DestructorInitTemplate + $08
 	call SetEntityGraphicsPointer
 	jp StartBossDestructionSequence
 
@@ -57,7 +57,7 @@ UpdateDestructorStatus:
 	ld a, [hl]
 	add $0c
 	ld [de], a
-	ld de, $40dd
+	ld de, DestructorInitTemplate + $08
 	call SetEntityGraphicsPointer
 	ld de, CheckDestructorCollision
 	jp SetCallbackAndDispatch
@@ -70,11 +70,11 @@ CheckDestructorCollision:
 	or a
 	jr z, .applyMovementCallback
 
-	ld de, $40ed
+	ld de, DestructorInitTemplate + $18
 	call SetEntityGraphicsPointer
 
 .applyMovementCallback:
-	ld de, $403b
+	ld de, UpdateDestructorMovement
 	jp SetCallbackAndDispatch
 
 StartBossDestructionSequence:
@@ -83,7 +83,7 @@ StartBossDestructionSequence:
 	ld a, $01
 	ld [wBossEncounterEnding], a
 	ld [wPlayerInvincible], a
-	ld de, $46d7
+	ld de, DelayThenHideBackground
 	call FindFreeCallbackSlot
 	ld de, UpdateBossDestructionSequence
 	jp SetCallbackAndDispatch
@@ -94,7 +94,7 @@ HandleDestructorExit:
 	ld hl, wPlayerInvincible
 	ld [hli], a
 	ld [hl], a
-	ld de, $46d7
+	ld de, DelayThenHideBackground
 	call FindFreeCallbackSlot
 	jp FinishBossExitAndStartStageTransition
 

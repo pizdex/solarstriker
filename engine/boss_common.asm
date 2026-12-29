@@ -96,18 +96,20 @@ UpdateStageFourBossPartStatus::
 	or a
 	jp nz, FreeEntityAndRemoveCallback
 
-	ld de, $46be
+	ld de, UpdateStageFourBossPartMovement
 	jp SetCallbackAndDispatch
 
 
+UpdateStageFourBossPartMovement:
 	ld a, [bc]
 	call GetEntityStructPointer
 	ld de, $0000
 	call AddVelocityToEntityCoords
-	ld de, $46ce
+	ld de, CheckStageFourBossPartCollision
 	jp SetCallbackAndDispatch
 
 
+CheckStageFourBossPartCollision:
 	call CheckPlayerCenterInEnemyHitbox
 	ld de, UpdateStageFourBossPartStatus
 	jp SetCallbackAndDispatch

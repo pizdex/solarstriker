@@ -34,10 +34,11 @@ InitializeQuasiObliteratorPart:
 	ld [hl], a
 	inc a
 	ld [de], a
-	ld de, $4526
+	ld de, ConfigureQuasiObliteratorPart
 	jp SetCallbackAndDispatch
 
 
+ConfigureQuasiObliteratorPart:
 	ld a, [bc]
 	push bc
 	call GetEntityStructPointer
@@ -46,11 +47,11 @@ InitializeQuasiObliteratorPart:
 	ld de, $3c45
 	ld a, [hl]
 	or a
-	jr z, ConfigureQuasiObliteratorPart.setMovementScript
+	jr z, .setMovementScript
 
 	ld de, $3c67
 
-ConfigureQuasiObliteratorPart.setMovementScript:
+.setMovementScript:
 	call InitializeMovementScript
 	pop bc
 	ld hl, $0011
@@ -62,13 +63,13 @@ ConfigureQuasiObliteratorPart.setMovementScript:
 	ld bc, QuasiObliteratorInitTemplate
 	call ResetEntityAttributes
 	pop af
-	ld de, $4607
+	ld de, QuasiObliteratorInitTemplate + $08
 	or a
-	jr z, ConfigureQuasiObliteratorPart.applyGraphics
+	jr z, .applyGraphics
 
-	ld de, $460f
+	ld de, QuasiObliteratorInitTemplate + $10
 
-ConfigureQuasiObliteratorPart.applyGraphics:
+.applyGraphics:
 	call SetEntityGraphicsPointer
 	ld de, UpdateQuasiObliteratorMovement
 	jp SetCallbackAndDispatch
@@ -78,7 +79,7 @@ UpdateQuasiObliteratorMovement:
 	cp [hl]
 	jr c, HandleQuasiObliteratorPartDefeat
 
-	ld de, $4590
+	ld de, UpdateQuasiObliteratorPartStatus
 	jp SetCallbackAndDispatch
 
 HandleQuasiObliteratorPartDefeat:
@@ -88,12 +89,12 @@ HandleQuasiObliteratorPartDefeat:
 	ld l, a
 	ld bc, $0011
 	add hl, bc
-	ld de, $460f
+	ld de, QuasiObliteratorInitTemplate + $10
 	ld a, [hl]
 	or a
 	jr nz, .destroyPart
 
-	ld de, $4607
+	ld de, QuasiObliteratorInitTemplate + $08
 .destroyPart:
 	call SetEntityGraphicsPointer
 	ld a, $14
@@ -102,6 +103,7 @@ HandleQuasiObliteratorPartDefeat:
 	jp SetCallbackAndDispatch
 
 
+UpdateQuasiObliteratorPartStatus:
 	ld a, [bc]
 	call GetEntityStructPointer
 	inc hl
@@ -111,7 +113,7 @@ HandleQuasiObliteratorPartDefeat:
 
 	call CheckEnemyShotTimer
 	or a
-	jr nz, UpdateQuasiObliteratorPartStatus.setCollisionCallback
+	jr nz, .setCollisionCallback
 
 	ld de, wEnemyFiringSequenceSpawnY
 	ld bc, $1008
@@ -125,11 +127,12 @@ HandleQuasiObliteratorPartDefeat:
 	ld de, $11a1
 	call FindFreeCallbackSlot
 
-UpdateQuasiObliteratorPartStatus.setCollisionCallback:
-	ld de, $45bc
+.setCollisionCallback:
+	ld de, CheckQuasiObliteratorPartCollision
 	jp SetCallbackAndDispatch
 
 
+CheckQuasiObliteratorPartCollision:
 	call CheckPlayerCenterInEnemyHitbox
 	ld hl, wCurrentCallbackStatePtr
 	ld a, [hli]
@@ -137,22 +140,23 @@ UpdateQuasiObliteratorPartStatus.setCollisionCallback:
 	ld l, a
 	ld bc, $0011
 	add hl, bc
-	ld de, $460f
+	ld de, QuasiObliteratorInitTemplate + $10
 	ld a, [hl]
 	or a
-	jr nz, CheckQuasiObliteratorPartCollision.applyGraphics
+	jr nz, .applyGraphics
 
-	ld de, $4607
+	ld de, QuasiObliteratorInitTemplate + $08
 
-CheckQuasiObliteratorPartCollision.applyGraphics:
+.applyGraphics:
 	call SetEntityGraphicsPointer
-	ld de, $45dc
+	ld de, HandleQuasiObliteratorPartHit
 	jp SetCallbackAndDispatch
 
 
+HandleQuasiObliteratorPartHit:
 	call CheckForNewEnemyDamage
 	or a
-	jr z, HandleQuasiObliteratorPartHit.setMovementCallback
+	jr z, .setMovementCallback
 
 	ld hl, wCurrentCallbackStatePtr
 	ld a, [hli]
@@ -160,17 +164,17 @@ CheckQuasiObliteratorPartCollision.applyGraphics:
 	ld l, a
 	ld bc, $0011
 	add hl, bc
-	ld de, $461f
+	ld de, QuasiObliteratorInitTemplate + $20
 	ld a, [hl]
 	or a
-	jr nz, HandleQuasiObliteratorPartHit.applyGraphics
+	jr nz, .applyGraphics
 
-	ld de, $4617
+	ld de, QuasiObliteratorInitTemplate + $18
 
-HandleQuasiObliteratorPartHit.applyGraphics:
+.applyGraphics:
 	call SetEntityGraphicsPointer
 
-HandleQuasiObliteratorPartHit.setMovementCallback:
+.setMovementCallback:
 	ld de, UpdateQuasiObliteratorMovement
 	jp SetCallbackAndDispatch
 

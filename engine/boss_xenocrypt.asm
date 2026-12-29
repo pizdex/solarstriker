@@ -1,25 +1,27 @@
+	InitializeXenocrypt:
 	ld hl, wNextBossPartIndex
 	ld [hli], a
 	ld [hl], a
 	ld b, $04
 
-InitializeXenocrypt.registerPartCallbacks:
+.registerPartCallbacks:
 	push bc
-	ld de, $43e5
+	ld de, InitializeXenocryptPart
 	call FindFreeCallbackSlot
 	pop bc
 	dec b
-	jr nz, InitializeXenocrypt.registerPartCallbacks
+	jr nz, .registerPartCallbacks
 
 	jp RemoveCurrentCallback
 
 
+InitializeXenocryptPart:
 	ld de, wNextBossPartIndex
 	ld a, [de]
 	xor $07
 	add $02
 	ld [wScriptParamLowNibble], a
-	ld bc, $44d6
+	ld bc, XenocryptMovementScriptTable + $08
 	call TryInitializeEntityInFreeSlot
 	or a
 	jp z, RemoveCurrentCallback
@@ -35,10 +37,11 @@ InitializeXenocrypt.registerPartCallbacks:
 	ld [hl], a
 	inc a
 	ld [de], a
-	ld de, $4411
+	ld de, ConfigureXenocryptPart
 	jp SetCallbackAndDispatch
 
 
+ConfigureXenocryptPart:
 	ld a, [bc]
 	push bc
 	call GetEntityStructPointer
@@ -60,7 +63,7 @@ InitializeXenocrypt.registerPartCallbacks:
 	ld a, [hl]
 	ld hl, $0f29
 	call GetStartingXCoord
-	ld bc, $44d6
+	ld bc, XenocryptMovementScriptTable + $08
 
 jr_001_4438:
 	call ResetEntityAttributes
@@ -68,15 +71,16 @@ jr_001_4438:
 
 jr_001_443e:
 	call SetEntityGraphicsPointer
-	ld de, $4447
+	ld de, UpdateXenocryptPartMovement
 	jp SetCallbackAndDispatch
 
 
+UpdateXenocryptPartMovement:
 	call UpdateScriptedEnemyMovementNoDrift
 	cp [hl]
 	jr c, HandleXenocryptPartDefeat
 
-	ld de, $445f
+	ld de, UpdateXenocryptPartStatus
 	jp SetCallbackAndDispatch
 
 
@@ -87,6 +91,7 @@ HandleXenocryptPartDefeat:
 	jp SetCallbackAndDispatch
 
 
+UpdateXenocryptPartStatus:
 	ld a, [bc]
 	call GetEntityStructPointer
 	inc hl
@@ -100,19 +105,19 @@ HandleXenocryptPartDefeat:
 	ld [hl], a
 	call CheckEnemyShotTimer
 	or a
-	jr nz, UpdateXenocryptPartStatus.setCollisionCallback
+	jr nz, .setCollisionCallback
 
 	ld de, wEnemyShotSpawnY
 	ld a, [de]
 	or a
-	jr nz, UpdateXenocryptPartStatus.setCollisionCallback
+	jr nz, .setCollisionCallback
 
 	ld bc, $1c00
 	call StoreOffsetEntityPosition
 	ld de, $1141
 	call FindFreeCallbackSlot
 
-UpdateXenocryptPartStatus.setCollisionCallback:
+.setCollisionCallback:
 	ld de, XenocryptPartBaseGraphics
 	call SetEntityGraphicsPointer
 	ld de, CheckXenocryptPartCollision
@@ -126,11 +131,11 @@ CheckXenocryptPartCollision:
 	or a
 	jr z, .setMovementCallback
 
-	ld de, $44e2
+	ld de, XenocryptPartBaseGraphics + $04
 	call SetEntityGraphicsPointer
 
 .setMovementCallback:
-	ld de, $4447
+	ld de, UpdateXenocryptPartMovement
 	jp SetCallbackAndDispatch
 
 DestroyXenocryptPart:

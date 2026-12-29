@@ -15,7 +15,7 @@ InitializeOmniquad:
 	jp RemoveCurrentCallback
 
 InitializeOmniquadPart:
-	ld bc, $43b7
+	ld bc, OmniquadPartInitTemplate
 	call TryInitializeEntityInFreeSlot
 	or a
 	jp z, RemoveCurrentCallback
@@ -44,7 +44,7 @@ ConfigureOmniquadPart:
 	add a
 	ld l, a
 	ld h, 0
-	ld de, $43ad
+	ld de, OmniquadPartMovementScriptTable
 	add hl, de
 	ld a, [hli]
 	ld d, [hl]
@@ -57,14 +57,14 @@ ConfigureOmniquadPart:
 	push af
 	ld hl, $0f3c
 	call ApplyHorizontalScrollOffsetToCoordinatePair
-	ld bc, $43b7
+	ld bc, OmniquadPartInitTemplate
 	call ResetEntityAttributes
 	pop af
-	ld de, $43bf
+	ld de, OmniquadPartInitTemplate + $08
 	or a
 	jr nz, .applyGraphics
 
-	ld de, $43c3
+	ld de, OmniquadPartInitTemplate + $0c
 
 .applyGraphics:
 	call SetEntityGraphicsPointer
@@ -80,7 +80,7 @@ UpdateOmniquadMovement:
 	or a
 	jp nz, HandleEnemyDefeat
 
-	ld de, $4355
+	ld de, CheckOmniquadCollision
 	jp SetCallbackAndDispatch
 
 HandleOmniquadPartDefeat:
@@ -100,6 +100,7 @@ HandleOmniquadPartDefeat:
 	jp HandleEnemyDefeat
 
 
+CheckOmniquadCollision:
 	call CheckPlayerCenterInEnemyHitbox
 	ld hl, wCurrentCallbackStatePtr
 	ld a, [hli]
@@ -109,33 +110,34 @@ HandleOmniquadPartDefeat:
 	add hl, bc
 	ld a, [hl]
 	or a
-	jr nz, CheckOmniquadCollision.applyOuterBaseGraphics
+	jr nz, .applyOuterBaseGraphics
 
-	ld de, $43c3
+	ld de, OmniquadPartInitTemplate + $0c
 	call SetEntityGraphicsPointer
-	jr CheckOmniquadCollision.setStatusCallback
+	jr .setStatusCallback
 
-CheckOmniquadCollision.applyOuterBaseGraphics:
-	ld de, $43bf
+.applyOuterBaseGraphics:
+	ld de, OmniquadPartInitTemplate + $08
 	call SetEntityGraphicsPointer
 
-CheckOmniquadCollision.setStatusCallback:
-	ld de, $437a
+.setStatusCallback:
+	ld de, UpdateOmniquadStatus
 	jp SetCallbackAndDispatch
 
 
+UpdateOmniquadStatus:
 	ld a, [bc]
 	call GetEntityStructPointer
 	inc hl
 
-jr_001_437f:
+.jr_001_437f:
 	ld a, [hl]
 	cp $a0
 	jp nc, FreeEntityAndRemoveCallback
 
 	call CheckForNewEnemyDamage
 	or a
-	jr z, UpdateOmniquadStatus.setMovementCallback
+	jr z, .setMovementCallback
 
 	ld hl, wCurrentCallbackStatePtr
 	ld a, [hli]
@@ -145,21 +147,22 @@ jr_001_437f:
 	add hl, bc
 	ld a, [hl]
 	or a
-	jr nz, UpdateOmniquadStatus.setOuterDamageGraphics
+	jr nz, .setOuterDamageGraphics
 
-	ld de, $43cb
+	ld de, OmniquadPartInitTemplate + $14
 	call SetEntityGraphicsPointer
-	jr UpdateOmniquadStatus.setMovementCallback
+	jr .setMovementCallback
 
-UpdateOmniquadStatus.setOuterDamageGraphics:
-	ld de, $43c7
+.setOuterDamageGraphics:
+	ld de, OmniquadPartInitTemplate + $10
 	call SetEntityGraphicsPointer
 
-UpdateOmniquadStatus.setMovementCallback:
-	ld de, $432a
+.setMovementCallback:
+	ld de, UpdateOmniquadMovement
 	jp SetCallbackAndDispatch
 
 
+OmniquadPartMovementScriptTable:
 	ld d, l
 	add hl, sp
 	or a
@@ -168,6 +171,7 @@ UpdateOmniquadStatus.setMovementCallback:
 	ld a, [hld]
 	push bc
 	ld a, [hld]
+OmniquadPartInitTemplate:
 	ld [de], a
 	ld [$0008], sp
 	nop
@@ -189,4 +193,4 @@ UpdateOmniquadStatus.setMovementCallback:
 
 	db $10
 	ld [hl], h
-	jr nc, jr_001_437f
+	jr nc, UpdateOmniquadStatus.jr_001_437f

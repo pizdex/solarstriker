@@ -24,7 +24,7 @@ ConfigureUltraCrusher:
 
 	ld de, UltraCrusherMovementScript
 	call InitializeMovementScript
-	ld de, $41c0
+	ld de, UltraCrusherInitTemplate + $08
 	call SetEntityGraphicsPointer
 	ld de, UpdateUltraCrusherMovement
 	jp SetCallbackAndDispatch
@@ -40,7 +40,7 @@ UpdateUltraCrusherMovement:
 	jp SetCallbackAndDispatch
 
 HandleUltraCrusherDefeat:
-	ld de, $41c0
+	ld de, UltraCrusherInitTemplate + $08
 	call SetEntityGraphicsPointer
 	jp StartBossDestructionSequence
 
@@ -81,9 +81,9 @@ UpdateUltraCrusherStatus:
 	call FindFreeCallbackSlot
 
 .restoreBaseGraphics:
-	ld de, $41c0
+	ld de, UltraCrusherInitTemplate + $08
 	call SetEntityGraphicsPointer
-	ld de, $4190
+	ld de, CheckUltraCrusherCollision
 	jp SetCallbackAndDispatch
 
 CheckUltraCrusherCollision:
@@ -94,18 +94,18 @@ CheckUltraCrusherCollision:
 	or a
 	jr z, .setMovementCallback
 
-	ld de, $41d0
+	ld de, UltraCrusherInitTemplate + $18
 	call SetEntityGraphicsPointer
 
 .setMovementCallback
-	ld de, $4136
+	ld de, UpdateUltraCrusherMovement
 	jp SetCallbackAndDispatch
 
 HandleUltraCrusherExit:
 	ld a, $01
 	ld [wBossEncounterEnding], a
 	ld [wPlayerInvincible], a
-	ld de, $46d7
+	ld de, DelayThenHideBackground
 	call FindFreeCallbackSlot
 	jp FinishBossExitAndStartStageTransition
 

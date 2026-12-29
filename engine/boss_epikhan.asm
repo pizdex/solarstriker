@@ -19,27 +19,29 @@ ConfigureEpikhan:
 	call GetEntityStructPointer
 	ld de, $38c9
 	call InitializeMovementScript
-	ld de, $4295
+	ld de, EpikhanInitTemplate + $08
 	call SetEntityGraphicsPointer
-	ld de, $4213
+	ld de, UpdateEpikhanMovement
 	jp SetCallbackAndDispatch
 
 
+UpdateEpikhanMovement:
 	call UpdateScriptedEnemyMovementNoDrift
 	cp [hl]
 	jp c, HandleEpikhanDefeat
 
 	ld a, $05
 	ld [wEnemyShotSpeedLevel], a
-	ld de, $422e
+	ld de, UpdateEpikhanStatus
 	jp SetCallbackAndDispatch
 
 HandleEpikhanDefeat:
-	ld de, $4295
+	ld de, EpikhanInitTemplate + $08
 	call SetEntityGraphicsPointer
 	jp StartBossDestructionSequence
 
 
+UpdateEpikhanStatus:
 	ld a, [bc]
 	call GetEntityStructPointer
 	inc hl
@@ -51,7 +53,7 @@ HandleEpikhanDefeat:
 	inc [hl]
 	ld a, [hl]
 	cp $0b
-	jr nz, UpdateEpikhanStatus.restoreBaseGraphics
+	jr nz, .restoreBaseGraphics
 
 	xor a
 	ld [hl], a
@@ -67,32 +69,33 @@ HandleEpikhanDefeat:
 	ld de, $11a1
 	call FindFreeCallbackSlot
 
-UpdateEpikhanStatus.restoreBaseGraphics:
-	ld de, $4295
+.restoreBaseGraphics:
+	ld de, EpikhanInitTemplate + $08
 	call SetEntityGraphicsPointer
-	ld de, $4265
+	ld de, CheckEpikhanCollision
 	jp SetCallbackAndDispatch
 
 
+CheckEpikhanCollision:
 	push bc
 	call CheckPlayerCenterInEnemyHitbox
 	pop bc
 	call CheckForNewEnemyDamage
 	or a
-	jr z, CheckEpikhanCollision.scheduleMovement
+	jr z, .scheduleMovement
 
-	ld de, $42a5
+	ld de, EpikhanInitTemplate + $18
 	call SetEntityGraphicsPointer
 
-CheckEpikhanCollision.scheduleMovement:
-	ld de, $4213
+.scheduleMovement:
+	ld de, UpdateEpikhanMovement
 	jp SetCallbackAndDispatch
 
 HandleEpikhanExit:
 	ld a, $01
 	ld [wBossEncounterEnding], a
 	ld [wPlayerInvincible], a
-	ld de, $46d7
+	ld de, DelayThenHideBackground
 	call FindFreeCallbackSlot
 	jp FinishBossExitAndStartStageTransition
 

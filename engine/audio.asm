@@ -60,10 +60,10 @@ GetPlaybackSlotStatus:
 SetupAudioPlayback::
 ; Play music
 	or a
-	jr nz, SaveAndCheckAudioInputs
+	jr nz, .saveAndCheck
 	dec a
 
-SaveAndCheckAudioInputs:
+.saveAndCheck:
 	ld [wRequestedPlaybackRepeatCount], a
 	ld a, l
 	ld [wRequestedAudioPlaybackPointer], a
@@ -72,15 +72,15 @@ SaveAndCheckAudioInputs:
 
 	di
 	call CheckAndReleaseAudioChannels
-	jr c, FinishAudioPlaybackSetup
+	jr c, .finish
 	call FindFreePlaybackSlot
-	jr c, FinishAudioPlaybackSetup
+	jr c, .finish
 
 	call InitAudioSlot
 	ld a, [wAllocatedPlaybackSlot]
 	or a
 
-FinishAudioPlaybackSetup:
+.finish
 	push af
 	ei
 	pop af
@@ -99,7 +99,7 @@ CheckAndReleaseAudioChannels:
 	inc hl
 	inc hl
 
-CheckAndReleaseAudioChannelsLoop:
+.loop:
 	ld a, [hl]
 	inc hl
 	ld b, [hl]
@@ -107,7 +107,7 @@ CheckAndReleaseAudioChannelsLoop:
 	ld c, [hl]
 	inc hl
 	or b
-	jr z, CheckAndReleaseAudioChannelsNext
+	jr z, .next
 
 	inc e
 	push hl
@@ -117,14 +117,14 @@ CheckAndReleaseAudioChannelsLoop:
 	ld a, [hl]
 	pop hl
 	or a
-	jr z, CheckAndReleaseAudioChannelsNext
+	jr z, .next
 
 	call ReleasePlaybackSlot
 	jr CheckAndReleaseAudioChannels
 
-CheckAndReleaseAudioChannelsNext:
+.next:
 	dec d
-	jr nz, CheckAndReleaseAudioChannelsLoop
+	jr nz, .loop
 	ld a, e
 	or a
 	scf
@@ -146,7 +146,7 @@ CheckAudioChannelAvailability:
 	inc hl
 	ld d, $04
 
-CheckAudioChannelAvailabilityLoop:
+.loop:
 	ld a, [hl]
 	inc hl
 	ld b, [hl]
@@ -154,7 +154,7 @@ CheckAudioChannelAvailabilityLoop:
 	ld c, [hl]
 	inc hl
 	or b
-	jr z, CheckAudioChannelAvailabilityNext
+	jr z, .next
 
 	push hl
 	ld hl, wChannelPlaybackSlotOwnerTable
@@ -169,9 +169,9 @@ CheckAudioChannelAvailabilityLoop:
 	ccf
 	ret c
 
-CheckAudioChannelAvailabilityNext:
+.next:
 	dec d
-	jr nz, CheckAudioChannelAvailabilityLoop
+	jr nz, .loop
 	or a
 	ret
 
@@ -220,7 +220,7 @@ InitializeAudioEntries:
 	push hl
 	pop de
 
-InitializeAudioEntriesLoop:
+.loop:
 	ld a, [de]
 	inc de
 	ld l, a
@@ -232,7 +232,7 @@ InitializeAudioEntriesLoop:
 	ld c, a
 	ld a, h
 	or l
-	jr z, InitializeAudioEntriesMoveNext
+	jr z, .moveNext
 
 	ld a, 5
 	sub b
@@ -241,14 +241,14 @@ InitializeAudioEntriesLoop:
 	call InitializeAudioChannel
 	pop bc
 	pop de
-	jr c, InitializeAudioEntriesEnd
+	jr c, .end
 
-InitializeAudioEntriesMoveNext:
+.moveNext:
 	dec b
-	jr nz, InitializeAudioEntriesLoop
+	jr nz, .loop
 	or a
 
-InitializeAudioEntriesEnd:
+.end:
 	ret
 
 InitializeAudioChannel:
@@ -374,16 +374,16 @@ AudioChannelRecordAddressTable:
 FindFreePlaybackSlot:
 	ld b, 4
 	ld hl, wPlaybackSlotActiveTable
-FindFreePlaybackSlotLoop:
+.loop:
 	ld a, [hli]
 	or a
-	jr z, StoreFreePlaybackSlotIndex
+	jr z, .storeIndex
 	dec b
-	jr nz, FindFreePlaybackSlotLoop
+	jr nz, .loop
 	scf
 	ret
 
-StoreFreePlaybackSlotIndex:
+.storeIndex:
 	ld a, 5
 	sub b
 	ld [wAllocatedPlaybackSlot], a
@@ -392,16 +392,16 @@ StoreFreePlaybackSlotIndex:
 unk_001_4b72:
 	ld b, 6
 	ld hl, wChannelPlaybackSlotOwnerTable
-FindFreeAudioChannelLoop:
+.loop:
 	ld a, [hli]
 	or a
-	jr z, StoreFreeAudioChannelIndex
+	jr z, .storeIndex
 	dec b
-	jr nz, FindFreeAudioChannelLoop
+	jr nz, .loop
 	scf
 	ret
 
-StoreFreeAudioChannelIndex:
+.storeIndex:
 	ld a, 7
 	sub b
 	ld [wCurrentPlaybackSoftwareChannel], a
@@ -449,7 +449,7 @@ StopAudioPlayback::
 	or a
 	jr nz, ReleasePlaybackSlotWithInterruptsDisabled
 
-ReleaseAllPlaybackSlotsLoop:
+.loop:
 	inc a
 	cp $05
 	ret nc
@@ -457,7 +457,7 @@ ReleaseAllPlaybackSlotsLoop:
 	push af
 	call ReleasePlaybackSlotWithInterruptsDisabled
 	pop af
-	jr ReleaseAllPlaybackSlotsLoop
+	jr .loop
 
 ReleasePlaybackSlotWithInterruptsDisabled:
 	di
@@ -485,10 +485,10 @@ ReleasePlaybackSlot:
 	ld hl, wChannelPlaybackSlotOwnerTable
 	ld de, wSoftwareChannelActivity
 
-ReleasePlaybackSlotChannelsLoop:
+.loop:
 	ld a, [hl]
 	cp c
-	jr nz, ReleasePlaybackSlotChannelsNext
+	jr nz, .next
 
 	xor a
 	ld [hl], a
@@ -503,11 +503,11 @@ ReleasePlaybackSlotChannelsLoop:
 	pop de
 	pop hl
 
-ReleasePlaybackSlotChannelsNext:
+.next:
 	inc hl
 	inc de
 	dec b
-	jr nz, ReleasePlaybackSlotChannelsLoop
+	jr nz, .loop
 	ret
 
 RemoveSoftwareChannelFromHardwareLists:
@@ -547,14 +547,14 @@ RemoveSoftwareChannelFromHardwareLists:
 	ld a, [hl]
 	call LoadWaveformToWaveRam
 	pop af
-	jr .return
+	jr .ret
 
 .checkAndReturn
 	ld a, [hl]
 	or a
 	ret z
 
-.return
+.ret
 	ret
 
 RemoveSoftwareChannelFromList:
@@ -569,7 +569,7 @@ RemoveSoftwareChannelFromList:
 	dec d
 	jr nz, .findChannel
 	scf
-	jr .return
+	jr .ret
 
 .silence:
 	call SilenceHardwareChannelIfRemovingHead
@@ -585,7 +585,7 @@ RemoveSoftwareChannelFromList:
 	xor a
 	ld [de], a
 
-.return
+.ret
 	pop hl
 	ret
 
@@ -1068,7 +1068,7 @@ HandleCountedAudioJump:
 
 HandleAudioLoop:
 	and $0f
-	jp z, Jump_001_4f64
+	jp z, .checkArgument
 
 	ld [wAudioLoopRepeatCountTemp], a
 	ld hl, $0002
@@ -1132,7 +1132,7 @@ HandleAudioLoop:
 	add hl, bc
 	ld a, [wAudioLoopRepeatCountTemp]
 	ld [hl], a
-	jr HandleAudioLoop.checkArgument
+	jr .checkArgument
 
 .decrementLoopCounter:
 	ld b, 0
@@ -1144,18 +1144,17 @@ HandleAudioLoop:
 	add hl, de
 	add hl, bc
 	dec [hl]
-	jr z, HandleAudioLoop.clearPointer
+	jr z, .clearPointer
 
-Jump_001_4f64:
-HandleAudioLoop.checkArgument:
+.checkArgument:
 	ld a, [wAudioStreamArgument]
 	ld l, a
 	ld h, 0
 	cp $80
-	jr c, HandleAudioLoop.newPointer
+	jr c, .newPointer
 	dec h
 
-HandleAudioLoop.newPointer:
+.newPointer:
 	ld a, [wCurrentAudioChannelRecordPointer]
 	ld c, a
 	ld a, [wcc0e]
@@ -1179,7 +1178,7 @@ HandleAudioLoop.newPointer:
 	ld [hl], e
 	jp ReadNextAudioStreamEntry
 
-HandleAudioLoop.clearPointer:
+.clearPointer:
 	ld a, c
 	add a
 	ld c, a
@@ -1276,7 +1275,7 @@ StoreVolumeSequencePointer:
 	add a
 	add a
 	add a
-	ld de, $47fb
+	ld de, AudioWaveformTable + $f8
 	add e
 	ld e, a
 	ld a, $00
@@ -1531,10 +1530,9 @@ UpdateChannelVolumeSequence:
 	ld [hl], $ff
 	ret
 
-UnidentifiedData_51D7:
-	cp $fd
-	ei
-	rst $30
+; Unreferenced data
+unkData_001_51d7:
+	db $fe, $fd, $fb, $f7
 
 UpdateChannelPitchSequences:
 	ld c, $00
@@ -1650,7 +1648,7 @@ UpdateChannelPitchSequence:
 	push hl
 	ld a, [wSoftwareChannelBeingProcessed]
 	add a
-	ld hl, $526e
+	ld hl, HardwareChannelFrequencyRegisterTable
 	add l
 	ld l, a
 	ld a, $00
@@ -1668,15 +1666,11 @@ UpdateChannelPitchSequence:
 	ld [bc], a
 	ret
 
-
-	inc de
-	rst $38
-	jr @+$01
-
-	dec e
-	rst $38
-	ld [hli], a
-	rst $38
+HardwareChannelFrequencyRegisterTable:
+	dw rNR13
+	dw rNR23
+	dw rNR33
+	dw rNR43
 
 WritePendingAudioRegisters:
 	ld a, $80
@@ -1768,7 +1762,7 @@ UpdateHardwareChannelRegisters:
 	ld c, a
 	add a
 	add c
-	ld hl, $5320
+	ld hl, HardwareChannelRegisterCopyTable
 	add l
 	ld l, a
 	ld a, $00
@@ -1798,7 +1792,7 @@ UpdateHardwareChannelRegisters:
 	ldh [rNR50], a
 	pop af
 	cp $02
-	jr nz, .return
+	jr nz, .ret
 
 	ldh a, [rNR52]
 	or $04
@@ -1807,7 +1801,7 @@ UpdateHardwareChannelRegisters:
 	ld a, $77
 	ldh [rNR50], a
 
-.return:
+.ret
 	pop bc
 	ret
 
@@ -1837,7 +1831,7 @@ CheckPlaybackCompletion:
 
 	ld a, [wCurrentPlaybackRecord]
 	or a
-	jr z, CheckPlaybackCompletion.endPlayback
+	jr z, .endPlayback
 
 	cp $ff
 	jr z, .repeatPlayback
@@ -1847,12 +1841,10 @@ CheckPlaybackCompletion:
 
 .repeatPlayback:
 	call RestartPlaybackSlotChannels
-
-Call_001_5354:
 	or a
 	ret
 
-CheckPlaybackCompletion.endPlayback:
+.endPlayback:
 	ld a, [wCurrentPlaybackSlot]
 	call ReleasePlaybackSlot
 	scf
