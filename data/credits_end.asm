@@ -1,4 +1,3 @@
-
 CreditsEndEntityInitTemplate:
 	db $13, $08, $08, $00, $00, $10, $10, $01
 CreditsEndObjectGraphics:

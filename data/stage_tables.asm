@@ -1,4 +1,3 @@
-
 StageBackgroundDataTable:
 ; Stage 0
 	dw BackgroundBlockDefinitions_0

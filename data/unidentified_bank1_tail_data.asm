@@ -1,4 +1,4 @@
-unkData_001_7466:
+UnidentifiedBank1TailData:
 	db $c3, $65, $d6, $d5, $4f, $d5, $b9, $51, $fb, $75, $ff, $e5, $fe, $15, $7b, $35
 	db $5f, $94, $64, $59, $ff, $55, $bd, $81, $fd, $37, $87, $35, $3f, $d5, $bf, $d7
 	db $ff, $59, $6b, $15, $ff, $55, $bf, $63, $df, $45, $af, $55, $7f, $56, $ff, $4f

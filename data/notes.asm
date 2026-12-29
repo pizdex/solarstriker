@@ -16,16 +16,16 @@ FrequencyTable_Octave2:
 FrequencyTable_Octave3:
 	dw $416 ; C3
 	dw $44e ; C#3
-	dw $483 ; etc.
-	dw $4b5
-	dw $4e5
-	dw $511
-	dw $53b
-	dw $563
-	dw $589
-	dw $5ac
-	dw $5ce
-	dw $5ed
+	dw $483 ; D3
+	dw $4b5 ; D#3
+	dw $4e5 ; E3
+	dw $511 ; F3
+	dw $53b ; F#3
+	dw $563 ; G3
+	dw $589 ; G#3
+	dw $5ac ; A3
+	dw $5ce ; A#3
+	dw $5ed ; B3
 
 FrequencyTable_Octave4:
 	dw $60b

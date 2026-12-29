@@ -1,4 +1,3 @@
-
 EnemyProjectileEntityTemplate:
 	db $11, $08, $04, $06, $02, $0a, $06
 EnemyProjectileGraphics:

@@ -1,4 +1,3 @@
-
 StageAnnouncementEntityTemplate:
 	db $27, $08, $08, $00, $00, $10, $10, $01
 

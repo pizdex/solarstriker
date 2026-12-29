@@ -120,4 +120,5 @@ Credits_Blank2:			db "@@@@@@@@@@@@@@@@@"
 Credits_Blank3:			db "@@@@@@@@@@@@@@@@@"
 Credits_Copyright:
 	;	     (©)  1    9    8    9           N  i  n  t  e  n  d  o
-	db	$bf, $fc, $a2, $b2, $b0, $b2, $bf, $ea, $eb, $ec, $ed, $ee, $ef, $bf, $bf, $bf, $bf
+	db	$bf, $fc, $a2, $b2, $b0, $b2, $bf, $ea, $eb, $ec, $ed, $ee, $ef, $bf, $bf, $bf
+	db	$bf

@@ -15,7 +15,7 @@ INCLUDE "data/notes.asm"
 INCLUDE "engine/copy.asm"
 INCLUDE "data/music.asm"
 INCLUDE "data/sound_effects.asm"
-INCLUDE "data/unk_data_001_7466.asm"
+INCLUDE "data/unidentified_bank1_tail_data.asm"
 
 
 SECTION "bank2", ROMX, BANK[2]
