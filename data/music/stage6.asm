@@ -1,241 +1,241 @@
 Stage6Music::
 	db $04, $00
-	dwb $0000, 3
-	dwb Stage6MusicStream2, 0
-	dwb Stage6MusicStream3, 1
+	dwb $0000, $03
+	dwb Stage6MusicStream2, $00
+	dwb Stage6MusicStream3, $01
 	dw $0000
 
 Stage6MusicStream2:
-	db $f0, $03
-	db $fe, $0d
-	db $f4, $80
-	db $f8, $00
-	db $fc, $0e
-	db $fa, $05
-	db $ed, $01
-	db 0, 32
-	db 0, 14
-	db $fd, $03
+	panningMask 3
+	baseVolume 13
+	dutyCycle 128
+	volumeSequenceDuration 0
+	volumeSequencePointer 14
+	volumeSequenceInterval 5
+	noteIndexOffset 1
+	rest 32
+	rest 14
+	alternateVolume 3
 	note 3, A_, 8
-	db 0, 10
-	db 0, 14
+	rest 10
+	rest 14
 	note 3, B_, 8
-	db 0, 8
+	rest 8
 	note 3, D_, 4
-	db 0, 4
+	rest 4
 	note 3, E_, 2
-	db 0, 2
+	rest 2
 	note 3, F_, 20
-	db 0, 32
-	db 0, 14
+	rest 32
+	rest 14
 	note 3, A_, 8
-	db 0, 10
-	db 0, 14
+	rest 10
+	rest 14
 	note 4, C_, 8
-	db 0, 8
+	rest 8
 	note 3, D_, 2
-	db 0, 2
+	rest 2
 	note 3, E_, 2
-	db 0, 2
+	rest 2
 	note 3, F_, 2
 	note 3, G_, 2
-	db 0, 2
+	rest 2
 	note 3, D_, 8
-	db 0, 26
-	db 0, 32
-	db 0, 14
+	rest 26
+	rest 32
+	rest 14
 	note 3, A_, 8
-	db 0, 10
-	db 0, 14
+	rest 10
+	rest 14
 	note 3, B_, 8
-	db 0, 8
+	rest 8
 	note 3, D_, 4
-	db 0, 4
+	rest 4
 	note 3, E_, 2
-	db 0, 2
+	rest 2
 	note 3, F_, 20
-	db 0, 32
-	db 0, 14
+	rest 32
+	rest 14
 	note 3, A_, 8
-	db 0, 10
-	db 0, 14
+	rest 10
+	rest 14
 	note 4, C_, 8
-	db 0, 8
+	rest 8
 	note 3, D_, 2
-	db 0, 2
+	rest 2
 	note 3, E_, 2
-	db 0, 2
+	rest 2
 	note 3, F_, 2
 	note 3, G_, 2
-	db 0, 2
+	rest 2
 	note 4, C_, 2
-	db 0, 2
+	rest 2
 	note 4, D_, 2
-	db 0, 2
+	rest 2
 	note 4, E_, 2
-	db 0, 2
+	rest 2
 	note 4, G_, 4
-	db 0, 34
-	db $a0, $02
-	db $a0, $c0
+	rest 34
+	countedJump 0, 2
+	countedJump 0, -64
 	note 3, A_, 2
 	note 3, B_, 2
 	note 4, C_, 2
 	note 3, A_, 2
-	db 0, 2
+	rest 2
 	note 4, D_, 2
-	db 0, 2
+	rest 2
 	note 4, E_, 2
-	db 0, 2
+	rest 2
 	note 4, G_, 2
-	db 0, 2
+	rest 2
 	note 4, A_, 8
-	db 0, 4
+	rest 4
 	note 3, A_, 2
 	note 3, B_, 2
 	note 4, C_, 2
 	note 3, A_, 2
-	db 0, 2
+	rest 2
 	note 4, C_, 2
-	db 0, 2
+	rest 2
 	note 3, B_, 2
-	db 0, 2
+	rest 2
 	note 4, G_, 2
-	db 0, 2
+	rest 2
 	note 5, C_, 2
-	db 0, 2
+	rest 2
 	note 4, B_, 4
-	db 0, 4
+	rest 4
 	note 3, A_, 2
 	note 3, B_, 2
 	note 4, C_, 2
 	note 3, A_, 2
-	db 0, 2
+	rest 2
 	note 4, D_, 2
-	db 0, 2
+	rest 2
 	note 4, E_, 2
-	db 0, 2
+	rest 2
 	note 4, G_, 2
-	db 0, 2
+	rest 2
 	note 4, A_, 8
-	db 0, 4
+	rest 4
 	note 3, A_, 2
 	note 3, B_, 2
 	note 4, C_, 2
 	note 3, A_, 2
-	db 0, 2
+	rest 2
 	note 4, C_, 2
-	db 0, 2
+	rest 2
 	note 3, B_, 2
-	db 0, 2
+	rest 2
 	note 4, G_, 2
-	db 0, 2
+	rest 2
 	note 5, C_, 2
-	db 0, 2
+	rest 2
 	note 4, B_, 4
-	db 0, 4
+	rest 4
 	note 3, A_, 2
 	note 3, B_, 2
 	note 4, C_, 2
 	note 3, A_, 2
-	db 0, 2
+	rest 2
 	note 4, D_, 2
-	db 0, 2
+	rest 2
 	note 4, E_, 2
-	db 0, 2
+	rest 2
 	note 4, G_, 2
-	db 0, 2
+	rest 2
 	note 4, A_, 8
-	db 0, 4
+	rest 4
 	note 3, A_, 2
 	note 3, B_, 2
 	note 4, C_, 2
 	note 3, A_, 2
-	db 0, 2
+	rest 2
 	note 4, C_, 2
-	db 0, 2
+	rest 2
 	note 3, B_, 2
-	db 0, 2
+	rest 2
 	note 4, G_, 8
-	db 0, 8
+	rest 8
 	note 3, A_, 2
 	note 3, B_, 2
 	note 4, C_, 2
 	note 3, A_, 2
-	db 0, 2
+	rest 2
 	note 4, D_, 2
-	db 0, 2
+	rest 2
 	note 4, E_, 2
-	db 0, 2
+	rest 2
 	note 4, G_, 2
-	db 0, 2
+	rest 2
 	note 4, A_, 8
-	db 0, 4
-	db $a0, $02
-	db $a0, $a1
+	rest 4
+	countedJump 0, 2
+	countedJump 0, -95
 	note 3, A_, 2
 	note 3, B_, 2
 	note 4, C_, 2
 	note 3, A_, 2
-	db 0, 2
+	rest 2
 	note 4, C_, 2
-	db 0, 2
+	rest 2
 	note 3, B_, 2
-	db 0, 2
+	rest 2
 	note 4, G_, 2
-	db 0, 2
+	rest 2
 	note 5, C_, 2
-	db 0, 2
+	rest 2
 	note 4, B_, 4
-	db 0, 4
+	rest 4
 	note 3, A_, 2
 	note 3, B_, 2
 	note 4, C_, 2
 	note 3, A_, 2
-	db 0, 2
+	rest 2
 	note 4, D_, 2
-	db 0, 2
+	rest 2
 	note 4, E_, 2
-	db 0, 2
+	rest 2
 	note 4, G_, 2
-	db 0, 2
+	rest 2
 	note 4, A_, 8
-	db 0, 4
+	rest 4
 	note 3, A_, 2
 	note 3, B_, 2
 	note 4, C_, 2
 	note 3, A_, 2
-	db 0, 2
+	rest 2
 	note 4, C_, 2
-	db 0, 2
+	rest 2
 	note 3, B_, 2
-	db 0, 2
+	rest 2
 	note 4, G_, 8
-	db 0, 8
+	rest 8
 	note 3, A_, 2
 	note 3, B_, 2
 	note 4, C_, 2
 	note 3, A_, 2
-	db 0, 2
+	rest 2
 	note 4, D_, 2
-	db 0, 2
+	rest 2
 	note 4, E_, 2
-	db 0, 2
+	rest 2
 	note 4, G_, 2
-	db 0, 2
+	rest 2
 	note 4, A_, 8
-	db 0, 4
-	db $a0, $cb
-	db $ff
+	rest 4
+	countedJump 0, -53
+	endStream
 
 Stage6MusicStream3:
-	db $f0, $03
-	db $f2, $01
-	db $f8, $01
-	db $fc, $0b
-	db $fa, $04
-	db $fe, $0f
-	db $ed, $01
+	panningMask 3
+	waveform 1
+	volumeSequenceDuration 1
+	volumeSequencePointer 11
+	volumeSequenceInterval 4
+	baseVolume 15
+	noteIndexOffset 1
 	note 1, A_, 2
-	db $a0, $ff
-	db $ff
+	countedJump 0, -1
+	endStream

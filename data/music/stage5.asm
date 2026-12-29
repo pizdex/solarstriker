@@ -1,19 +1,19 @@
 Stage5Music::
 	db $03, $00
-	dwb NULL, $03
-	dwb Stage5MusicStream2, 0
-	dwb Stage5MusicStream3, 1
-	dwb Stage5MusicStream4, 2
+	dwb $0000, $03
+	dwb Stage5MusicStream2, $00
+	dwb Stage5MusicStream3, $01
+	dwb Stage5MusicStream4, $02
 
 Stage5MusicStream2:
-	db $f0, $03
-	db $fe, $08
-	db $f4, $80
-	db $fd, $05
-	db $fc, $0e
-	db $fa, $06
-	db $f8, $01
-	db $ed, $01
+	panningMask 3
+	baseVolume 8
+	dutyCycle 128
+	alternateVolume 5
+	volumeSequencePointer 14
+	volumeSequenceInterval 6
+	volumeSequenceDuration 1
+	noteIndexOffset 1
 	note 3, E_, 28
 	note 3, F_, 20
 	note 3, C_, 24
@@ -112,36 +112,44 @@ Stage5MusicStream2:
 	note 4, D_, 16
 	note 3, G_, 8
 	note 3, B_, 8
-	db $a0, $9e
-	db $ff
+	countedJump 0, -98
+	endStream
 
 Stage5MusicStream3:
-	db $f0, $03
-	db $f2, $01
-	db $fc, $0d
-	db $fa, $07
-	db $f8, $01
-	db $fe, $0f
-	db $ed, $01
-; This section loops 16 times (I think)
+	panningMask 3
+	waveform 1
+	volumeSequencePointer 13
+	volumeSequenceInterval 7
+	volumeSequenceDuration 1
+	baseVolume 15
+	noteIndexOffset 1
 	note 1, A_, 4
 	note 1, A_, 4
 	note 0, A_, 2
 	note 1, A_, 2
 	note 1, A_, 2
 	note 1, A_, 2
-	db $9f, $fa
-
+	loop 15, -6
 	note 1, G_, 4
 	note 1, G_, 4
 	note 0, G_, 2
 	note 1, G_, 2
 	note 1, G_, 2
 	note 1, G_, 2
-	db $9f, $fa
-	db $a0, $f2
-	db $ff
+	loop 15, -6
+	countedJump 0, -14
+	endStream
 
 Stage5MusicStream4:
-	db $f8, $01, $fe, $06, $fb, $02, $f9, $30, $02, $04, $02, $04, $00, $02, $02, $02
-	db $02, $02, $02, $02, $a0, $f8, $ff
+	volumeSequenceDuration 1
+	baseVolume 6
+	volumeLowBits 2
+	lengthPreserveDuty 48
+	noise 2, 4
+	noise 2, 4
+	rest 2
+	noise 2, 2
+	noise 2, 2
+	noise 2, 2
+	countedJump 0, -8
+	endStream

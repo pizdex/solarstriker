@@ -1,24 +1,24 @@
 Stage4Music::
 	db $04, $00
-	dwb NULL, $03
+	dwb $0000, $03
 	dwb Stage4MusicStream2, $00
 	dwb Stage4MusicStream3, $01
 	dwb Stage4MusicStream4, $02
 
 Stage4MusicStream2:
-	db $f0, $03
-	db $fe, $0a
-	db $f4, $80
-	db $f8, $01
-	db $fc, $0e
-	db $fa, $06
-	db $fd, $00
-	db $ed, $02
-	db 0, 64
-	db 0, 64
-	db 0, 32
-	db 0, 12
-	db $fd, $05
+	panningMask 3
+	baseVolume 10
+	dutyCycle 128
+	volumeSequenceDuration 1
+	volumeSequencePointer 14
+	volumeSequenceInterval 6
+	alternateVolume 0
+	noteIndexOffset 2
+	rest 64
+	rest 64
+	rest 32
+	rest 12
+	alternateVolume 5
 	note 3, A_, 2
 	note 4, C_, 2
 	note 4, E_, 4
@@ -78,63 +78,63 @@ Stage4MusicStream2:
 	note 4, F_, 8
 	note 4, G_, 8
 	note 4, A_, 16
-	db 0, 16
-	db $a0, $b7
-	db $ff
+	rest 16
+	countedJump 0, -73
+	endStream
 
 Stage4MusicStream3:
-	db $f0, $03
-	db $fe, $0f
-	db $f2, $01
-	db $fc, $0d
-	db $fa, $04
-	db $f8, $01
-	db $fd, $01
-	db $ed, $02
+	panningMask 3
+	baseVolume 15
+	waveform 1
+	volumeSequencePointer 13
+	volumeSequenceInterval 4
+	volumeSequenceDuration 1
+	alternateVolume 1
+	noteIndexOffset 2
 	note 1, A_, 2
 	note 1, A_, 2
 	note 1, G_, 2
 	note 1, A_, 2
-	db 0, 8
+	rest 8
 	note 2, C_, 2
 	note 2, C_, 2
-	db 0, 4
+	rest 4
 	note 2, D_, 2
 	note 2, D_, 2
-	db 0, 4
+	rest 4
 	note 1, A_, 2
 	note 1, A_, 2
 	note 1, G_, 2
 	note 1, A_, 2
-	db 0, 8
+	rest 8
 	note 2, C_, 2
 	note 2, C_, 2
-	db 0, 4
+	rest 4
 	note 1, G_, 2
 	note 1, G_, 2
-	db 0, 4
+	rest 4
 	note 1, A_, 2
 	note 1, A_, 2
 	note 1, G_, 2
 	note 1, A_, 2
-	db 0, 8
+	rest 8
 	note 2, C_, 2
 	note 2, C_, 2
-	db 0, 4
+	rest 4
 	note 2, D_, 2
 	note 2, D_, 2
-	db 0, 4
+	rest 4
 	note 1, A_, 2
 	note 1, A_, 2
 	note 1, G_, 2
 	note 1, A_, 2
-	db 0, 8
+	rest 8
 	note 2, C_, 2
 	note 2, C_, 2
-	db 0, 4
+	rest 4
 	note 1, G_, 2
 	note 1, G_, 2
-	db 0, 4
+	rest 4
 	note 2, E_, 4
 	note 2, E_, 4
 	note 2, E_, 4
@@ -143,30 +143,30 @@ Stage4MusicStream3:
 	note 2, D_, 4
 	note 1, B_, 4
 	note 1, G_, 4
-	db $a0, $02
-	db $a0, $cb
+	countedJump 0, 2
+	countedJump 0, -53
 	note 1, A_, 2
 	note 1, A_, 2
 	note 1, G_, 2
 	note 1, A_, 2
-	db 0, 8
+	rest 8
 	note 2, C_, 2
 	note 2, C_, 2
-	db 0, 4
+	rest 4
 	note 2, D_, 2
 	note 2, D_, 2
-	db 0, 4
+	rest 4
 	note 1, A_, 2
 	note 1, A_, 2
 	note 1, G_, 2
 	note 1, A_, 2
-	db 0, 8
+	rest 8
 	note 2, G_, 2
 	note 2, G_, 2
-	db 0, 4
+	rest 4
 	note 2, C_, 2
 	note 2, C_, 2
-	db 0, 4
+	rest 4
 	note 2, D_, 4
 	note 2, D_, 4
 	note 2, D_, 4
@@ -179,24 +179,24 @@ Stage4MusicStream3:
 	note 1, A_, 2
 	note 1, G_, 2
 	note 1, A_, 2
-	db 0, 8
+	rest 8
 	note 2, C_, 2
 	note 2, C_, 2
-	db 0, 4
+	rest 4
 	note 2, D_, 2
 	note 2, D_, 2
-	db 0, 4
+	rest 4
 	note 1, A_, 2
 	note 1, A_, 2
 	note 1, G_, 2
 	note 1, A_, 2
-	db 0, 8
+	rest 8
 	note 2, G_, 2
 	note 2, G_, 2
-	db 0, 4
+	rest 4
 	note 2, C_, 2
 	note 2, C_, 2
-	db 0, 4
+	rest 4
 	note 2, D_, 4
 	note 2, D_, 4
 	note 2, D_, 4
@@ -225,12 +225,12 @@ Stage4MusicStream3:
 	note 2, D_, 2
 	note 2, D_, 8
 	note 2, F_, 4
-	db 0, 1
+	rest 1
 	note 2, C_, 1
 	note 2, D_, 1
 	note 2, F_, 1
 	note 2, G_, 4
-	db 0, 1
+	rest 1
 	note 1, B_, 1
 	note 2, D_, 1
 	note 2, G_, 1
@@ -242,78 +242,567 @@ Stage4MusicStream3:
 	note 2, A_, 2
 	note 2, A_, 2
 	note 2, A_, 2
-	db 0, 16
-	db $a0, $9d
-	db $ff
+	rest 16
+	countedJump 0, -99
+	endStream
 
 Stage4MusicStream4:
-	db $fe, $08, $f8, $01, $fd, $00, $fc, $00, $f0, $03, $fe, $05, $fb, $01, $f9, $38
-	db $03, $02, $00, $02, $03, $02, $03, $02, $fe, $08, $fb, $02, $f9, $30, $02, $02
-	db $fe, $05, $fb, $01, $f9, $38, $03, $02, $00, $02, $03, $02, $03, $02, $03, $02
-	db $fe, $08, $fb, $02, $f9, $30, $02, $02, $00, $02, $fb, $01, $f9, $38, $03, $02
-	db $03, $02, $fe, $08, $fb, $02, $f9, $30, $02, $02, $00, $02, $fe, $05, $fb, $01
-	db $f9, $38, $03, $02, $00, $02, $03, $02, $03, $02, $fe, $08, $fb, $02, $f9, $30
-	db $02, $02, $fe, $05, $fb, $01, $f9, $38, $03, $02, $00, $02, $03, $02, $03, $02
-	db $03, $02, $fe, $08, $fb, $02, $f9, $30, $02, $02, $00, $02, $fb, $01, $f9, $38
-	db $03, $02, $03, $02, $fe, $08, $fb, $02, $f9, $30, $02, $02, $00, $02, $fe, $05
-	db $fb, $01, $f9, $38, $03, $02, $00, $02, $03, $02, $03, $02, $fe, $08, $fb, $02
-	db $f9, $30, $02, $02, $fe, $05, $fb, $01, $f9, $38, $03, $02, $00, $02, $03, $02
-	db $a0, $02, $a0, $ac, $03, $02, $03, $02, $fe, $08, $fb, $02, $f9, $30, $02, $02
-	db $00, $02, $fb, $01, $f9, $38, $03, $02, $03, $02, $fe, $08, $fb, $02, $f9, $30
-	db $02, $02, $00, $02, $fe, $05, $fb, $01, $f9, $38, $03, $02, $00, $02, $03, $02
-	db $03, $02, $fe, $08, $fb, $02, $f9, $30, $02, $02, $fe, $05, $fb, $01, $f9, $38
-	db $03, $02, $00, $02, $03, $02, $03, $02, $03, $02, $fe, $08, $fb, $02, $f9, $30
-	db $02, $02, $00, $02, $fb, $01, $f9, $38, $03, $02, $03, $02, $fe, $08, $fb, $02
-	db $f9, $30, $02, $02, $00, $02, $fe, $06, $fb, $01, $f9, $38, $03, $04, $03, $04
-	db $03, $04, $03, $04, $fe, $06, $03, $02, $fe, $08, $fb, $02, $f9, $30, $02, $02
-	db $fe, $06, $fb, $01, $f9, $38, $03, $02, $fe, $08, $fb, $02, $f9, $30, $02, $02
-	db $fe, $06, $fb, $01, $f9, $38, $03, $02, $fe, $08, $fb, $02, $f9, $30, $02, $02
-	db $fe, $06, $fb, $01, $f9, $38, $03, $02, $fe, $08, $fb, $02, $f9, $30, $02, $02
-	db $a0, $02, $a0, $a8, $fe, $05, $fb, $01, $f9, $38, $03, $02, $00, $02, $03, $02
-	db $03, $02, $fe, $08, $fb, $02, $f9, $30, $02, $02, $fe, $05, $fb, $01, $f9, $38
-	db $03, $02, $00, $02, $03, $02, $03, $02, $03, $02, $fe, $08, $fb, $02, $f9, $30
-	db $02, $02, $00, $02, $fb, $01, $f9, $38, $03, $02, $03, $02, $fe, $08, $fb, $02
-	db $f9, $30, $02, $02, $00, $02, $fe, $05, $fb, $01, $f9, $38, $03, $02, $00, $02
-	db $03, $02, $03, $02, $fe, $08, $fb, $02, $f9, $30, $02, $02, $fe, $05, $fb, $01
-	db $f9, $38, $03, $02, $00, $02, $03, $02, $03, $02, $03, $02, $fe, $08, $fb, $02
-	db $f9, $30, $02, $02, $00, $02, $fb, $01, $f9, $38, $03, $02, $03, $02, $fe, $08
-	db $fb, $02, $f9, $30, $02, $02, $00, $02, $a0, $02, $a0, $bc, $fe, $06, $fb, $01
-	db $f9, $38, $03, $02, $03, $02, $03, $02, $03, $02, $03, $02, $03, $02, $03, $02
-	db $03, $02, $fe, $08, $fb, $02, $f9, $30, $02, $02, $02, $02, $00, $02, $02, $02
-	db $02, $02, $00, $02, $02, $02, $02, $02, $fe, $05, $fb, $01, $f9, $38, $03, $02
-	db $00, $02, $03, $02, $03, $02, $fe, $08, $fb, $02, $f9, $30, $02, $02, $fe, $05
-	db $fb, $01, $f9, $38, $03, $02, $00, $02, $03, $02, $03, $02, $03, $02, $fe, $08
-	db $fb, $02, $f9, $30, $02, $02, $00, $02, $fb, $01, $f9, $38, $03, $02, $03, $02
-	db $fe, $08, $fb, $02, $f9, $30, $02, $02, $00, $02, $fe, $05, $fb, $01, $f9, $38
-	db $03, $02, $00, $02, $03, $02, $03, $02, $fe, $08, $fb, $02, $f9, $30, $02, $02
-	db $fe, $05, $fb, $01, $f9, $38, $03, $02, $00, $02, $03, $02, $a0, $02, $a0, $b6
-	db $03, $02, $03, $02, $fe, $08, $fb, $02, $f9, $30, $02, $02, $00, $02, $fb, $01
-	db $f9, $38, $03, $02, $03, $02, $fe, $08, $fb, $02, $f9, $30, $02, $02, $00, $02
-	db $fe, $06, $fb, $01, $f9, $38, $03, $02, $03, $02, $03, $02, $03, $02, $03, $02
-	db $03, $02, $03, $02, $03, $02, $fe, $08, $fb, $02, $f9, $30, $02, $02, $02, $02
-	db $00, $02, $02, $02, $02, $02, $00, $02, $02, $02, $02, $02, $a0, $02, $a0, $d8
-	db $fe, $05, $fb, $01, $f9, $38, $03, $02, $03, $02, $fe, $08, $fb, $02, $f9, $30
-	db $02, $02, $fe, $05, $fb, $01, $f9, $38, $03, $02, $fe, $05, $03, $02, $03, $02
-	db $fe, $08, $fb, $02, $f9, $30, $02, $02, $fe, $05, $fb, $01, $f9, $38, $03, $02
-	db $fe, $05, $03, $02, $03, $02, $fe, $08, $fb, $02, $f9, $30, $02, $02, $fe, $05
-	db $fb, $01, $f9, $38, $03, $02, $fe, $05, $03, $02, $03, $02, $fe, $08, $fb, $02
-	db $f9, $30, $02, $02, $02, $02, $a0, $02, $a0, $d3, $fe, $05, $fb, $01, $f9, $38
-	db $03, $02, $03, $02, $fe, $08, $fb, $02, $f9, $30, $02, $02, $fe, $05, $fb, $01
-	db $f9, $38, $03, $02, $fe, $05, $03, $02, $03, $02, $fe, $08, $fb, $02, $f9, $30
-	db $02, $02, $fe, $05, $fb, $01, $f9, $38, $03, $02, $fe, $08, $fb, $02, $f9, $30
-	db $02, $02, $fe, $05, $fb, $01, $f9, $38, $03, $02, $fe, $08, $fb, $02, $f9, $30
-	db $02, $02, $fe, $05, $fb, $01, $f9, $38, $03, $02, $fe, $08, $fb, $02, $f9, $30
-	db $02, $02, $fe, $05, $fb, $01, $f9, $38, $03, $02, $fe, $08, $fb, $02, $f9, $30
-	db $02, $02, $fe, $05, $fb, $01, $f9, $38, $03, $02, $fe, $05, $03, $02, $03, $02
-	db $fe, $08, $fb, $02, $f9, $30, $02, $02, $fe, $05, $fb, $01, $f9, $38, $03, $02
-	db $fe, $05, $03, $02, $03, $02, $fe, $08, $fb, $02, $f9, $30, $02, $02, $fe, $05
-	db $fb, $01, $f9, $38, $03, $02, $fe, $05, $03, $02, $03, $02, $fe, $08, $fb, $02
-	db $f9, $30, $02, $02, $fe, $05, $fb, $01, $f9, $38, $03, $02, $fe, $05, $03, $02
-	db $03, $02, $fe, $08, $fb, $02, $f9, $30, $02, $02, $02, $02, $02, $02, $02, $02
-	db $00, $04, $02, $02, $02, $02, $00, $04, $a0, $02, $a0, $97, $fe, $08, $02, $02
-	db $fe, $05, $fb, $01, $f9, $38, $03, $02, $fe, $08, $fb, $02, $f9, $30, $02, $02
-	db $fe, $05, $fb, $01, $f9, $38, $03, $02, $fe, $08, $fb, $02, $f9, $30, $02, $02
-	db $fe, $05, $fb, $01, $f9, $38, $03, $02, $fe, $08, $fb, $02, $f9, $30, $02, $02
-	db $fe, $05, $fb, $01, $f9, $38, $03, $02, $03, $02, $fe, $08, $fb, $02, $f9, $30
-	db $02, $02, $00, $02, $fe, $05, $fb, $01, $f9, $38, $03, $02, $fe, $08, $fb, $02
-	db $f9, $30, $02, $02, $00, $02, $02, $02, $02, $02, $a0, $d0, $ff
+	baseVolume 8
+	volumeSequenceDuration 1
+	alternateVolume 0
+	volumeSequencePointer 0
+	panningMask 3
+	baseVolume 5
+	volumeLowBits 1
+	lengthPreserveDuty 56
+	noise 3, 2
+	rest 2
+	noise 3, 2
+	noise 3, 2
+	baseVolume 8
+	volumeLowBits 2
+	lengthPreserveDuty 48
+	noise 2, 2
+	baseVolume 5
+	volumeLowBits 1
+	lengthPreserveDuty 56
+	noise 3, 2
+	rest 2
+	noise 3, 2
+	noise 3, 2
+	noise 3, 2
+	baseVolume 8
+	volumeLowBits 2
+	lengthPreserveDuty 48
+	noise 2, 2
+	rest 2
+	volumeLowBits 1
+	lengthPreserveDuty 56
+	noise 3, 2
+	noise 3, 2
+	baseVolume 8
+	volumeLowBits 2
+	lengthPreserveDuty 48
+	noise 2, 2
+	rest 2
+	baseVolume 5
+	volumeLowBits 1
+	lengthPreserveDuty 56
+	noise 3, 2
+	rest 2
+	noise 3, 2
+	noise 3, 2
+	baseVolume 8
+	volumeLowBits 2
+	lengthPreserveDuty 48
+	noise 2, 2
+	baseVolume 5
+	volumeLowBits 1
+	lengthPreserveDuty 56
+	noise 3, 2
+	rest 2
+	noise 3, 2
+	noise 3, 2
+	noise 3, 2
+	baseVolume 8
+	volumeLowBits 2
+	lengthPreserveDuty 48
+	noise 2, 2
+	rest 2
+	volumeLowBits 1
+	lengthPreserveDuty 56
+	noise 3, 2
+	noise 3, 2
+	baseVolume 8
+	volumeLowBits 2
+	lengthPreserveDuty 48
+	noise 2, 2
+	rest 2
+	baseVolume 5
+	volumeLowBits 1
+	lengthPreserveDuty 56
+	noise 3, 2
+	rest 2
+	noise 3, 2
+	noise 3, 2
+	baseVolume 8
+	volumeLowBits 2
+	lengthPreserveDuty 48
+	noise 2, 2
+	baseVolume 5
+	volumeLowBits 1
+	lengthPreserveDuty 56
+	noise 3, 2
+	rest 2
+	noise 3, 2
+	countedJump 0, 2
+	countedJump 0, -84
+	noise 3, 2
+	noise 3, 2
+	baseVolume 8
+	volumeLowBits 2
+	lengthPreserveDuty 48
+	noise 2, 2
+	rest 2
+	volumeLowBits 1
+	lengthPreserveDuty 56
+	noise 3, 2
+	noise 3, 2
+	baseVolume 8
+	volumeLowBits 2
+	lengthPreserveDuty 48
+	noise 2, 2
+	rest 2
+	baseVolume 5
+	volumeLowBits 1
+	lengthPreserveDuty 56
+	noise 3, 2
+	rest 2
+	noise 3, 2
+	noise 3, 2
+	baseVolume 8
+	volumeLowBits 2
+	lengthPreserveDuty 48
+	noise 2, 2
+	baseVolume 5
+	volumeLowBits 1
+	lengthPreserveDuty 56
+	noise 3, 2
+	rest 2
+	noise 3, 2
+	noise 3, 2
+	noise 3, 2
+	baseVolume 8
+	volumeLowBits 2
+	lengthPreserveDuty 48
+	noise 2, 2
+	rest 2
+	volumeLowBits 1
+	lengthPreserveDuty 56
+	noise 3, 2
+	noise 3, 2
+	baseVolume 8
+	volumeLowBits 2
+	lengthPreserveDuty 48
+	noise 2, 2
+	rest 2
+	baseVolume 6
+	volumeLowBits 1
+	lengthPreserveDuty 56
+	noise 3, 4
+	noise 3, 4
+	noise 3, 4
+	noise 3, 4
+	baseVolume 6
+	noise 3, 2
+	baseVolume 8
+	volumeLowBits 2
+	lengthPreserveDuty 48
+	noise 2, 2
+	baseVolume 6
+	volumeLowBits 1
+	lengthPreserveDuty 56
+	noise 3, 2
+	baseVolume 8
+	volumeLowBits 2
+	lengthPreserveDuty 48
+	noise 2, 2
+	baseVolume 6
+	volumeLowBits 1
+	lengthPreserveDuty 56
+	noise 3, 2
+	baseVolume 8
+	volumeLowBits 2
+	lengthPreserveDuty 48
+	noise 2, 2
+	baseVolume 6
+	volumeLowBits 1
+	lengthPreserveDuty 56
+	noise 3, 2
+	baseVolume 8
+	volumeLowBits 2
+	lengthPreserveDuty 48
+	noise 2, 2
+	countedJump 0, 2
+	countedJump 0, -88
+	baseVolume 5
+	volumeLowBits 1
+	lengthPreserveDuty 56
+	noise 3, 2
+	rest 2
+	noise 3, 2
+	noise 3, 2
+	baseVolume 8
+	volumeLowBits 2
+	lengthPreserveDuty 48
+	noise 2, 2
+	baseVolume 5
+	volumeLowBits 1
+	lengthPreserveDuty 56
+	noise 3, 2
+	rest 2
+	noise 3, 2
+	noise 3, 2
+	noise 3, 2
+	baseVolume 8
+	volumeLowBits 2
+	lengthPreserveDuty 48
+	noise 2, 2
+	rest 2
+	volumeLowBits 1
+	lengthPreserveDuty 56
+	noise 3, 2
+	noise 3, 2
+	baseVolume 8
+	volumeLowBits 2
+	lengthPreserveDuty 48
+	noise 2, 2
+	rest 2
+	baseVolume 5
+	volumeLowBits 1
+	lengthPreserveDuty 56
+	noise 3, 2
+	rest 2
+	noise 3, 2
+	noise 3, 2
+	baseVolume 8
+	volumeLowBits 2
+	lengthPreserveDuty 48
+	noise 2, 2
+	baseVolume 5
+	volumeLowBits 1
+	lengthPreserveDuty 56
+	noise 3, 2
+	rest 2
+	noise 3, 2
+	noise 3, 2
+	noise 3, 2
+	baseVolume 8
+	volumeLowBits 2
+	lengthPreserveDuty 48
+	noise 2, 2
+	rest 2
+	volumeLowBits 1
+	lengthPreserveDuty 56
+	noise 3, 2
+	noise 3, 2
+	baseVolume 8
+	volumeLowBits 2
+	lengthPreserveDuty 48
+	noise 2, 2
+	rest 2
+	countedJump 0, 2
+	countedJump 0, -68
+	baseVolume 6
+	volumeLowBits 1
+	lengthPreserveDuty 56
+	noise 3, 2
+	noise 3, 2
+	noise 3, 2
+	noise 3, 2
+	noise 3, 2
+	noise 3, 2
+	noise 3, 2
+	noise 3, 2
+	baseVolume 8
+	volumeLowBits 2
+	lengthPreserveDuty 48
+	noise 2, 2
+	noise 2, 2
+	rest 2
+	noise 2, 2
+	noise 2, 2
+	rest 2
+	noise 2, 2
+	noise 2, 2
+	baseVolume 5
+	volumeLowBits 1
+	lengthPreserveDuty 56
+	noise 3, 2
+	rest 2
+	noise 3, 2
+	noise 3, 2
+	baseVolume 8
+	volumeLowBits 2
+	lengthPreserveDuty 48
+	noise 2, 2
+	baseVolume 5
+	volumeLowBits 1
+	lengthPreserveDuty 56
+	noise 3, 2
+	rest 2
+	noise 3, 2
+	noise 3, 2
+	noise 3, 2
+	baseVolume 8
+	volumeLowBits 2
+	lengthPreserveDuty 48
+	noise 2, 2
+	rest 2
+	volumeLowBits 1
+	lengthPreserveDuty 56
+	noise 3, 2
+	noise 3, 2
+	baseVolume 8
+	volumeLowBits 2
+	lengthPreserveDuty 48
+	noise 2, 2
+	rest 2
+	baseVolume 5
+	volumeLowBits 1
+	lengthPreserveDuty 56
+	noise 3, 2
+	rest 2
+	noise 3, 2
+	noise 3, 2
+	baseVolume 8
+	volumeLowBits 2
+	lengthPreserveDuty 48
+	noise 2, 2
+	baseVolume 5
+	volumeLowBits 1
+	lengthPreserveDuty 56
+	noise 3, 2
+	rest 2
+	noise 3, 2
+	countedJump 0, 2
+	countedJump 0, -74
+	noise 3, 2
+	noise 3, 2
+	baseVolume 8
+	volumeLowBits 2
+	lengthPreserveDuty 48
+	noise 2, 2
+	rest 2
+	volumeLowBits 1
+	lengthPreserveDuty 56
+	noise 3, 2
+	noise 3, 2
+	baseVolume 8
+	volumeLowBits 2
+	lengthPreserveDuty 48
+	noise 2, 2
+	rest 2
+	baseVolume 6
+	volumeLowBits 1
+	lengthPreserveDuty 56
+	noise 3, 2
+	noise 3, 2
+	noise 3, 2
+	noise 3, 2
+	noise 3, 2
+	noise 3, 2
+	noise 3, 2
+	noise 3, 2
+	baseVolume 8
+	volumeLowBits 2
+	lengthPreserveDuty 48
+	noise 2, 2
+	noise 2, 2
+	rest 2
+	noise 2, 2
+	noise 2, 2
+	rest 2
+	noise 2, 2
+	noise 2, 2
+	countedJump 0, 2
+	countedJump 0, -40
+	baseVolume 5
+	volumeLowBits 1
+	lengthPreserveDuty 56
+	noise 3, 2
+	noise 3, 2
+	baseVolume 8
+	volumeLowBits 2
+	lengthPreserveDuty 48
+	noise 2, 2
+	baseVolume 5
+	volumeLowBits 1
+	lengthPreserveDuty 56
+	noise 3, 2
+	baseVolume 5
+	noise 3, 2
+	noise 3, 2
+	baseVolume 8
+	volumeLowBits 2
+	lengthPreserveDuty 48
+	noise 2, 2
+	baseVolume 5
+	volumeLowBits 1
+	lengthPreserveDuty 56
+	noise 3, 2
+	baseVolume 5
+	noise 3, 2
+	noise 3, 2
+	baseVolume 8
+	volumeLowBits 2
+	lengthPreserveDuty 48
+	noise 2, 2
+	baseVolume 5
+	volumeLowBits 1
+	lengthPreserveDuty 56
+	noise 3, 2
+	baseVolume 5
+	noise 3, 2
+	noise 3, 2
+	baseVolume 8
+	volumeLowBits 2
+	lengthPreserveDuty 48
+	noise 2, 2
+	noise 2, 2
+	countedJump 0, 2
+	countedJump 0, -45
+	baseVolume 5
+	volumeLowBits 1
+	lengthPreserveDuty 56
+	noise 3, 2
+	noise 3, 2
+	baseVolume 8
+	volumeLowBits 2
+	lengthPreserveDuty 48
+	noise 2, 2
+	baseVolume 5
+	volumeLowBits 1
+	lengthPreserveDuty 56
+	noise 3, 2
+	baseVolume 5
+	noise 3, 2
+	noise 3, 2
+	baseVolume 8
+	volumeLowBits 2
+	lengthPreserveDuty 48
+	noise 2, 2
+	baseVolume 5
+	volumeLowBits 1
+	lengthPreserveDuty 56
+	noise 3, 2
+	baseVolume 8
+	volumeLowBits 2
+	lengthPreserveDuty 48
+	noise 2, 2
+	baseVolume 5
+	volumeLowBits 1
+	lengthPreserveDuty 56
+	noise 3, 2
+	baseVolume 8
+	volumeLowBits 2
+	lengthPreserveDuty 48
+	noise 2, 2
+	baseVolume 5
+	volumeLowBits 1
+	lengthPreserveDuty 56
+	noise 3, 2
+	baseVolume 8
+	volumeLowBits 2
+	lengthPreserveDuty 48
+	noise 2, 2
+	baseVolume 5
+	volumeLowBits 1
+	lengthPreserveDuty 56
+	noise 3, 2
+	baseVolume 8
+	volumeLowBits 2
+	lengthPreserveDuty 48
+	noise 2, 2
+	baseVolume 5
+	volumeLowBits 1
+	lengthPreserveDuty 56
+	noise 3, 2
+	baseVolume 5
+	noise 3, 2
+	noise 3, 2
+	baseVolume 8
+	volumeLowBits 2
+	lengthPreserveDuty 48
+	noise 2, 2
+	baseVolume 5
+	volumeLowBits 1
+	lengthPreserveDuty 56
+	noise 3, 2
+	baseVolume 5
+	noise 3, 2
+	noise 3, 2
+	baseVolume 8
+	volumeLowBits 2
+	lengthPreserveDuty 48
+	noise 2, 2
+	baseVolume 5
+	volumeLowBits 1
+	lengthPreserveDuty 56
+	noise 3, 2
+	baseVolume 5
+	noise 3, 2
+	noise 3, 2
+	baseVolume 8
+	volumeLowBits 2
+	lengthPreserveDuty 48
+	noise 2, 2
+	baseVolume 5
+	volumeLowBits 1
+	lengthPreserveDuty 56
+	noise 3, 2
+	baseVolume 5
+	noise 3, 2
+	noise 3, 2
+	baseVolume 8
+	volumeLowBits 2
+	lengthPreserveDuty 48
+	noise 2, 2
+	noise 2, 2
+	noise 2, 2
+	noise 2, 2
+	rest 4
+	noise 2, 2
+	noise 2, 2
+	rest 4
+	countedJump 0, 2
+	countedJump 0, -105
+	baseVolume 8
+	noise 2, 2
+	baseVolume 5
+	volumeLowBits 1
+	lengthPreserveDuty 56
+	noise 3, 2
+	baseVolume 8
+	volumeLowBits 2
+	lengthPreserveDuty 48
+	noise 2, 2
+	baseVolume 5
+	volumeLowBits 1
+	lengthPreserveDuty 56
+	noise 3, 2
+	baseVolume 8
+	volumeLowBits 2
+	lengthPreserveDuty 48
+	noise 2, 2
+	baseVolume 5
+	volumeLowBits 1
+	lengthPreserveDuty 56
+	noise 3, 2
+	baseVolume 8
+	volumeLowBits 2
+	lengthPreserveDuty 48
+	noise 2, 2
+	baseVolume 5
+	volumeLowBits 1
+	lengthPreserveDuty 56
+	noise 3, 2
+	noise 3, 2
+	baseVolume 8
+	volumeLowBits 2
+	lengthPreserveDuty 48
+	noise 2, 2
+	rest 2
+	baseVolume 5
+	volumeLowBits 1
+	lengthPreserveDuty 56
+	noise 3, 2
+	baseVolume 8
+	volumeLowBits 2
+	lengthPreserveDuty 48
+	noise 2, 2
+	rest 2
+	noise 2, 2
+	noise 2, 2
+	countedJump 0, -48
+	endStream

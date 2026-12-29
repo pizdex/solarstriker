@@ -6,37 +6,37 @@ PowerUpAwardSound::
 	dw $0000
 
 PowerUpAwardSoundStream1:
-	db $fe, $0a
-	db $f5, $08
-	db $f4, $00
-	db $fc, $0b
-	db $fa, $06
-	db $f8, $01
-	db $fd, $00
-	db $f0, $03
+	baseVolume 10
+	sweep 8
+	dutyCycle 0
+	volumeSequencePointer 11
+	volumeSequenceInterval 6
+	volumeSequenceDuration 1
+	alternateVolume 0
+	panningMask 3
 	note 4, E_, 2
-	db $f0, $02
+	panningMask 2
 	note 4, D_, 2
-	db $f0, $01
+	panningMask 1
 	note 4, C_, 2
-	db $f0, $03
+	panningMask 3
 	note 4, D_, 2
-	db $f0, $01
+	panningMask 1
 	note 4, E_, 2
-	db $f0, $02
+	panningMask 2
 	note 4, A_, 2
-	db $f0, $03
-	db $f8, $00
+	panningMask 3
+	volumeSequenceDuration 0
 	note 4, G_, 12
-	db $ff
+	endStream
 
 PowerUpAwardSoundStream2:
-	db $fe, $0a
-	db $f4, $00
-	db $fc, $0b
-	db $fa, $06
-	db $f8, $01
-	db $f0, $03
+	baseVolume 10
+	dutyCycle 0
+	volumeSequencePointer 11
+	volumeSequenceInterval 6
+	volumeSequenceDuration 1
+	panningMask 3
 	note 4, G_, 2
 	note 4, F_, 2
 	note 4, E_, 2
@@ -44,4 +44,4 @@ PowerUpAwardSoundStream2:
 	note 4, G_, 2
 	note 4, D_, 2
 	note 4, C_, 12
-	db $ff
+	endStream

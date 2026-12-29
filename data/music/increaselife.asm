@@ -1,21 +1,21 @@
 ExtraLifeSound::
 ; Increase life tune
 	db $03, $02
-	dwb ExtraLifeSoundStream1, 4
-	dwb ExtraLifeSoundStream2, 5
-	dwb NULL, 0
-	dw NULL
+	dwb ExtraLifeSoundStream1, $04
+	dwb ExtraLifeSoundStream2, $05
+	dwb $0000, $00
+	dw $0000
 
 ExtraLifeSoundStream1:
- ; right ear
-	db $fe, $0f
-	db $f5, $08
-	db $f4, $40
-	db $fc, $0e
-	db $fa, $03
-	db $f8, $01
-	db $fd, $01
-	db $f0, $01
+	; right ear
+	baseVolume 15
+	sweep 8
+	dutyCycle 64
+	volumeSequencePointer 14
+	volumeSequenceInterval 3
+	volumeSequenceDuration 1
+	alternateVolume 1
+	panningMask 1
 	note 4, E_, 2
 	note 4, C_, 2
 	note 4, G_, 2
@@ -23,17 +23,17 @@ ExtraLifeSoundStream1:
 	note 5, C_, 2
 	note 5, D_, 2
 	note 5, G_, 12
-	db $ff
+	endStream
 
 ExtraLifeSoundStream2:
 ; left ear
-	db $fe, $0f
-	db $f4, $40
-	db $fc, $0e
-	db $fa, $03
-	db $f8, $01
-	db $fd, $01
-	db $f0, $02
+	baseVolume 15
+	dutyCycle 64
+	volumeSequencePointer 14
+	volumeSequenceInterval 3
+	volumeSequenceDuration 1
+	alternateVolume 1
+	panningMask 2
 	note 4, C_, 2
 	note 3, G_, 2
 	note 4, E_, 2
@@ -41,4 +41,4 @@ ExtraLifeSoundStream2:
 	note 4, G_, 2
 	note 4, B_, 2
 	note 5, C_, 12
-	db $ff
+	endStream

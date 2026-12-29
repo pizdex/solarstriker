@@ -6,16 +6,16 @@ AlternateBossMusic::
 	dwb AlternateBossMusicStream4, $03
 
 AlternateBossMusicStream2:
-	db $fe, $0a
-	db $f5, $08
-	db $f4, $00
-	db $fc, $01
-	db $fa, $03
-	db $f1, $77
-	db $f8, $01
-	db $fd, $01
-	db $f0, $03
-	db $ed, $00
+	baseVolume 10
+	sweep 8
+	dutyCycle 0
+	volumeSequencePointer 1
+	volumeSequenceInterval 3
+	masterVolume 119
+	volumeSequenceDuration 1
+	alternateVolume 1
+	panningMask 3
+	noteIndexOffset 0
 	note 2, E_, 4
 	note 2, E_, 4
 	note 2, G_, 4
@@ -32,8 +32,8 @@ AlternateBossMusicStream2:
 	note 2, E_, 4
 	note 2, G_, 4
 	note 2, E_, 4
-	db $91, $ef
-	db $ed, $05
+	loop 1, -17
+	noteIndexOffset 5
 	note 2, E_, 4
 	note 2, E_, 4
 	note 2, G_, 4
@@ -50,19 +50,19 @@ AlternateBossMusicStream2:
 	note 2, E_, 4
 	note 2, G_, 4
 	note 2, E_, 4
-	db $91, $f0
-	db $a0, $dc
-	db $ff
+	loop 1, -16
+	countedJump 0, -36
+	endStream
 
 AlternateBossMusicStream3:
-	db $fe, $0b
-	db $fc, $0f
-	db $fa, $03
-	db $f2, $01
-	db $f8, $01
-	db $fd, $01
-	db $f0, $03
-	db $ed, $00
+	baseVolume 11
+	volumeSequencePointer 15
+	volumeSequenceInterval 3
+	waveform 1
+	volumeSequenceDuration 1
+	alternateVolume 1
+	panningMask 3
+	noteIndexOffset 0
 	note 1, E_, 4
 	note 1, E_, 4
 	note 1, G_, 4
@@ -79,8 +79,8 @@ AlternateBossMusicStream3:
 	note 1, E_, 4
 	note 1, G_, 4
 	note 1, E_, 4
-	db $91, $ef
-	db $ed, $05
+	loop 1, -17
+	noteIndexOffset 5
 	note 1, E_, 4
 	note 1, E_, 4
 	note 1, G_, 4
@@ -97,11 +97,28 @@ AlternateBossMusicStream3:
 	note 1, E_, 4
 	note 1, G_, 4
 	note 1, E_, 4
-	db $91, $f0
-	db $a0, $dc
-	db $ff
+	loop 1, -16
+	countedJump 0, -36
+	endStream
 
 AlternateBossMusicStream4:
-	db $fe, $08, $f8, $01, $f0, $03, $fe, $07, $fb, $01, $f9, $38, $03, $04, $03, $02
-	db $03, $02, $96, $fa, $fe, $0a, $f0, $02, $fb, $02, $f9, $50, $02, $04, $f0, $01
-	db $02, $04, $f0, $03, $a0, $f1, $ff
+	baseVolume 8
+	volumeSequenceDuration 1
+	panningMask 3
+	baseVolume 7
+	volumeLowBits 1
+	lengthPreserveDuty 56
+	noise 3, 4
+	noise 3, 2
+	noise 3, 2
+	loop 6, -6
+	baseVolume 10
+	panningMask 2
+	volumeLowBits 2
+	lengthPreserveDuty 80
+	noise 2, 4
+	panningMask 1
+	noise 2, 4
+	panningMask 3
+	countedJump 0, -15
+	endStream
