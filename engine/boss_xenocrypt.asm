@@ -65,11 +65,9 @@ ConfigureXenocryptPart:
 	call GetStartingXCoord
 	ld bc, XenocryptMovementScriptTable + $08
 
-jr_001_4438:
 	call ResetEntityAttributes
 	ld de, XenocryptPartBaseGraphics
 
-jr_001_443e:
 	call SetEntityGraphicsPointer
 	ld de, UpdateXenocryptPartMovement
 	jp SetCallbackAndDispatch

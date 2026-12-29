@@ -17,7 +17,7 @@ InitializeEpikhan:
 ConfigureEpikhan:
 	ld a, [bc]
 	call GetEntityStructPointer
-	ld de, $38c9
+	ld de, EpikhanMovementScript
 	call InitializeMovementScript
 	ld de, EpikhanInitTemplate + $08
 	call SetEntityGraphicsPointer

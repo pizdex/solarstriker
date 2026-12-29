@@ -74,7 +74,6 @@ AssignBossPartIndex::
 	ld de, wNextBossPartIndex
 	ld a, [de]
 
-jr_001_469e:
 	ld [hl], a
 	inc a
 	ld [de], a

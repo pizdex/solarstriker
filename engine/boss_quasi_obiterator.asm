@@ -44,12 +44,12 @@ ConfigureQuasiObliteratorPart:
 	call GetEntityStructPointer
 	ld hl, $0011
 	add hl, bc
-	ld de, $3c45
+	ld de, QuasiObliteratorMovementScriptA
 	ld a, [hl]
 	or a
 	jr z, .setMovementScript
 
-	ld de, $3c67
+	ld de, QuasiObliteratorMovementScriptB
 
 .setMovementScript:
 	call InitializeMovementScript

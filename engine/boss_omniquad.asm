@@ -130,7 +130,6 @@ UpdateOmniquadStatus:
 	call GetEntityStructPointer
 	inc hl
 
-.jr_001_437f:
 	ld a, [hl]
 	cp $a0
 	jp nc, FreeEntityAndRemoveCallback
@@ -163,34 +162,12 @@ UpdateOmniquadStatus:
 
 
 OmniquadPartMovementScriptTable:
-	ld d, l
-	add hl, sp
-	or a
-	add hl, sp
-	ld de, $6b3a
-	ld a, [hld]
-	push bc
-	ld a, [hld]
+	dw OmniquadMovementScript0
+	dw OmniquadMovementScript1
+	dw OmniquadMovementScript2
+	dw OmniquadMovementScript3
+	dw OmniquadMovementScript4
+
 OmniquadPartInitTemplate:
-	ld [de], a
-	ld [$0008], sp
-	nop
-	db $10
-	db $10
-	jr c, @+$78
-
-	nop
-	db $76
-	jr nz, jr_001_4438
-
-	nop
-	ld [hl], h
-	jr nz, jr_001_443e
-
-	db $10
-	db $76
-	jr nc, @+$76
-
-	db $10
-	ld [hl], h
-	jr nc, UpdateOmniquadStatus.jr_001_437f
+	db $12, $08, $08, $00, $00, $10, $10, $38, $76, $00, $76, $20, $74, $00, $74, $20
+	db $76, $10, $76, $30, $74, $10, $74, $30, $af
