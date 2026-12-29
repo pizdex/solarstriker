@@ -1,9 +1,5 @@
 ; Borrowed from pret/pokegold
 
-MACRO dr
-	INCBIN "baserom.gb", \1, \2 +- \1
-ENDM
-
 MACRO dwb
 	dw \1
 	db \2

@@ -25,4 +25,5 @@ INCLUDE "gfx/gfx.asm"
 
 SECTION "bank3", ROMX, BANK[3]
 
-INCLUDE "mgbdis/bank_003.asm"
+INCLUDE "data/stage_backgrounds.asm"
+INCLUDE "data/stage_event_streams.asm"

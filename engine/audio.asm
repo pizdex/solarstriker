@@ -595,11 +595,11 @@ SilenceHardwareChannelIfRemovingHead:
 	push hl
 	ld a, c
 	cp 3
-	jr nz, .return
+	jr nz, .ret
 	ld a, [wHardwareChannelBeingSearched]
 	call SilenceHardwareChannel
 
-.return
+.ret
 	pop hl
 	pop de
 	pop bc
@@ -609,7 +609,7 @@ UpdateAudio::
 	push af
 	ld a, [wAudioUpdateRunning]
 	or a
-	jr nz, .return
+	jr nz, .ret
 
 	dec a
 	ld [wAudioUpdateRunning], a
@@ -623,7 +623,7 @@ UpdateAudio::
 	xor a
 	ld [wAudioUpdateRunning], a
 
-.return
+.ret
 	pop af
 	reti
 
@@ -998,7 +998,7 @@ EncodeAudioVolume:
 	ld b, a
 	ld a, c
 	cp $03
-	jr nz, .return
+	jr nz, .ret
 
 	ld a, b
 	rlca
@@ -1014,7 +1014,7 @@ EncodeAudioVolume:
 	ld b, [hl]
 	pop hl
 
-.return
+.ret
 	ld a, b
 	ret
 
@@ -1307,7 +1307,7 @@ AudioCmd_SetLengthPreserveDuty:
 	ld a, [hl]
 	cp $03
 	ld a, d
-	jr z, .return
+	jr z, .ret
 
 	and $3f
 	ld d, a
@@ -1317,7 +1317,7 @@ AudioCmd_SetLengthPreserveDuty:
 	and $c0
 	or d
 
-.return:
+.ret:
 	ld [hl], a
 	ret
 
