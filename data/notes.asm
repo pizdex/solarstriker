@@ -1,5 +1,3 @@
-; $5469-$551A: 89 two-byte frequency values (178 bytes).
-; Eventually written to channel offsets $29-$2A
 AudioFrequencyTable:
 FrequencyTable_Octave2:
 	dw $02c ; C2
@@ -106,9 +104,6 @@ FrequencyTable_Octave9:
 	dw $7f3
 	dw $7f4
 AudioFrequencyTableEnd:
-
-; $551B-$552A: pointers to every 12th entry in AudioFrequencyTable.
-; Apparent octave lookup table; no references identified.
 AudioOctaveFrequencyPointerTable:
 OctaveTable:
 	dw FrequencyTable_Octave2

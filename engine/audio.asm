@@ -885,7 +885,7 @@ SetNoiseNote:
 	and $ff
 	jr z, InitializeRestVolume
 
-	ld hl, AudioNoiseSettingsTable - 1 ; base $492A for the 1-based index
+	ld hl, NoiseNoteTable - 1
 	add l
 	ld l, a
 	ld a, 0
@@ -1530,8 +1530,6 @@ UpdateChannelVolumeSequence:
 	ld [hl], $ff
 	ret
 
-; $51D7-$51DA: unidentified bytes between the volume and pitch updaters.
-; No references identified.
 UnidentifiedData_51D7:
 	db $fe, $fd, $fb, $f7
 
@@ -1668,10 +1666,10 @@ UpdateChannelPitchSequence:
 	ret
 
 AudioPitchRegisterTable:
-	dw rNR13 ; $FF13: pulse 1 frequency
-	dw rNR23 ; $FF18: pulse 2 frequency
-	dw rNR33 ; $FF1D: wave frequency
-	dw rNR43 ; $FF22: noise control
+	dw rNR13
+	dw rNR23
+	dw rNR33
+	dw rNR43
 
 WritePendingAudioRegisters:
 	ld a, $80
