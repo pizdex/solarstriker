@@ -2,7 +2,20 @@ INCLUDE "constants.asm"
 
 SECTION "bank1", ROMX, BANK[1]
 
-INCLUDE "mgbdis/bank_001.asm"
+INCLUDE "engine/boss_destructor.asm"
+INCLUDE "engine/boss_ultra_crusher.asm"
+INCLUDE "engine/boss_epikhan.asm"
+INCLUDE "engine/boss_omniquad.asm"
+INCLUDE "engine/boss_xenocrypt.asm"
+INCLUDE "engine/boss_quasi_obiterator.asm"
+INCLUDE "engine/boss_common.asm"
+
+INCLUDE "engine/audio.asm"
+INCLUDE "data/notes.asm"
+INCLUDE "engine/copy.asm"
+INCLUDE "data/music.asm"
+INCLUDE "data/sound_effects.asm"
+INCLUDE "data/unk_data_001_7466.asm"
 
 
 SECTION "bank2", ROMX, BANK[2]

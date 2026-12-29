@@ -1,6 +1,8 @@
+INCLUDE "data/audio_tables.asm"
+
 InitSound::
 	call ClearSound
-	ld a, %10000000 ; all channels on (again)
+	ld a, %10000000 ; all channels on (useless)
 	ldh [rNR52], a
 
 	ld a, %01110111 ; max
@@ -9,9 +11,9 @@ InitSound::
 	ld a, %11111111
 	ldh [rNR51], a
 
-; fill wAudioUpdateRunning to wcd86 with zero
-	ld hl, wAudioUpdateRunning
-	ld de, wCurrentPlaybackSlot
+; Init audio area with zero
+	ld hl, wAudio
+	ld de, wAudio + 1
 	ld bc, $186
 	ld [hl], 0
 	call CopyBytesAF
@@ -27,19 +29,19 @@ ClearSound:
 	ldh [rNR52], a
 
 	ld a, %00001000
-	ldh [rNR12], a ; channel 1 volume
-	ldh [rNR22], a ; channel 2 volume
-	ldh [rNR42], a ; channel 4 volume
+	ldh [rNR12], a
+	ldh [rNR22], a
+	ldh [rNR42], a
 
 	ld a, %10000000 ; restart sound output
-	ldh [rNR14], a ; channel 1 freq hi
-	ldh [rNR24], a ; channel 2 freq hi
-	ldh [rNR44], a ; channel 4 freq hi
+	ldh [rNR14], a
+	ldh [rNR24], a
+	ldh [rNR44], a
 
 	xor a ; mute
-	ldh [rNR32], a ; channel 3 output level
+	ldh [rNR32], a
 
-	ld a, %10001111 ; all channels on (useless)
+	ld a, %10001111 ; all channels on
 	ldh [rNR52], a
 
 	ld a, %01110111 ; max
@@ -69,7 +71,7 @@ SaveAndCheckAudioInputs:
 	ld [wcd82], a
 
 	di
-	call Call_001_49cf
+	call CheckAndReleaseAudioChannels
 	jr c, FinishAudioPlaybackSetup
 	call FindFreePlaybackSlot
 	jr c, FinishAudioPlaybackSetup
@@ -84,7 +86,6 @@ FinishAudioPlaybackSetup:
 	pop af
 	ret
 
-Call_001_49cf:
 CheckAndReleaseAudioChannels:
 	call CheckAudioChannelAvailability
 	ret c
@@ -864,3 +865,1182 @@ GetFrequency:
 	ld de, FrequencyTable_Octave2
 	add hl, de
 	ret
+
+InitializeRestVolume:
+	ld hl, $0008
+	add hl, bc
+	ld a, [hl]
+	ld [wAudioVolumeTemp], a
+	ld hl, $000a
+	add hl, bc
+	ld [hl], $00
+	ld a, $01
+	ld hl, $000e
+	add hl, bc
+	ld [hl], a
+	jr SetNoteVolumeAndDuration
+
+SetNoiseNote:
+	ld a, d
+	and $ff
+	jr z, InitializeRestVolume
+
+	ld hl, unkData_001_492a
+	add l
+	ld l, a
+	ld a, 0
+	adc h
+	ld h, a
+	ld a, [hl]
+	cp $e0
+	jr c, .setNoise
+	xor a
+
+.setNoise
+	ld hl, $0029
+	add hl, bc
+	ld [hl], a
+	ld hl, $0014
+	add hl, bc
+	ld [hl], $00
+	ld hl, $0007
+	add hl, bc
+	ld a, [hl]
+	ld [wAudioVolumeTemp], a
+
+InitializeNoteSequences:
+	ld hl, $0009
+	add hl, bc
+	ld h, [hl]
+	ld a, [wAudioStreamArgument]
+	sub h
+	jr z, .setOne
+	jr nc, .initializeSequences
+
+.setOne
+	ld a, $01
+
+.initializeSequences
+	ld hl, $000a
+	add hl, bc
+	ld [hl], a
+	ld a, $01
+	ld hl, $000e
+	add hl, bc
+	ld [hl], a
+	ld hl, $0018
+	add hl, bc
+	ld [hl], a
+	ld hl, $0015
+	add hl, bc
+	ld a, [hl]
+	ld hl, $0016
+	add hl, bc
+	ld [hl], a
+	xor a
+	ld hl, $000f
+	add hl, bc
+	ld [hl], a
+	ld hl, $0012
+	add hl, bc
+	ld [hl], a
+	ld hl, $0014
+	add hl, bc
+	ld a, [hl]
+	add a
+	ld hl, AudioPitchSequenceTable
+	add l
+	ld l, a
+	ld a, 0
+	adc h
+	ld h, a
+	ld a, [hli]
+	ld e, [hl]
+	ld hl, $0019
+	add hl, bc
+	ld [hli], a
+	ld [hl], e
+
+SetNoteVolumeAndDuration:
+	ld a, [wAudioStreamArgument]
+	ld hl, $000b
+	add hl, bc
+	ld [hl], a
+	push bc
+	ld hl, $0004
+	add hl, bc
+	ld c, [hl]
+	ld a, [wAudioVolumeTemp]
+	call EncodeAudioVolume
+	ld e, b
+	pop bc
+	ld hl, $000c
+	add hl, bc
+	ld a, [hl]
+	or a
+	ld a, e
+	jr nz, .storeVolume
+
+	ld hl, $0013
+	add hl, bc
+	ld a, [hl]
+	or e
+
+.storeVolume:
+	ld hl, $0028
+	add hl, bc
+	ld [hl], a
+	ret
+
+EncodeAudioVolume:
+	swap a
+	and $f0
+	ld b, a
+	ld a, c
+	cp $03
+	jr nz, .return
+
+	ld a, b
+	rlca
+	rlca
+	and $03
+	push hl
+	ld hl, WaveChannelVolumeTable
+	add l
+	ld l, a
+	ld a, 0
+	adc h
+	ld h, a
+	ld b, [hl]
+	pop hl
+
+.return
+	ld a, b
+	ret
+
+WaveChannelVolumeTable:
+	db $00, $60, $40, $20
+
+HandleCountedAudioJump:
+	and $0f
+	jp z, .checkArgument
+
+	ld e, a
+	ld hl, $001c
+	add hl, bc
+	ld a, [hl]
+	or a
+	jr z, .setRepeatCounter
+	dec [hl]
+	jr nz, .checkArgument
+	jp ReadNextAudioStreamEntry
+
+.setRepeatCounter:
+	ld [hl], e
+
+.checkArgument:
+	ld a, [wAudioStreamArgument]
+	ld l, a
+	ld h, 0
+	cp $80
+	jr c, .reposition
+	dec h
+
+.reposition:
+	add hl, hl
+	ld e, l
+	ld d, h
+	ld hl, $0002
+	add hl, bc
+	ld a, [hli]
+	push hl
+	ld h, [hl]
+	ld l, a
+	dec hl
+	dec hl
+	add hl, de
+	ld a, h
+	ld e, l
+	pop hl
+	ld [hld], a
+	ld [hl], e
+	jp ReadNextAudioStreamEntry
+
+HandleAudioLoop:
+	and $0f
+	jp z, Jump_001_4f64
+
+	ld [wAudioLoopRepeatCountTemp], a
+	ld hl, $0002
+	add hl, bc
+	ld e, [hl]
+	inc hl
+	ld d, [hl]
+	ld hl, $001d
+	add hl, bc
+	ld c, $00
+
+.checkEntry:
+	ld a, [hli]
+	cp e
+	jr nz, .nextEntry
+
+	ld a, [hl]
+	cp d
+	jr z, .decrementLoopCounter
+
+.nextEntry:
+	inc hl
+	inc c
+	ld a, c
+	cp $03
+	jr c, .checkEntry
+
+	ld a, [wCurrentAudioChannelRecordPointer]
+	ld e, a
+	ld a, [wcc0e]
+	ld d, a
+	ld hl, $001d
+	add hl, de
+	ld c, $00
+
+.findFreeLoopSlot:
+	ld a, [hli]
+	or [hl]
+	jr z, .storePointer
+
+	inc hl
+	inc c
+	ld a, c
+	cp $03
+	jr c, .findFreeLoopSlot
+	jp ReadNextAudioStreamEntry
+
+.storePointer:
+	push hl
+	ld hl, $0002
+	add hl, de
+	ld a, [hli]
+	ld b, [hl]
+	pop hl
+	ld [hl], b
+	dec hl
+	ld [hl], a
+	ld b, 0
+	ld hl, $0023
+	add hl, de
+	add hl, bc
+	ld a, [wAudioLoopRepeatCountTemp]
+	ld [hl], a
+	jr HandleAudioLoop.checkArgument
+
+.decrementLoopCounter:
+	ld b, 0
+	ld a, [wCurrentAudioChannelRecordPointer]
+	ld e, a
+	ld a, [wcc0e]
+	ld d, a
+	ld hl, $0023
+	add hl, de
+	add hl, bc
+	dec [hl]
+	jr z, HandleAudioLoop.clearPointer
+
+Jump_001_4f64:
+HandleAudioLoop.checkArgument:
+	ld a, [wAudioStreamArgument]
+	ld l, a
+	ld h, 0
+	cp $80
+	jr c, HandleAudioLoop.newPointer
+	dec h
+
+HandleAudioLoop.newPointer:
+	ld a, [wCurrentAudioChannelRecordPointer]
+	ld c, a
+	ld a, [wcc0e]
+	ld b, a
+	add hl, hl
+	ld e, l
+	ld d, h
+	ld hl, $0002
+	add hl, bc
+	ld a, [hli]
+	push hl
+	ld h, [hl]
+	ld l, a
+	dec hl
+	dec hl
+	add hl, de
+	ld a, h
+	ld e, l
+	pop hl
+	ld [hld], a
+	ld [hl], e
+	jp ReadNextAudioStreamEntry
+
+HandleAudioLoop.clearPointer:
+	ld a, c
+	add a
+	ld c, a
+	ld b, 0
+	ld hl, $001d
+	add hl, de
+	add hl, bc
+	ld [hl], 0
+	inc hl
+	ld [hl], 0
+	jp ReadNextAudioStreamEntry
+
+DispatchAudioCommand:
+	ld hl, ReadNextAudioStreamEntry
+	push hl
+
+	cp $ed
+	ret c
+
+; Get index from table
+	ld hl, $0004
+	add hl, bc
+	ld a, [hl]
+	add a
+	ld hl, AudioCommandTables - 2
+	add l
+	ld l, a
+	ld a, 0
+	adc h
+	ld h, a
+
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	ld a, d
+	cpl
+	add a
+	add l
+	ld l, a
+	ld a, 0
+	adc h
+	ld h, a
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	or h
+	ret z
+
+	ld a, [wAudioStreamArgument]
+	ld d, a
+	jp hl
+
+INCLUDE "data/audio_command_tables.asm"
+
+AudioCmd_StopPlayback:
+	pop hl
+	ld a, [wCurrentSoftwareChannelId]
+	ld e, a
+	ld d, 0
+	ld hl, wcc14
+	add hl, de
+	ld [hl], 0
+	ld hl, wcc20
+	add hl, de
+	ld [hl], 0
+	call SilenceHardwareChannelFromRecord
+	xor a
+	ld hl, $0007
+	add hl, bc
+	ld [hl], a
+	ret
+
+AudioCmd_SetBaseVolume:
+	and $0f
+	ld hl, $0007
+	add hl, bc
+	ld [hl], a
+	ret
+
+AudioCmd_SetAlternateVolume:
+	and $0f
+	ld hl, $0008
+	add hl, bc
+	ld [hl], a
+	ret
+
+StoreVolumeSequencePointer:
+	and $0f
+	ld hl, $000c
+	add hl, bc
+	ld [hl], a
+	ret z
+
+	add a
+	add a
+	add a
+	ld de, $47fb
+	add e
+	ld e, a
+	ld a, $00
+	adc d
+	ld d, a
+	ld hl, $0010
+	add hl, bc
+	ld [hl], e
+	inc hl
+	ld [hl], d
+	ret
+
+AudioCmd_SetVolumeLowBits:
+	and $0f
+	ld hl, $0013
+	add hl, bc
+	ld [hl], a
+	ret
+
+AudioCmd_SetVolumeSequenceInterval:
+	ld hl, $000d
+	add hl, bc
+	ld [hl], a
+	ret
+
+AudioCmd_SetLengthPreserveDuty:
+	ld hl, $0004
+	add hl, bc
+	ld a, [hl]
+	cp $03
+	ld a, d
+	jr z, .return
+
+	and $3f
+	ld d, a
+	ld hl, $0027
+	add hl, bc
+	ld a, [hl]
+	and $c0
+	or d
+
+.return:
+	ld [hl], a
+	ret
+
+AudioCmd_SetVolumeSequenceDurationShortening:
+	ld hl, $0009
+	add hl, bc
+	ld [hl], a
+	ret
+
+AudioCmd_SetPitchSequenceIndex:
+	and $0f
+	ld hl, $0014
+	add hl, bc
+	ld [hl], a
+	ret
+
+AudioCmd_SetPitchSequenceStepInterval:
+	and $0f
+	ld hl, $0017
+	add hl, bc
+	ld [hl], a
+	ret
+
+AudioCmd_SetPitchSequenceStartDelay:
+	ld hl, $0015
+	add hl, bc
+	ld [hl], a
+	ret
+
+AudioCmd_SetSweep:
+	ld hl, $0026
+	add hl, bc
+	ld [hl], a
+	ret
+
+AudioCmd_SetDutyCycle:
+	and $c0
+	ld d, a
+	ld hl, $0027
+	add hl, bc
+	ld a, [hl]
+	and $3f
+	or d
+	ld [hl], a
+	ret
+
+StoreWaveformIndexThenLoad:
+	and $0f
+	ld hl, $0006
+	add hl, bc
+	ld [hl], a
+
+LoadWaveformToWaveRam:
+	swap a
+	ld hl, AudioWaveformTable
+	add l
+	ld l, a
+	ld a, 0
+	adc h
+	ld h, a
+	ld de, AUD3WAVERAM
+	ld bc, $10
+	jp CopyBytesAF
+
+AudioCmd_SetMasterVolume:
+	ldh [rNR50], a
+	ret
+
+AudioCmd_SetPanningMask:
+	ld hl, $0004
+	add hl, bc
+	ld e, [hl]
+	jp StoreAudioPanningMask
+
+AudioCmd_SetLengthMode:
+	ld hl, $001b
+	add hl, bc
+	ld [hl], a
+	ret
+
+AudioCmd_SetNoteIndexOffset:
+	ld hl, $0005
+	add hl, bc
+	ld [hl], a
+	ret
+
+UpdateChannelVolumeSequences:
+	ld c, 0
+	ld hl, wcc7e
+	ld de, wSoftwareChannelActivity
+.checkChannel:
+	push de
+	push hl
+	ld a, [de]
+	or a
+	jr z, .nextChannel
+
+	ld a, [hli]
+	or a
+	jr z, .nextChannel
+
+	ld b, a
+	ld a, [hli]
+	dec [hl]
+	jr nz, .nextChannel
+
+	ld [hl], a
+	push bc
+	ld a, c
+	ld [wSoftwareChannelBeingProcessed], a
+	call UpdateChannelVolumeSequence
+	pop bc
+
+.nextChannel:
+	pop hl
+	ld de, $002b
+	add hl, de
+	pop de
+	inc de
+	inc c
+	ld a, c
+	cp 6
+	jr c, .checkChannel
+	ret
+
+UpdateChannelVolumeSequence:
+	ld e, l
+	ld d, h
+	ld hl, $fffa
+	add hl, de
+	ld c, [hl]
+	ld hl, $fffc
+	add hl, de
+	ld a, [hl]
+	or a
+	ld a, c
+	jr z, .checkBaseVolume
+
+	ld hl, $0001
+	add hl, de
+	ld a, [hl]
+	cp $10
+	jr c, .getPointer
+
+	ld a, $0f
+
+.getPointer:
+	ld c, a
+	inc a
+	ld [hl], a
+	inc hl
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	ld a, c
+	srl a
+	add l
+	ld l, a
+	ld a, $00
+	adc h
+	ld h, a
+	ld a, [hl]
+	bit 0, c
+	jr nz, .clearTopNibble
+
+	swap a
+
+.clearTopNibble:
+	and $0f
+
+.checkBaseVolume:
+	ld c, a
+	ld hl, $fff9
+	add hl, de
+	ld a, [hl]
+	and $0f
+	add c
+	sub $0f
+	ld b, 0
+	jr c, .storeVolume
+
+	ld hl, $fff6
+	add hl, de
+	ld c, [hl]
+	call EncodeAudioVolume
+
+.storeVolume:
+	ld hl, $001a
+	add hl, de
+	ld a, [hl]
+	and $0f
+	or b
+	push hl
+	ld hl, $001a
+	add hl, de
+	cp [hl]
+	ld [hl], a
+	pop hl
+	ret z
+
+	ld [hl], a
+	inc hl
+	inc hl
+	set 7, [hl]
+	ld a, [wSoftwareChannelBeingProcessed]
+	ld c, a
+	ld b, 0
+	ld hl, wSoftwareChannelRegisterUpdatePending
+	add hl, bc
+	ld [hl], $ff
+	ret
+
+UnidentifiedData_51D7:
+	cp $fd
+	ei
+	rst $30
+
+UpdateChannelPitchSequences:
+	ld c, $00
+	ld hl, wcc86
+	ld de, wSoftwareChannelActivity
+
+.checkChannel:
+	push de
+	push hl
+	ld a, [de]
+	or a
+	jr z, .nextChannel
+
+	ld a, [hli]
+	or a
+	jr z, .nextChannel
+
+	inc hl
+	ld a, [hl]
+	or a
+	jr z, .tickStepCountdown
+
+	dec [hl]
+	jr .nextChannel
+
+.tickStepCountdown:
+	inc hl
+	ld a, [hli]
+	dec [hl]
+	jr nz, .nextChannel
+
+	ld [hl], a
+	push bc
+	ld a, c
+	ld [wSoftwareChannelBeingProcessed], a
+	call UpdateChannelPitchSequence
+	pop bc
+
+.nextChannel:
+	pop hl
+	ld de, $002b
+	add hl, de
+	pop de
+	inc de
+	inc c
+	ld a, c
+	cp $06
+	jr c, .checkChannel
+	ret
+
+UpdateChannelPitchSequence:
+	inc hl
+	ld e, l
+	ld d, h
+	ld l, e
+	ld h, d
+	ld c, [hl]
+	inc hl
+	ld b, [hl]
+
+.readDelta:
+	ld a, [bc]
+	inc bc
+	ld [hl], b
+	dec hl
+	ld [hl], c
+	cp $80
+	jr nz, .applyDelta
+
+	push hl
+	ld hl, $fffb
+	add hl, de
+	ld a, [hl]
+	add a
+	ld hl, AudioPitchSequenceTable
+	add l
+	ld l, a
+	ld a, 0
+	adc h
+	ld h, a
+	ld c, [hl]
+	inc hl
+	ld b, [hl]
+	pop hl
+	inc hl
+	jr .readDelta
+
+.applyDelta:
+	or a
+	ret z
+
+	ld hl, $0010
+	add hl, de
+	ld b, 0
+	cp $80
+	jr c, .addDelta
+
+	dec b
+
+.addDelta:
+	add [hl]
+	ld [hl], a
+	inc hl
+	ld a, b
+	adc [hl]
+	and $07
+	ld b, a
+	ld a, [hl]
+	and $c0
+	or b
+	ld [hl], a
+	dec hl
+	push hl
+	ld a, [wSoftwareChannelBeingProcessed]
+	add a
+	ld hl, $526e
+	add l
+	ld l, a
+	ld a, $00
+	adc h
+	ld h, a
+	ld c, [hl]
+	inc hl
+	ld b, [hl]
+	pop hl
+	ld a, [hl]
+	ld [bc], a
+	inc bc
+	inc hl
+	ld a, [hl]
+	ld [bc], a
+	ret
+
+
+	inc de
+	rst $38
+	jr @+$01
+
+	dec e
+	rst $38
+	ld [hli], a
+	rst $38
+
+WritePendingAudioRegisters:
+	ld a, $80
+	xor a
+	ld [wAudioPanningAccumulator], a
+	ld c, $00
+	ld hl, wHardwareChannel1List
+
+.checkChannel:
+	ld a, [hl]
+	or a
+	jr z, .nextChannel
+
+	ld b, a
+	push hl
+	ld hl, wcc1a
+	add l
+	ld l, a
+	ld a, $00
+	adc h
+	ld h, a
+	ld a, [wAudioPanningAccumulator]
+	or [hl]
+	ld [wAudioPanningAccumulator], a
+	ld a, b
+	ld hl, wcc20
+	add l
+	ld l, a
+	ld a, $00
+	adc h
+	ld h, a
+	ld a, [hl]
+	or a
+	jr z, .restoreThenNext
+
+	ld [hl], $00
+	push bc
+	ld a, b
+	call GetAudioChannelRecord
+	push hl
+	ld de, $0026
+	add hl, de
+	ld a, c
+	call UpdateHardwareChannelRegisters
+	pop hl
+	ld de, $002a
+	add hl, de
+	res 7, [hl]
+	pop bc
+
+.restoreThenNext:
+	pop hl
+
+.nextChannel:
+	ld de, $0004
+	add hl, de
+	inc c
+	ld a, c
+	cp $04
+	jr c, .checkChannel
+
+	ld a, [wAudioPanningAccumulator]
+	ldh [rNR51], a
+	ret
+
+UpdateHardwareChannelRegisters:
+	push bc
+	push af
+	ld e, l
+	ld d, h
+	inc de
+	inc de
+	ld c, a
+	ld a, [de]
+	push af
+	ld a, c
+	cp $02
+	jr nz, .getAddress
+
+	push af
+	ldh a, [rNR30]
+	and $7f
+	ldh [rNR30], a
+	pop af
+
+.getAddress:
+	push hl
+	and $03
+	ld c, a
+	add a
+	add c
+	ld hl, $5320
+	add l
+	ld l, a
+	ld a, $00
+	adc h
+	ld h, a
+	ld e, [hl]
+	inc hl
+	ld d, [hl]
+	inc hl
+	ld c, [hl]
+	ld b, 0
+	pop hl
+	ld a, c
+	cp $04
+	jr nz, .update
+
+	inc hl
+
+.update:
+	pop af
+	and $f0
+	jr nz, .copy
+
+.copy:
+	call CopyBytesAF
+	ld a, $77
+	ldh [rNR50], a
+	pop af
+	cp $02
+	jr nz, .return
+
+	ldh a, [rNR52]
+	or $04
+	ld a, $80
+	ldh [rNR30], a
+	ld a, $77
+	ldh [rNR50], a
+
+.return:
+	pop bc
+	ret
+
+HardwareChannelRegisterCopyTable:
+	db $10, $ff, $05, $16, $ff, $04, $1a, $ff, $05, $20, $ff, $04
+
+CheckPlaybackCompletion:
+	ld a, [wCurrentPlaybackSlot]
+	ld c, a
+	ld b, $06
+	ld hl, wChannelPlaybackSlotOwnerTable
+	ld de, wSoftwareChannelActivity
+
+.checkSlot:
+	ld a, [hli]
+	cp c
+	jr nz, .nextSlot
+
+	ld a, [de]
+	or a
+	ret nz
+
+.nextSlot:
+	inc de
+	dec b
+	jr nz, .checkSlot
+
+	ld a, [wCurrentPlaybackRecord]
+	or a
+	jr z, CheckPlaybackCompletion.endPlayback
+
+	cp $ff
+	jr z, .repeatPlayback
+
+	dec a
+	ld [wCurrentPlaybackRecord], a
+
+.repeatPlayback:
+	call RestartPlaybackSlotChannels
+
+Call_001_5354:
+	or a
+	ret
+
+CheckPlaybackCompletion.endPlayback:
+	ld a, [wCurrentPlaybackSlot]
+	call ReleasePlaybackSlot
+	scf
+	ret
+
+RestartPlaybackSlotChannels:
+	ld a, [wCurrentPlaybackSlot]
+	ld c, a
+	ld b, 6
+	ld hl, wChannelPlaybackSlotOwnerTable
+.checkChannel:
+	ld a, [hl]
+	cp c
+	jr nz, .nextChannel
+
+	ld a, 7
+	sub b
+	push hl
+	push bc
+	call RestartSoftwareChannelPlayback
+	pop bc
+	pop hl
+
+.nextChannel
+	inc hl
+	dec b
+	jr nz, .checkChannel
+	ret
+
+RestartSoftwareChannelPlayback:
+	ld [wCurrentSoftwareChannelId], a
+	call LoadAudioChannelRecord
+
+	ld a, [wCurrentAudioStreamStartPointer]
+	ld [wcc49], a
+	ld a, [wcc48]
+	ld [wcc4a], a
+
+	ld hl, wcc4c
+	ld de, wcc4d
+	ld bc, $25
+	ld [hl], 0
+	call CopyBytesAF
+
+	ld a, 0
+	ld [wcc50], a
+
+	ld a, 2
+	ld [wcc54], a
+	ld a, 2
+	ld [wcc5e], a
+
+	ld a, 40
+	ld [wcc5c], a
+
+	ld a, 15
+	ld [wcc4e], a
+
+	ld a, 1
+	ld [wcc52], a
+	ld [wcc55], a
+
+	ld a, [wCurrentPlaybackHardwareChannel]
+	ld e, a
+	ld a, 3
+	call StoreAudioPanningMask
+
+	xor a
+	call StoreVolumeSequencePointer
+
+	ld a, 8
+	ld [wcc6d], a
+	ld a, [wCurrentPlaybackHardwareChannel]
+	cp 3
+	jr nz, .setVolume
+
+	ld a, $80
+	ld [wcc6d], a
+	xor a
+	call StoreWaveformIndexThenLoad
+
+.setVolume:
+	ld a, [wCurrentPlaybackHardwareChannel]
+	add a
+	ld hl, AudioChannelVolumeRegisterTable - 2
+	add l
+	ld l, a
+	ld a, 0
+	adc h
+	ld h, a
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+
+	ld a, 0
+	ldh [rNR50], a
+	ld [hl], %00001000
+	ld a, %01110111
+	ldh [rNR50], a
+
+	ld a, [wCurrentSoftwareChannelId]
+	ld hl, wcc14
+	add l
+	ld l, a
+	ld a, 0
+	adc h
+	ld h, a
+	ld [hl], $ff
+	call CopyToAudioChannelWram
+	ret
+
+AudioChannelVolumeRegisterTable:
+	dw rNR12
+	dw rNR22
+	dw rNR32
+	dw rNR42
+
+StoreAudioPanningMask:
+	and $03
+	ld d, a
+	rrca
+	swap a
+	or d
+	and $11
+	ld d, a
+	ld a, e
+
+.loop:
+	dec a
+	jr z, .storeMask
+
+	rlc d
+	jr .loop
+
+.storeMask:
+	ld a, [wCurrentSoftwareChannelId]
+	ld hl, wcc1a
+	add l
+	ld l, a
+	ld a, 0
+	adc h
+	ld h, a
+	ld [hl], d
+	ret
+
+SilenceHardwareChannelFromRecord:
+	ld hl, 4
+	add hl, bc
+	ld a, [hl]
+; fallthrough
+
+SilenceHardwareChannel:
+	add a
+	ld hl, AudioChannelControlRegisterTable - 2
+	add l
+	ld l, a
+	ld a, 0
+	adc h
+	ld h, a
+	push hl
+
+; Channel volume
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	ld a, 0 ; Mute
+	ldh [rNR50], a
+	ld [hl], %00001000
+	ld a, %01110111
+	ldh [rNR50], a
+
+; Channel freq hi
+	pop de
+	ld hl, 8
+	add hl, de
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	ld [hl], %10000000
+	ret
+
+AudioChannelControlRegisterTable:
+	dw rNR12
+	dw rNR22
+	dw rNR32
+	dw rNR42
+
+	dw rNR14
+	dw rNR24
+	dw rNR34
+	dw rNR44

@@ -198,9 +198,7 @@ wHUDLabelTileBuffer:: ds 6 ; cae0
 	ds $a ; cae6 - caef
 
 ; "SCORE 0000000"
-wFinalScoreTextBuffer:: db ; caf0
-
-	ds 5 ; caf1 - caf5
+wFinalScoreTextBuffer:: ds 6 ; caf0
 
 wcaf6:: db ; caf6
 
