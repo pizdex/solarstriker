@@ -1,5 +1,20 @@
 AudioWaveformTable:
-	dr $4703, $4803
+	db $01, $23, $45, $67, $89, $ab, $cd, $ef, $ed, $cb, $a9, $87, $65, $43, $21, $00
+	db $9b, $e0, $ba, $98, $76, $54, $32, $10, $9b, $e0, $ba, $98, $76, $54, $32, $10
+	db $fe, $dc, $ba, $98, $76, $54, $32, $10, $fe, $dc, $ba, $98, $76, $54, $32, $10
+	db $ff, $ff, $ff, $ff, $ff, $ff, $ff, $ff, $ff, $ff, $ff, $ff, $ff, $ff, $ff, $f0
+	db $9b, $e0, $ba, $98, $76, $54, $32, $10, $9b, $e0, $ba, $98, $76, $54, $32, $10
+	db $fd, $b9, $75, $31, $ec, $a8, $64, $20, $fd, $b9, $75, $31, $ec, $a8, $64, $20
+	db $fe, $dc, $cd, $ed, $ca, $86, $42, $10, $fe, $dc, $cd, $ed, $ca, $86, $42, $10
+	db $fd, $b9, $ab, $97, $65, $43, $21, $10, $fd, $b9, $ab, $97, $65, $43, $21, $10
+	db $44, $44, $44, $46, $67, $8a, $cf, $b8, $44, $44, $44, $46, $67, $8a, $cf, $b8
+	db $ff, $a8, $ff, $a8, $77, $66, $55, $42, $ff, $a8, $ff, $a8, $77, $66, $55, $42
+	db $ff, $aa, $88, $88, $88, $88, $88, $88, $ff, $aa, $88, $88, $88, $88, $88, $88
+	db $ff, $aa, $88, $88, $88, $88, $88, $88, $ff, $aa, $88, $88, $88, $88, $88, $88
+	db $ff, $aa, $88, $88, $88, $88, $88, $88, $ff, $aa, $88, $88, $88, $88, $88, $88
+	db $ff, $aa, $88, $88, $88, $88, $88, $88, $ff, $aa, $88, $88, $88, $88, $88, $88
+	db $ff, $aa, $88, $88, $88, $88, $88, $88, $ff, $aa, $88, $88, $88, $88, $88, $88
+	db $ff, $aa, $88, $88, $88, $88, $88, $88, $ff, $aa, $88, $88, $88, $88, $88, $88
 
 AudioVolumeSequenceTable:
 	db $ff, $cc, $aa, $aa, $aa, $88, $88, $77, $ff, $55, $77, $99, $aa, $bb, $dd, $ff
@@ -7,7 +22,10 @@ AudioVolumeSequenceTable:
 	db $fd, $b9, $75, $31, $ec, $a8, $64
 
 unkData_001_482a:
-	dr $482a, $4863
+	db $20, $fe, $dc, $cd, $ed, $ca, $86, $42, $10, $fd, $b9, $ab, $97, $65, $43, $21
+	db $10, $44, $44, $44, $46, $67, $8a, $cf, $b8, $ff, $a8, $ff, $a8, $77, $66, $55
+	db $42, $ff, $11, $11, $11, $11, $11, $11, $11, $ff, $cc, $88, $88, $66, $44, $22
+	db $11, $ff, $aa, $88, $88, $88, $77, $66, $66
 
 AudioVolumeSequence0D:
 	db $bb, $aa, $66, $66, $44, $44, $22, $22, $ff, $ff, $88, $aa, $88, $77, $66, $55
@@ -20,40 +38,41 @@ AudioPitchSequence02:
 	db $01, $ff, $01, $ff, $01, $ff, $01, $ff, $01, $ff, $80
 
 AudioPitchSequence03:
-	dr $4892, $489c
+	db $01, $ff, $01, $ff, $01, $ff, $01, $ff, $01, $80
 
 AudioPitchSequence04:
-	dr $489c, $48a2
+	db $00, $ff, $00, $01, $00, $80
 
 AudioPitchSequence05:
-	dr $48a2, $48a9
+	db $00, $ff, $00, $01, $00, $ff, $80
 
 AudioPitchSequence06:
-	dr $48a9, $48b3
+	db $00, $ff, $00, $00, $01, $00, $00, $ff, $00, $80
 
 AudioPitchSequence07:
-	dr $48b3, $48bd
+	db $00, $ff, $00, $00, $01, $00, $00, $ff, $00, $80
 
 AudioPitchSequence08:
-	dr $48bd, $48c7
+	db $00, $ff, $00, $00, $01, $00, $00, $ff, $00, $80
 
 AudioPitchSequence09:
-	dr $48c7, $48d1
+	db $00, $ff, $00, $00, $01, $00, $00, $ff, $00, $80
 
 AudioPitchSequence0A:
-	dr $48d1, $48db
+	db $00, $ff, $00, $00, $01, $00, $00, $ff, $00, $80
 
 AudioPitchSequence0B:
-	dr $48db, $48e5
+	db $00, $ff, $00, $00, $01, $00, $00, $ff, $00, $80
 
 AudioPitchSequence0C:
-	dr $48e5, $48ef
+	db $00, $ff, $00, $00, $01, $00, $00, $ff, $00, $80
 
 AudioPitchSequence0D:
-	dr $48ef, $48f9
+	db $00, $ff, $00, $00, $01, $00, $00, $ff, $00, $80
 
 AudioPitchSequence0E:
-	dr $48f9, $490b
+	db $00, $ff, $00, $00, $01, $00, $00, $ff, $00, $80, $00, $ff, $00, $00, $01, $00
+	db $00, $ff
 
 AudioPitchSequenceTable:
 	db $00, $80

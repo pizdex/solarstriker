@@ -102,4 +102,6 @@ AlternateBossMusicStream3:
 	db $ff
 
 AlternateBossMusicStream4:
-	dr $5fe7, $600e
+	db $fe, $08, $f8, $01, $f0, $03, $fe, $07, $fb, $01, $f9, $38, $03, $04, $03, $02
+	db $03, $02, $96, $fa, $fe, $0a, $f0, $02, $fb, $02, $f9, $50, $02, $04, $f0, $01
+	db $02, $04, $f0, $03, $a0, $f1, $ff

@@ -179,4 +179,6 @@ HandleQuasiObliteratorPartHit:
 	jp SetCallbackAndDispatch
 
 QuasiObliteratorInitTemplate:
-	dr $45ff, $4627
+	db $22, $10, $08, $00, $00, $20, $10, $3c, $7c, $00, $7e, $00, $7c, $40, $7e, $40
+	db $7e, $20, $7c, $20, $7e, $60, $7c, $60, $7c, $10, $7e, $10, $7c, $50, $7e, $50
+	db $7e, $30, $7c, $30, $7e, $70, $7c, $70

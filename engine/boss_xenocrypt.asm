@@ -156,7 +156,7 @@ DestroyXenocryptPart:
 	jp HandleEnemyDefeat
 
 XenocryptMovementScriptTable:
-	dr $44ce, $44de
+	db $1f, $3b, $67, $3b, $b5, $3b, $01, $3c, $21, $10, $04, $00, $00, $20, $08, $20
 
 XenocryptPartBaseGraphics:
-	dr $44de, $44e6
+	db $78, $00, $78, $40, $78, $10, $78, $50

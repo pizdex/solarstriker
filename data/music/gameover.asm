@@ -94,4 +94,6 @@ GameOverMusicStream2:
 	db $ff
 
 GameOverMusicStream3:
-	dr $55e2, $5603
+	db $fe, $07, $f2, $01, $fc, $0f, $fa, $06, $f8, $01, $fd, $00, $f0, $03, $fd, $03
+	db $25, $0c, $24, $14, $22, $20, $25, $0c, $24, $14, $22, $20, $a1, $f9, $00, $08
+	db $ff

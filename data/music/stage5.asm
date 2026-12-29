@@ -143,4 +143,5 @@ Stage5MusicStream3:
 	db $ff
 
 Stage5MusicStream4:
-	dr $70e1, $70f8
+	db $f8, $01, $fe, $06, $fb, $02, $f9, $30, $02, $04, $02, $04, $00, $02, $02, $02
+	db $02, $02, $02, $02, $a0, $f8, $ff
